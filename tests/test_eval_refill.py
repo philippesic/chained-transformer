@@ -279,3 +279,23 @@ def test_graph_decode_matches_hf_generate(
     assert any(g.finished for g in got) and any(g.switches for g in got) or arm == "plain"
     for g in got:
         assert g == by_id[g.task_id]
+
+
+def test_batch_check_counts_memory_this_process_cached_as_free(
+    runners: dict[str, Runner], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    runner = runners["plain"]
+    cached = {"bytes": 4 * generation.GiB}
+
+    def empty_cache() -> None:
+        cached["bytes"] = 0
+
+    def mem_get_info(device: Any) -> tuple[int, int]:
+        return 6 * generation.GiB - cached["bytes"], 11 * generation.GiB
+
+    monkeypatch.setattr(generation.torch.cuda, "empty_cache", empty_cache)
+    monkeypatch.setattr(generation.torch.cuda, "mem_get_info", mem_get_info)
+    monkeypatch.setattr(generation, "sequence_bytes", lambda models, p, n: generation.GiB)
+    monkeypatch.setattr(Runner, "device", property(lambda self: torch.device("cuda")))
+    settings = replace(SETTINGS, batch_size=4)
+    assert generation.resolve_batch(runner, _problems(), settings) == 4

@@ -508,6 +508,7 @@ def resolve_batch(runner: Runner, problems: Sequence[Problem], settings: GenSett
         for p in problems
     )
     per_sequence = sequence_bytes(runner.models, longest, settings.max_new_tokens)
+    torch.cuda.empty_cache()
     free, _ = torch.cuda.mem_get_info(runner.device)
     return fit_batch(wanted, per_sequence, free, auto and not runner.separate)
 
