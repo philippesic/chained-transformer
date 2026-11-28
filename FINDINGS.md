@@ -22,3 +22,7 @@
 - [Mode probe](results/mode-probe/result.md) (2026-11-27, CPU): a linear probe on base hidden
   states separates think, code and answer positions with 80% balanced accuracy at layer 2 and
   about 90% from layer 12 on (33% baseline).
+- [fp16 training and graph decoding on the 2080 Ti](results/turing-fp16-speed/result.md)
+  (2026-11-28, 2080 Ti): Turing has no bf16 tensor cores; fp16 autocast trains `sft` 3.3 times
+  faster with the same loss over 1,000 steps (held-out within 0.0006 nats), and CUDA-graph
+  greedy decoding in fp16 runs the eval about 4 times faster.
