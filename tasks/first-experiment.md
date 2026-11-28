@@ -44,7 +44,10 @@ main checkout).
 `~/ct-candidate` pinned at `overnight/fp16` 89070bd): the same plan with
 `--train-extra="--compute-dtype float16"` and `--eval-extra="--attention lean --dtype float16
 --decode graph"`; nothing else differs (diffed). `sft-s0` training started 02:27 (jobwatch
-`ct-cand-train-sft-s0`), its eval chained (`ct-cand-eval-sft-s0`). If Philip adopts the
+`ct-cand-train-sft-s0`) and finished 06:37: over 1,000 steps on the same rows its loss differs
+from the bf16 run's by -0.0005 on average (SD 0.0006, largest 0.0059), at 3.29 times the
+throughput, no skipped steps. Its eval (`ct-cand-eval-sft-s0`, graph decode) started 06:37 and
+ran 158 answers in the first hour (bf16 path: about 37); expected done about 12:15. If Philip adopts the
 settings, the pilot continues in this folder; if not, it is evidence and can be deleted.
 
 ### Speed findings, 2026-11-28 (2080 Ti, measured)
@@ -83,7 +86,8 @@ results in `artifacts/heldout/natural-8k`. bf16 `sft-s0` minus base, mean per-ro
 nats per token (SE): all -0.155 (0.003), think -0.154 (0.003), answer -0.224 (0.020), code
 -0.116 (0.039, 23 rows with code). The fine-tune generalises, and the 0.003 SE makes held-out
 loss by segment a far finer early comparison between arms than the benchmarks (per-seed SE
-about 1.1 points). The fp16 `sft-s0` is queued against the same rows (`ct-heldout-loss-2`).
+about 1.1 points). fp16 `sft-s0` minus bf16 `sft-s0`: all +0.0006 (0.0001), answer +0.0001
+(0.0002), code +0.0009 (0.0018).
 
 ### Earlier results
 
