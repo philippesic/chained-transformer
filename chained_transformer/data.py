@@ -134,17 +134,21 @@ def sample_row_groups(
 
 
 def stream_sampled_rows(
-    groups: list[RowGroup], rows_per_group: int, fs: Any | None = None
+    groups: list[RowGroup], rows_per_group: int, fs: Any | None = None, offset: int = 0
 ) -> Iterator[dict[str, Any]]:
     fs = fs or HfFileSystem()
     for group in groups:
         want = rows_per_group
+        skip = offset
         with fs.open(group.path, "rb", block_size=8 << 20) as handle:
             batches = pq.ParquetFile(handle).iter_batches(
                 batch_size=64, row_groups=[group.index], columns=COLUMNS
             )
             for batch in batches:
-                for row in batch.to_pylist()[:want]:
+                rows = batch.to_pylist()
+                dropped = min(skip, len(rows))
+                skip -= dropped
+                for row in rows[dropped:][:want]:
                     yield row
                     want -= 1
                 if want == 0:
@@ -315,6 +319,7 @@ class MixBuild:
     seed: int = 0
     tokenizer_name: str = BASE_MODEL
     max_download_gb: float = 6.0
+    row_offset: int = 0
 
 
 def build_mix(
@@ -329,7 +334,7 @@ def build_mix(
         print(f"reading {len(sampled)} row groups, {download:.2f} GiB compressed", flush=True)
 
         def source() -> Iterator[dict[str, Any]]:
-            return stream_sampled_rows(sampled, cfg.rows_per_group, fs)
+            return stream_sampled_rows(sampled, cfg.rows_per_group, fs, cfg.row_offset)
 
     stats = SliceStats()
     collector = Collector()
@@ -364,6 +369,7 @@ def build_mix(
             "row_groups": len(sampled),
             "download_gib": round(sum(g.compressed_bytes for g in sampled) / 2**30, 3),
             "rows_per_group": cfg.rows_per_group,
+            "row_offset": cfg.row_offset,
             "seed": cfg.seed,
             "groups": [f"{g.path.rsplit('/', 1)[-1]}#{g.index}" for g in sampled],
         },
@@ -389,6 +395,9 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--tokenizer", default=BASE_MODEL)
     parser.add_argument("--groups", type=int, default=400, help="parquet row groups to sample")
     parser.add_argument("--rows-per-group", type=int, default=12)
+    parser.add_argument(
+        "--row-offset", type=int, default=0, help="skip this many rows of each row group first"
+    )
     parser.add_argument("--max-download-gb", type=float, default=6.0)
     parser.add_argument("--policy", choices=sorted(CANDIDATES), default="equal-domains-16k")
     parser.add_argument("--token-budget", type=int, default=None)
@@ -409,6 +418,7 @@ def main(argv: list[str] | None = None) -> None:
             seed=args.seed,
             tokenizer_name=args.tokenizer,
             max_download_gb=args.max_download_gb,
+            row_offset=args.row_offset,
         )
         report = build_mix(cfg)
     print(json.dumps(report, indent=2)[:20000])

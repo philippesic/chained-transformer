@@ -104,3 +104,26 @@ def test_build_mix_keeps_complete_rows_of_every_domain(tmp_path: Path) -> None:
     samples = [json.loads(line) for line in (out / "sample.jsonl").read_text().splitlines()]
     assert len(samples) == 6
     assert {run["label"] for run in samples[0]["runs"]} == set(MODE_NAMES)
+
+
+def test_row_offset_skips_rows_across_batches(tmp_path: Path) -> None:
+    import fsspec
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+
+    from chained_transformer.data import RowGroup, stream_sampled_rows
+
+    path = tmp_path / "shard.parquet"
+    table = pa.table(
+        {
+            "conversations": [[{"from": "user", "value": str(i)}] for i in range(200)],
+            "domain": ["math"] * 200,
+            "source": [str(i) for i in range(200)],
+        }
+    )
+    pq.write_table(table, path, row_group_size=100)
+    groups = [RowGroup(str(path), 0, 100), RowGroup(str(path), 1, 100)]
+    fs = fsspec.filesystem("file")
+    rows = list(stream_sampled_rows(groups, 5, fs, offset=70))
+    assert [r["source"] for r in rows] == [str(i) for i in [*range(70, 75), *range(170, 175)]]
+    assert [r["source"] for r in stream_sampled_rows(groups[:1], 3, fs)] == ["0", "1", "2"]
