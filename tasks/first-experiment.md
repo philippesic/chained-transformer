@@ -102,15 +102,14 @@ the mode probe (80% balanced accuracy at layer 2, about 90% from layer 12).
 - 2026-11-27: evals use `--attention lean` with `--eval-batch-size 5`; LiveCodeBench release_v6
   through April 2025, 341 problems (the plan's 361 selects all 341).
 - 2026-11-27 11:35: pilot stopped (`full-s0` at step 44, discarded).
+- 2026-11-28 about 07:45: adopt fp16 training and graph decode for every remaining run; the
+  pilot continues as `pilot-0p6b-8k-fp16`. The bf16 folder is kept until the report, then deleted.
 
 ### Open decisions
 
-1. **Adopt fp16 training and graph decode** for every remaining run (the candidate pilot)?
-   Costs: `sft-s0` retrains (about 4 h, running now); answers differ from bf16 the way any
-   precision change does. Gain: the pilot drops from roughly 11 to 13 GPU-days to roughly 3.
-2. **Prompt tokens' mode**: currently `think`; the alternative is `answer`.
-3. **`lora` trainables**: base MLP frozen, trunk and LoRA trainable.
-4. **`moe` top-k**: 2 (as in BTX); top-1 would need the router probability as the weight.
+1. **Prompt tokens' mode**: currently `think`; the alternative is `answer`.
+2. **`lora` trainables**: base MLP frozen, trunk and LoRA trainable.
+3. **`moe` top-k**: 2 (as in BTX); top-1 would need the router probability as the weight.
 
 The data question is settled for the pilot (complete rows, natural mix), but `code` gets 0.39% of
 loss tokens, so the `full` arm's code MLPs learn from about 2,500 tokens per step on the 60% of
