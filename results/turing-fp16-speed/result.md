@@ -14,7 +14,10 @@ A full 1,000-step `sft` run in fp16 (`pilot-0p6b-8k-fp16/sft-s0`) against the bf
 `sft-s0`, same rows in the same order: the logged loss differs by -0.0005 nats per token on
 average (SD 0.0006, largest 0.0059 over 1,000 steps; think and answer alike), the final step's
 loss is 1.0214 against 1.0228, throughput 2,759 against 838 tokens per second, no step was
-skipped and the loss scale grew from 2^14 to 2^19.
+skipped and the loss scale grew from 2^14 to 2^19. On 247 held-out rows (`tools.heldout_loss`, CPU fp32), the fp16 run's
+loss is 0.0006 nats per token above the bf16 run's (SE 0.0001; answer tokens 0.0001, SE 0.0002),
+against the 0.155 both gained over the base model. The candidate's full verdict eval runs at
+about 158 answers per hour against about 37 on the bf16 path.
 
 Measurements (RTX 2080 Ti, torch 2.14, [summary.json](summary.json)):
 
