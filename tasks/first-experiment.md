@@ -74,6 +74,17 @@ settings, the pilot continues in this folder; if not, it is evidence and can be 
   lengths gives about 17 h per arm eval at batch 5, and the first 8 minutes ran at 37 answers
   per hour (about 24 h). Eight evals would take 140 to 190 GPU-hours on that path.
 
+### Held-out loss by segment, 2026-11-28 (CPU, fp32)
+
+`artifacts/data/ot3-heldout-8k`: 247 complete rows up to 8k tokens from rows 30 to 41 of 300
+OpenThoughts3 row groups (training read rows 0 to 29), none identical to a training row; mix
+86.6% think, 13.2% answer, 0.23% code tokens. `tools.heldout_loss` (branch `overnight/fp16`),
+results in `artifacts/heldout/natural-8k`. bf16 `sft-s0` minus base, mean per-row difference in
+nats per token (SE): all -0.155 (0.003), think -0.154 (0.003), answer -0.224 (0.020), code
+-0.116 (0.039, 23 rows with code). The fine-tune generalises, and the 0.003 SE makes held-out
+loss by segment a far finer early comparison between arms than the benchmarks (per-seed SE
+about 1.1 points). The fp16 `sft-s0` is queued against the same rows (`ct-heldout-loss-2`).
+
 ### Earlier results
 
 See [FINDINGS](../FINDINGS.md): slice composition, the toy upgrade demo, `sft-s0` loss against
