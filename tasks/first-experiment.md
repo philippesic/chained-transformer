@@ -26,29 +26,31 @@ alone without hurting the others. Arms, metrics and decision rules are in the
 
 ## State
 
-Owner: the overnight thread "Progress Recap and Overnight Options" (2026-11-28). Branches:
-`cloud/moe-fix` (the pilot's code, main checkout), `overnight/fp16` (worktree
-`~/ct-overnight`, the speed work below). Both pilots below run code from a checkout that must
-not change while they run.
+Owner: the thread "Progress Recap and Overnight Options" (2026-11-28). Code: `cloud/moe-fix`
+(main checkout, `overnight/fp16` merged in); every pilot job imports from it, so do not switch
+branches there while jobs run.
 
 ### Pilots
 
-`pilot-0p6b-8k` (bf16, the approved plan, `artifacts/pilot/pilot-0p6b-8k`): `sft-s0` trained
-(1,000 steps); its eval has 5 of 888 answers, kept for `--resume`; every other run pending.
-Paused 2026-11-28 02:25 for the candidate below. Resume:
-`PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True uv run --locked --no-sync python -m
-tools.pilot run --root artifacts/pilot/pilot-0p6b-8k` (through jobwatch, group `ct`, from the
-main checkout).
+`pilot-0p6b-8k-fp16` (the pilot since 2026-11-28, `artifacts/pilot/pilot-0p6b-8k-fp16`): the
+original plan with `--train-extra="--compute-dtype float16"` and `--eval-extra="--attention lean
+--dtype float16 --decode graph"`; nothing else differs (diffed).
 
-`pilot-0p6b-8k-fp16` (candidate, `artifacts/pilot/pilot-0p6b-8k-fp16`, runs from worktree
-`~/ct-candidate` pinned at `overnight/fp16` 89070bd): the same plan with
-`--train-extra="--compute-dtype float16"` and `--eval-extra="--attention lean --dtype float16
---decode graph"`; nothing else differs (diffed). `sft-s0` training started 02:27 (jobwatch
-`ct-cand-train-sft-s0`) and finished 06:37: over 1,000 steps on the same rows its loss differs
-from the bf16 run's by -0.0005 on average (SD 0.0006, largest 0.0059), at 3.29 times the
-throughput, no skipped steps. Its eval (`ct-cand-eval-sft-s0`, graph decode) started 06:37 and
-ran 158 answers in the first hour (bf16 path: about 37); expected done about 12:15. If Philip adopts the
-settings, the pilot continues in this folder; if not, it is evidence and can be deleted.
+- `sft-s0` trained 02:27 to 06:37: over 1,000 steps on the same rows its loss differs from the
+  bf16 run's by -0.0005 on average (SD 0.0006, largest 0.0059), 3.29 times the throughput.
+- `sft-s0` eval: MATH500 42.6% (383), HumanEval+ 39.0% (164); only about half of the MATH500
+  answers finish inside the 8,192-token cap. LiveCodeBench failed at 10:03 in the batch check,
+  which counted memory the process had cached from earlier benchmarks as used (fixed, 2221b27);
+  it resumes after `full-s0` trains.
+- Queue (jobwatch, group `ct`, each step after the previous): `ct-cand-train-full-s0-r2`
+  (started 10:52), `ct-cand-eval-sft-s0-r2`, `ct-cand-eval-full-s0`, `ct-cand-train-moe-s0`,
+  `ct-cand-eval-moe-s0`, `ct-cand-train-lora-s0`, `ct-cand-eval-lora-s0`; held-out loss for
+  `full-s0` and `moe-s0` on CPU (group `default`) after their training. `moe` runs before
+  `lora` so the kill rule's comparison comes first; order only. Seed 1 is not queued yet.
+- A failed step makes every later step fail without running; re-queue from the failed one.
+
+`pilot-0p6b-8k` (bf16, superseded): `sft-s0` trained, 5 eval answers. Kept until the report,
+then deleted.
 
 ### Speed findings, 2026-11-28 (2080 Ti, measured)
 
@@ -118,10 +120,12 @@ rate on those steps; measure per-mode weight movement once `full-s0` exists.
 
 ## Next
 
-- Candidate `sft-s0`: compare its 1,000-step loss curve with the bf16 run's (same rows, same
-  order); then its eval, about 5 h by the 3.5x measurement.
-- Morning: Philip decides 1. If adopted, continue `tools.pilot run` on the candidate root from a
-  checkout of the merged code; if not, resume the bf16 pilot and delete the candidate folder.
-- Disposal: `~/ct-overnight/artifacts/{fp16-check,graph-check}` (about 5 GB, two converted base
-  checkpoints) once the speed result is written; `sft-s0/eval-auto-oom-20261127` once the report
-  is written.
+- Seed 0 finishes about 2026-11-29 evening (training about 4 h per arm, evals about 5 to 7 h).
+  Early comparison: held-out loss by segment for `full-s0` and `moe-s0` against `sft-s0`, then
+  their benchmark margins. Queue seed 1 the same way once seed 0 is through.
+- Open: whether the code-mode data starvation needs a design change (about 35k code tokens per
+  run; even complete code rows are 2.85% code tokens), and whether to add a third seed (continue
+  odds at a true 2-point gap 69% to 86%, about 36 GPU-hours).
+- Disposal: `~/ct-overnight/artifacts/{fp16-check,graph-check}` (raw logs and two converted base
+  checkpoints, about 5 GB): delete once `full-s0` and `moe-s0` evals have run on graph decode;
+  the bf16 pilot folder and `sft-s0/eval-auto-oom-20261127` once the report is written.
