@@ -1,0 +1,237 @@
+{
+ "device": "RTX 2080 Ti",
+ "gemm_tflops_8192x1024x3072": {
+  "float32": 7.2,
+  "bfloat16": 4.2,
+  "float16": 27.5,
+  "note": "measured beside a running eval"
+ },
+ "attention_ms_b1_h16_l4096_d128": {
+  "float16_efficient": 3.5,
+  "float32_efficient": 16.7,
+  "bfloat16_efficient": "no kernel",
+  "bfloat16_math": 72.0
+ },
+ "activation_max_abs_sft_s0_3rows_8k": {
+  "residual": 8083.4,
+  "down_proj_in": 4145.1,
+  "down_proj_out": 8083.4,
+  "fp16_max": 65504
+ },
+ "decode_profile_bf16_b5_2k": {
+  "step_ms": 39.5,
+  "bf16_matmul_share": 0.62,
+  "cache_fp32_copy_share": 0.2,
+  "cpu_ms_per_step": 36.0
+ },
+ "training": {
+  "eval float16": {
+   "steps": [],
+   "seconds": 217,
+   "math500": {
+    "n": 15,
+    "accuracy": 0.1333,
+    "accuracy_lenient": 0.2667
+   }
+  },
+  "eval bfloat16": {
+   "steps": [],
+   "seconds": 237,
+   "math500": {
+    "n": 15,
+    "accuracy": 0.3333,
+    "accuracy_lenient": 0.3333
+   }
+  },
+  "train sft float16": {
+   "steps": [
+    {
+     "step": 0,
+     "loss": 1.3315,
+     "step_s": 17.41,
+     "peak_gib": 4.145
+    },
+    {
+     "step": 1,
+     "loss": 1.3203,
+     "step_s": 12.12,
+     "peak_gib": 6.226
+    },
+    {
+     "step": 2,
+     "loss": 1.3388,
+     "step_s": 12.1,
+     "peak_gib": 6.339
+    },
+    {
+     "step": 3,
+     "loss": 1.2055,
+     "step_s": 17.89,
+     "peak_gib": 6.469
+    }
+   ],
+   "seconds": null,
+   "math500": null
+  },
+  "train sft bfloat16": {
+   "steps": [
+    {
+     "step": 0,
+     "loss": 1.3319,
+     "step_s": 56.79,
+     "peak_gib": 3.689
+    },
+    {
+     "step": 1,
+     "loss": 1.3214,
+     "step_s": 39.01,
+     "peak_gib": 4.621
+    },
+    {
+     "step": 2,
+     "loss": 1.3395,
+     "step_s": 39.33,
+     "peak_gib": 4.759
+    },
+    {
+     "step": 3,
+     "loss": 1.2059,
+     "step_s": 60.33,
+     "peak_gib": 4.929
+    }
+   ],
+   "seconds": null,
+   "math500": null
+  },
+  "train full float16": {
+   "steps": [
+    {
+     "step": 0,
+     "loss": 1.3315,
+     "step_s": 18.77,
+     "peak_gib": 6.444
+    }
+   ],
+   "seconds": null,
+   "math500": null
+  },
+  "train full float16 nocache": {
+   "steps": [
+    {
+     "step": 0,
+     "loss": 1.3315,
+     "step_s": 18.56,
+     "peak_gib": 6.444
+    },
+    {
+     "step": 1,
+     "loss": 1.3203,
+     "step_s": 13.04,
+     "peak_gib": 8.084
+    },
+    {
+     "step": 2,
+     "loss": 1.3385,
+     "step_s": 13.21,
+     "peak_gib": 8.084
+    }
+   ]
+  },
+  "train moe float16 nocache": {
+   "steps": [
+    {
+     "step": 0,
+     "loss": 1.3315,
+     "step_s": 21.61,
+     "peak_gib": 6.445
+    },
+    {
+     "step": 1,
+     "loss": 1.3203,
+     "step_s": 15.54,
+     "peak_gib": 8.159
+    },
+    {
+     "step": 2,
+     "loss": 1.3388,
+     "step_s": 15.35,
+     "peak_gib": 8.384
+    }
+   ]
+  }
+ },
+ "eval_15_math500_2048cap_b5_seconds": {
+  "bf16_hf": 237,
+  "fp16_hf_first": 217,
+  "sft-graph-fp16": 68,
+  "sft-hf-fp16": 196,
+  "full-graph-fp16": 86,
+  "moe-graph-fp16": 96
+ },
+ "agreement_chars_before_divergence": {
+  "test/algebra/1349.json": {
+   "graph_vs_hf_fp16": 7211,
+   "hf_fp16_vs_bf16": 240
+  },
+  "test/intermediate_algebra/1994.json": {
+   "graph_vs_hf_fp16": 888,
+   "hf_fp16_vs_bf16": 300
+  },
+  "test/precalculus/807.json": {
+   "graph_vs_hf_fp16": 1735,
+   "hf_fp16_vs_bf16": 655
+  },
+  "test/algebra/2584.json": {
+   "graph_vs_hf_fp16": 212,
+   "hf_fp16_vs_bf16": 498
+  },
+  "test/number_theory/572.json": {
+   "graph_vs_hf_fp16": 2328,
+   "hf_fp16_vs_bf16": 613
+  },
+  "test/prealgebra/1139.json": {
+   "graph_vs_hf_fp16": 5533,
+   "hf_fp16_vs_bf16": 310
+  },
+  "test/precalculus/927.json": {
+   "graph_vs_hf_fp16": 6149,
+   "hf_fp16_vs_bf16": 51
+  },
+  "test/prealgebra/1622.json": {
+   "graph_vs_hf_fp16": 4390,
+   "hf_fp16_vs_bf16": 159
+  },
+  "test/algebra/2036.json": {
+   "graph_vs_hf_fp16": 741,
+   "hf_fp16_vs_bf16": 597
+  },
+  "test/number_theory/515.json": {
+   "graph_vs_hf_fp16": 3246,
+   "hf_fp16_vs_bf16": 1181
+  },
+  "test/geometry/248.json": {
+   "graph_vs_hf_fp16": 210,
+   "hf_fp16_vs_bf16": 210
+  },
+  "test/precalculus/1303.json": {
+   "graph_vs_hf_fp16": 727,
+   "hf_fp16_vs_bf16": 250
+  },
+  "test/number_theory/737.json": {
+   "graph_vs_hf_fp16": 1110,
+   "hf_fp16_vs_bf16": 215
+  },
+  "test/intermediate_algebra/1197.json": {
+   "graph_vs_hf_fp16": 2682,
+   "hf_fp16_vs_bf16": 457
+  },
+  "test/number_theory/1032.json": {
+   "graph_vs_hf_fp16": 5217,
+   "hf_fp16_vs_bf16": 132
+  }
+ },
+ "agreement_median": {
+  "graph_vs_hf_fp16": 2328,
+  "hf_fp16_vs_bf16": 300
+ }
+}
