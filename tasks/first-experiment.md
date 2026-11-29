@@ -41,7 +41,9 @@ original plan with `--train-extra="--compute-dtype float16"` and `--eval-extra="
 - `sft-s0` eval: MATH500 42.6% (383), HumanEval+ 39.0% (164); only about half of the MATH500
   answers finish inside the 8,192-token cap. LiveCodeBench failed at 10:03 in the batch check,
   which counted memory the process had cached from earlier benchmarks as used (fixed, 2221b27);
-  it resumes after `full-s0` trains.
+  resumed after `full-s0` trained and
+  finished 17:52: LiveCodeBench 8.5% (341). `full-s0` trained 10:52 to 15:14 (15.9 s per step);
+  its eval started 17:52.
 - Queue (jobwatch, group `ct`, each step after the previous): `ct-cand-train-full-s0-r2`
   (started 10:52), `ct-cand-eval-sft-s0-r2`, `ct-cand-eval-full-s0`, `ct-cand-train-moe-s0`,
   `ct-cand-eval-moe-s0`, `ct-cand-train-lora-s0`, `ct-cand-eval-lora-s0`; held-out loss for
