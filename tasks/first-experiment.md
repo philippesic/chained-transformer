@@ -51,7 +51,10 @@ original plan with `--train-extra="--compute-dtype float16"` and `--eval-extra="
   39.0% (20 only `sft-s0`, 14 only `full-s0`, discordance 0.21). `full-s0`'s LiveCodeBench failed
   the batch check once more (the estimate counted full prompt-squared prefill scores; fixed to
   per-chunk, eb45522) and resumed 21:59 as `ct-cand-eval-full-s0-r2`; the rest of seed 0 is
-  queued behind it as `-r2` jobs.
+  queued behind it as `-r2` jobs. LiveCodeBench: both 8.5% (6 only `sft-s0`, 6 only `full-s0`,
+  discordance 0.035). Seed-0 mean margin over the three benchmarks: `full` minus `sft` about -0.9
+  points. After this eval the pilot grew MATH500 to all 500 (by design); `full-s0` answers the
+  extra 117 now, and `ct-cand-eval-sft-s0-grow` does the same for `sft-s0`. Adds about 2 h.
 - Queue (jobwatch, group `ct`, each step after the previous): `ct-cand-train-full-s0-r2`
   (started 10:52), `ct-cand-eval-sft-s0-r2`, `ct-cand-eval-full-s0`, `ct-cand-train-moe-s0`,
   `ct-cand-eval-moe-s0`, `ct-cand-train-lora-s0`, `ct-cand-eval-lora-s0`; held-out loss for
