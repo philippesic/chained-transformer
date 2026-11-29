@@ -55,6 +55,11 @@ original plan with `--train-extra="--compute-dtype float16"` and `--eval-extra="
   discordance 0.035). Seed-0 mean margin over the three benchmarks: `full` minus `sft` about -0.9
   points. After this eval the pilot grew MATH500 to all 500 (by design); `full-s0` answers the
   extra 117 now, and `ct-cand-eval-sft-s0-grow` does the same for `sft-s0`. Adds about 2 h.
+- `moe-s0` (eval resumed as `ct-cand-eval-moe-s0-r2`): MATH500 47.4% on all 500 against
+  `full-s0`'s 42.6% (2026-11-29 11:20); HumanEval+ finishing about 12:40, LiveCodeBench about
+  4 h after. Projected (2026-11-29 12:20): `moe-s0` eval done about 16:45, `sft-s0` grow about
+  18:15, `lora-s0` trained about 22:45 and evaluated about 05:00 2026-11-30; seed 1 (queued)
+  about 40 h after that.
 - Queue (jobwatch, group `ct`, each step after the previous): `ct-cand-train-full-s0-r2`
   (started 10:52), `ct-cand-eval-sft-s0-r2`, `ct-cand-eval-full-s0`, `ct-cand-train-moe-s0`,
   `ct-cand-eval-moe-s0`, `ct-cand-train-lora-s0`, `ct-cand-eval-lora-s0`; held-out loss for
@@ -127,7 +132,7 @@ the mode probe (80% balanced accuracy at layer 2, about 90% from layer 12).
 - 2026-11-27: evals use `--attention lean` with `--eval-batch-size 5`; LiveCodeBench release_v6
   through April 2025, 341 problems (the plan's 361 selects all 341).
 - 2026-11-27 11:35: pilot stopped (`full-s0` at step 44, discarded).
-- 2026-11-29 00:35: finish seed 0 (about 23:00 2026-11-29) and decide on seed 1 then; seed 1
+- 2026-11-29 00:35: finish seed 0 (then estimated 23:00 2026-11-29; now about 05:00 2026-11-30) and decide on seed 1 then; seed 1
   stays queued behind it and runs unless Philip cancels it.
 - 2026-11-28 about 07:45: adopt fp16 training and graph decode for every remaining run; the
   pilot continues as `pilot-0p6b-8k-fp16`. The bf16 folder is kept until the report, then deleted.
