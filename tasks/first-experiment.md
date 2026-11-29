@@ -120,6 +120,8 @@ the mode probe (80% balanced accuracy at layer 2, about 90% from layer 12).
 - 2026-11-27: evals use `--attention lean` with `--eval-batch-size 5`; LiveCodeBench release_v6
   through April 2025, 341 problems (the plan's 361 selects all 341).
 - 2026-11-27 11:35: pilot stopped (`full-s0` at step 44, discarded).
+- 2026-11-29 00:35: finish seed 0 (about 23:00 2026-11-29) and decide on seed 1 then; seed 1
+  stays queued behind it and runs unless Philip cancels it.
 - 2026-11-28 about 07:45: adopt fp16 training and graph decode for every remaining run; the
   pilot continues as `pilot-0p6b-8k-fp16`. The bf16 folder is kept until the report, then deleted.
 
