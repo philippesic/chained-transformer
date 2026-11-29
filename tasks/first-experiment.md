@@ -89,7 +89,13 @@ nats per token (SE): all -0.155 (0.003), think -0.154 (0.003), answer -0.224 (0.
 -0.116 (0.039, 23 rows with code). The fine-tune generalises, and the 0.003 SE makes held-out
 loss by segment a far finer early comparison between arms than the benchmarks (per-seed SE
 about 1.1 points). fp16 `sft-s0` minus bf16 `sft-s0`: all +0.0006 (0.0001), answer +0.0001
-(0.0002), code +0.0009 (0.0018).
+(0.0002), code +0.0009 (0.0018). `full-s0` minus fp16 `sft-s0` (2026-11-28 16:17): all +0.018
+(0.0015), think +0.003 (0.0003), answer +0.065 (0.003), code +0.058 (0.023), although on its
+own training rows `full-s0`'s loss was lower over the last pass (answer -0.118, code -0.24,
+think -0.006). The separate answer and code MLPs fit their small share of tokens (13% and 0.3%,
+about 3.6 passes) and generalise worse than one shared MLP: an early sign against `full` in
+this data regime. The benchmarks still decide; options if they agree: a lower learning rate or
+fewer passes for the mode MLPs, or more answer and code data.
 
 ### Earlier results
 
