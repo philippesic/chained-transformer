@@ -47,7 +47,11 @@ original plan with `--train-extra="--compute-dtype float16"` and `--eval-extra="
   44 only `sft-s0`, 48 only `full-s0`: discordance 0.24, not the 0.10 the power plan assumed. At
   0.24 on every benchmark, a true 2-point gap continues under `seed-mean` 32% of the time with 2
   seeds (47% with 3, 60% with 4, 79% with 6); about 40 GPU-hours per extra seed of four arms.
-  Philip's call once HumanEval+ and LiveCodeBench give their discordance.
+  Philip's call once LiveCodeBench gives its discordance. HumanEval+: `full-s0` 35.4% against
+  39.0% (20 only `sft-s0`, 14 only `full-s0`, discordance 0.21). `full-s0`'s LiveCodeBench failed
+  the batch check once more (the estimate counted full prompt-squared prefill scores; fixed to
+  per-chunk, eb45522) and resumed 21:10 as `ct-cand-eval-full-s0-r2`; the rest of seed 0 is
+  queued behind it as `-r2` jobs.
 - Queue (jobwatch, group `ct`, each step after the previous): `ct-cand-train-full-s0-r2`
   (started 10:52), `ct-cand-eval-sft-s0-r2`, `ct-cand-eval-full-s0`, `ct-cand-train-moe-s0`,
   `ct-cand-eval-moe-s0`, `ct-cand-train-lora-s0`, `ct-cand-eval-lora-s0`; held-out loss for
