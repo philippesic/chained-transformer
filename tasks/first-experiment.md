@@ -56,8 +56,9 @@ original plan with `--train-extra="--compute-dtype float16"` and `--eval-extra="
   points. After this eval the pilot grew MATH500 to all 500 (by design); `full-s0` answers the
   extra 117 now, and `ct-cand-eval-sft-s0-grow` does the same for `sft-s0`. Adds about 2 h.
 - `moe-s0` (eval resumed as `ct-cand-eval-moe-s0-r2`): MATH500 47.4% on all 500 against
-  `full-s0`'s 42.6% (2026-11-29 11:20); HumanEval+ finishing about 12:40, LiveCodeBench about
-  4 h after. Projected (2026-11-29 12:20): `moe-s0` eval done about 16:45, `sft-s0` grow about
+  `full-s0`'s 42.6% (2026-11-29 11:20); HumanEval+ 40.9% against `sft-s0` 39.0% and `full-s0`
+  35.4% (12:39). Stopped there for ShaderLOD (killed at the boundary, LiveCodeBench not started);
+  the queued `-r2` jobs depend on the killed one, so re-queue rather than resume. Projected (2026-11-29 12:20): `moe-s0` eval done about 16:45, `sft-s0` grow about
   18:15, `lora-s0` trained about 22:45 and evaluated about 05:00 2026-11-30; seed 1 (queued)
   about 40 h after that.
 - Queue (jobwatch, group `ct`, each step after the previous): `ct-cand-train-full-s0-r2`
