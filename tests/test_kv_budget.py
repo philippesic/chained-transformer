@@ -22,7 +22,7 @@ def test_kv_bytes_per_token_matches_qwen3_0_6b(qwen3_0_6b: Qwen3ForCausalLM) -> 
 
 def test_batch_16_at_8k_tokens_does_not_fit_an_11_gb_card(qwen3_0_6b: Qwen3ForCausalLM) -> None:
     per_sequence = sequence_bytes([qwen3_0_6b], 1500, 8192)
-    free = int(8.2 * GiB)
+    free = int(7.0 * GiB)
     with pytest.raises(RuntimeError, match="--batch-size 5"):
         fit_batch(16, per_sequence, free, auto=False)
     assert fit_batch(16, per_sequence, free, auto=True) == 5
@@ -33,3 +33,9 @@ def test_no_batch_fits_asks_for_fewer_tokens(qwen3_0_6b: Qwen3ForCausalLM) -> No
     per_sequence = sequence_bytes([qwen3_0_6b], 1500, 32768)
     with pytest.raises(RuntimeError, match="--max-new-tokens"):
         fit_batch(4, per_sequence, 2 * GiB, auto=True)
+
+
+def test_prefill_scores_are_counted_per_chunk(qwen3_0_6b: Qwen3ForCausalLM) -> None:
+    kv = kv_bytes_per_token([qwen3_0_6b])
+    assert sequence_bytes([qwen3_0_6b], 1725, 8192) == kv * (1725 + 8192) + 16 * 512 * 1725 * 4
+    assert sequence_bytes([qwen3_0_6b], 300, 8192) == kv * (300 + 8192) + 16 * 300 * 300 * 4

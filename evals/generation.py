@@ -478,7 +478,7 @@ def kv_bytes_per_token(models: Sequence[Qwen3ForCausalLM]) -> int:
 def sequence_bytes(models: Sequence[Qwen3ForCausalLM], prompt_tokens: int, new_tokens: int) -> int:
     heads = max(m.config.num_attention_heads for m in models)
     kv = kv_bytes_per_token(models) * (prompt_tokens + new_tokens)
-    return kv + heads * prompt_tokens * prompt_tokens * 4
+    return kv + heads * min(prompt_tokens, PREFILL_CHUNK) * prompt_tokens * 4
 
 
 def fit_batch(wanted: int, per_sequence: int, free: int, auto: bool) -> int:
