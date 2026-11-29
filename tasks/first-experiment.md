@@ -43,7 +43,11 @@ original plan with `--train-extra="--compute-dtype float16"` and `--eval-extra="
   which counted memory the process had cached from earlier benchmarks as used (fixed, 2221b27);
   resumed after `full-s0` trained and
   finished 17:52: LiveCodeBench 8.5% (341). `full-s0` trained 10:52 to 15:14 (15.9 s per step);
-  its eval started 17:52.
+  its eval started 17:52: MATH500 43.6% against `sft-s0`'s 42.6%. Per problem, 119 both right,
+  44 only `sft-s0`, 48 only `full-s0`: discordance 0.24, not the 0.10 the power plan assumed. At
+  0.24 on every benchmark, a true 2-point gap continues under `seed-mean` 32% of the time with 2
+  seeds (47% with 3, 60% with 4, 79% with 6); about 40 GPU-hours per extra seed of four arms.
+  Philip's call once HumanEval+ and LiveCodeBench give their discordance.
 - Queue (jobwatch, group `ct`, each step after the previous): `ct-cand-train-full-s0-r2`
   (started 10:52), `ct-cand-eval-sft-s0-r2`, `ct-cand-eval-full-s0`, `ct-cand-train-moe-s0`,
   `ct-cand-eval-moe-s0`, `ct-cand-train-lora-s0`, `ct-cand-eval-lora-s0`; held-out loss for
