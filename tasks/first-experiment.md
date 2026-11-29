@@ -135,7 +135,9 @@ the mode probe (80% balanced accuracy at layer 2, about 90% from layer 12).
 - 2026-11-29 00:35: finish seed 0 (then estimated 23:00 2026-11-29; now about 05:00 2026-11-30) and decide on seed 1 then; seed 1
   stays queued behind it and runs unless Philip cancels it.
 - 2026-11-29 12:22: queue `ct` held (pueue pause --wait) on Philip's ask; the running
-  `moe-s0` eval continues, nothing new starts until he resumes it.
+  `moe-s0` eval stops once HumanEval+ is scored (GPU lent to ShaderLOD's visual review).
+  Do not resume when ShaderLOD finishes; Philip restarts it himself. On restart: re-queue
+  `moe-s0`'s eval (resumes at LiveCodeBench), then `sft-s0` grow, `lora-s0`, seed 1.
 - 2026-11-28 about 07:45: adopt fp16 training and graph decode for every remaining run; the
   pilot continues as `pilot-0p6b-8k-fp16`. The bf16 folder is kept until the report, then deleted.
 
