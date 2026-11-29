@@ -107,7 +107,11 @@ about 1.1 points). fp16 `sft-s0` minus bf16 `sft-s0`: all +0.0006 (0.0001), answ
 own training rows `full-s0`'s loss was lower over the last pass (answer -0.118, code -0.24,
 think -0.006). The separate answer and code MLPs fit their small share of tokens (13% and 0.3%,
 about 3.6 passes) and generalise worse than one shared MLP: an early sign against `full` in
-this data regime. The benchmarks still decide; options if they agree: a lower learning rate or
+this data regime. `moe-s0` minus fp16 `sft-s0` (2026-11-29 08:53): all +0.010 (0.0005), think
++0.010 (0.0005), answer +0.011 (0.0008), code +0.000 (0.006); on its training rows, last pass:
+think -0.024, answer -0.029, code -0.021. Both doubled-MLP arms fit their training rows better
+and generalise slightly worse than `sft` at this learning rate and about 3.6 passes; `full` is
+worse overall and on answer, better on think (+0.003 against +0.010). The benchmarks still decide; options if they agree: a lower learning rate or
 fewer passes for the mode MLPs, or more answer and code data.
 
 ### Earlier results
