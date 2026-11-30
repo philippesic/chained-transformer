@@ -58,7 +58,9 @@ original plan with `--train-extra="--compute-dtype float16"` and `--eval-extra="
 - `moe-s0` (eval resumed as `ct-cand-eval-moe-s0-r2`): MATH500 47.4% on all 500 against
   `full-s0`'s 42.6% (2026-11-29 11:20); HumanEval+ 40.9% against `sft-s0` 39.0% and `full-s0`
   35.4% (12:39). Stopped there for ShaderLOD (killed at the boundary, LiveCodeBench not started);
-  the queued `-r2` jobs depend on the killed one, so re-queue rather than resume. Projected (2026-11-29 12:20): `moe-s0` eval done about 16:45, `sft-s0` grow about
+  the queued `-r2` jobs depend on the killed one, so re-queue rather than resume. 2026-11-30
+  15:27 the held jobs reappeared in ShaderLOD's `gpu` group without dependencies (not from this
+  thread); removed at 15:30, so `ct` holds no queued work. On restart, queue the whole chain anew. Projected (2026-11-29 12:20): `moe-s0` eval done about 16:45, `sft-s0` grow about
   18:15, `lora-s0` trained about 22:45 and evaluated about 05:00 2026-11-30; seed 1 (queued)
   about 40 h after that.
 - Queue (jobwatch, group `ct`, each step after the previous): `ct-cand-train-full-s0-r2`
