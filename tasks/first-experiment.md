@@ -52,6 +52,11 @@ about 18.2M loss tokens) and `oci-heldout` (1,000 rows of shard 49); built with
   Kill: non-finite loss, step time over twice the pilot's.
 - Ceiling: about 11k tokens/s (0.6B, recomputed activations, about 56 dense bf16 TFLOPS).
 - 5080 changes: pueue group `ct` created; `default` parallelism was 1, set back to 1.
+- Pilot (20 steps each): `plain` 4.1 s per step, 5,860 tokens/s, peak 4.4 GiB; `upgrade` 5.2 s,
+  4,600 tokens/s, 3.7 GiB, 264,241,152 trainable. Eval smoke (no thinking, 3 problems) works.
+- Queue on the 5080 (jobwatch, group `ct`, chained): `ct-plain` (1,406 steps, one pass),
+  `ct-heldout-plain` (the gate), `ct-upgrade`, `ct-heldout-upgrade`, `ct-evals` (base, plain,
+  upgrade; HumanEval+ and MATH500 without thinking). Outputs in `artifacts/upgrade/` there.
 
 ### Pilots
 
