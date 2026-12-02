@@ -63,6 +63,11 @@ about 18.2M loss tokens) and `oci-heldout` (1,000 rows of shard 49); built with
   it improved. Teacher-forced loss cannot show a behaviour change such as skipping thinking
   after training on empty thinking, so `ct-evals-think` (after `ct-evals`) adds HumanEval+ and
   100 MATH500 problems with thinking, 8,192-token cap, for all three models.
+- `upgrade` done 04:30 (2 h 2 min, final training loss 0.22). Held-out, `upgrade` minus base:
+  `oci-heldout` code -0.272 (0.004), to 0.128 against `plain`'s 0.129: 100% of `plain`'s
+  reduction. `ot3-heldout-8k` think +0.00001, answer -0.0004 (0.0002), code +0.360 (0.107)
+  against `plain`'s +0.125 (0.080): both worsen on code written inside reasoning traces, the
+  upgrade more. Benchmarks (`ct-evals`, then `ct-evals-think`) running.
 
 ### Pilots
 
