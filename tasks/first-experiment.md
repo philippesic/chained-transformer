@@ -75,7 +75,10 @@ about 18.2M loss tokens) and `oci-heldout` (1,000 rows of shard 49); built with
   `upgrade` writes no code on MATH500, so its answers should match base's; 445 of 500 texts are
   identical and the rest diverge mid-answer, which points to batched fp16 decoding. A second
   base run at batch 12 (`ct-base-rerun`) measures that noise. Held-out loss missed `plain`'s
-  collapse entirely. `ct-evals-think` running.
+  collapse entirely. Decode noise: base rerun at batch 12 matches base's text on 378 of 500
+  and flips 18 problems (11 gained, 7 lost), so `upgrade`'s 55 changed texts and 10 flips are
+  within it. `ct-evals-think` failed at start (batch 16 over the KV budget while that rerun held
+  memory); re-queued at batch 12 as `ct-evals-think2` (05:34).
 
 ### Pilots
 
