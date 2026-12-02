@@ -26,3 +26,8 @@
   (2026-11-28, 2080 Ti): Turing has no bf16 tensor cores; fp16 autocast trains `sft` 3.3 times
   faster with the same loss over 1,000 steps (held-out within 0.0006 nats), and CUDA-graph
   greedy decoding in fp16 runs the eval about 4 times faster.
+- [Code-mode upgrade](results/code-mode-upgrade/result.md) (2026-12-02, 5080, one seed):
+  retraining only the `code` MLPs on OpenCodeInstruct matched a full fine-tune's code gain
+  (HumanEval+ without thinking 26% to 36%) and left all other behaviour unchanged, while the full
+  fine-tune collapsed MATH500 from 53% to 8% and stopped thinking; reasoning replay only softened
+  that (-14 points). The gain does not carry into thinking-mode code.

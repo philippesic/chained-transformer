@@ -30,76 +30,16 @@ Owner: the thread "Progress Recap and Overnight Options" (2026-11-28). Code: `cl
 (main checkout, `overnight/fp16` merged in); every pilot job imports from it, so do not switch
 branches there while jobs run.
 
-### Upgrade test (2026-12-02, 5080, running)
+### Upgrade test (2026-12-02, 5080, closed)
 
-Question: can retraining only the `code` MLPs give a plain fine-tune's code gain without its
-side effects? Same rows, order and seed for both arms, bf16, 64 rows per step, seq-len 2048:
-`plain` (`sft`, all parameters, lr 1e-5) and `upgrade` (`full --only-mode code`, about 264M
-trainable, loss on all tokens, lr 1e-4). Data on the 5080: `artifacts/data/oci-train` (90,000
-OpenCodeInstruct rows that pass all their tests, shards 1 to 3, empty thinking; 17.4M code of
-about 18.2M loss tokens) and `oci-heldout` (1,000 rows of shard 49); built with
-`chained_transformer.code_data`. Checkpoints via `tools.train_save`.
-
-- Code gain: held-out code-token loss on `oci-heldout` (primary); HumanEval+ without thinking,
-  greedy (164 problems, paired SE about 3 points, so only gaps of about 6 points show).
-- Side effects: held-out loss by segment on `ot3-heldout-8k` (thinking traces); MATH500
-  without thinking. For `upgrade`, rows without a fence are unchanged by construction.
-- For the idea: `upgrade` reaches at least 70% of `plain`'s held-out code-loss reduction and
-  `plain` shows a side effect `upgrade` does not (think or answer held-out loss up at least
-  0.01 nats, or MATH500 down at least 3 points). Against: under 30%, or `plain` shows no side
-  effect (nothing to protect at this scale).
-- Gate: `plain` runs first; it must lower held-out code loss by at least 0.02 nats, or stop.
-  Kill: non-finite loss, step time over twice the pilot's.
-- Ceiling: about 11k tokens/s (0.6B, recomputed activations, about 56 dense bf16 TFLOPS).
-- 5080 changes: pueue group `ct` created; `default` parallelism was 1, set back to 1.
-- Pilot (20 steps each): `plain` 4.1 s per step, 5,860 tokens/s, peak 4.4 GiB; `upgrade` 5.2 s,
-  4,600 tokens/s, 3.7 GiB, 264,241,152 trainable. Eval smoke (no thinking, 3 problems) works.
-- Queue on the 5080 (jobwatch, group `ct`, chained): `ct-plain` (1,406 steps, one pass),
-  `ct-heldout-plain` (the gate), `ct-upgrade`, `ct-heldout-upgrade`, `ct-evals` (base, plain,
-  upgrade; HumanEval+ and MATH500 without thinking). Outputs in `artifacts/upgrade/` there.
-- `plain` done 02:22 (97 min, final training loss 0.11). Gate passed. Held-out, `plain` minus
-  base (SE): `oci-heldout` code -0.272 (0.004), from 0.381 to 0.129. `ot3-heldout-8k` think
-  -0.017 (0.001), answer -0.088 (0.021), code +0.125 (0.080, 2,725 tokens): no loss side effect;
-  it improved. Teacher-forced loss cannot show a behaviour change such as skipping thinking
-  after training on empty thinking, so `ct-evals-think` (after `ct-evals`) adds HumanEval+ and
-  100 MATH500 problems with thinking, 8,192-token cap, for all three models.
-- `upgrade` done 04:30 (2 h 2 min, final training loss 0.22). Held-out, `upgrade` minus base:
-  `oci-heldout` code -0.272 (0.004), to 0.128 against `plain`'s 0.129: 100% of `plain`'s
-  reduction. `ot3-heldout-8k` think +0.00001, answer -0.0004 (0.0002), code +0.360 (0.107)
-  against `plain`'s +0.125 (0.080): both worsen on code written inside reasoning traces, the
-  upgrade more. Witness: on the 224 `ot3-heldout-8k` rows without code, `upgrade`'s loss
-  equals base's exactly (largest change 0.0).
-- No thinking, greedy (05:18): HumanEval+ base 26.2%, `plain` 34.8% (+8.5, SE 3.7), `upgrade`
-  36.0% (+9.8, SE 4.0). MATH500 base 52.8%, `plain` 7.8% (-45.0: it answers math with Python,
-  478 code tokens per answer on average), `upgrade` 51.6% (-1.2, SE 0.6; 8 lost, 2 gained).
-  `upgrade` writes no code on MATH500, so its answers should match base's; 445 of 500 texts are
-  identical and the rest diverge mid-answer, which points to batched fp16 decoding. A second
-  base run at batch 12 (`ct-base-rerun`) measures that noise. Held-out loss missed `plain`'s
-  collapse entirely. Decode noise: base rerun at batch 12 matches base's text on 378 of 500
-  and flips 18 problems (11 gained, 7 lost), so `upgrade`'s 55 changed texts and 10 flips are
-  within it. `ct-evals-think` failed at start (batch 16 over the KV budget while that rerun held
-  memory); batch 12 failed on MATH500 too; re-queued with `--batch-size auto` as
-  `ct-evals-think3` (05:46). `plain` with thinking on HumanEval+: 34.8%, 3 thinking tokens per
-  answer: it no longer thinks when asked to.
-- With thinking (07:34): HumanEval+ base 42.1%, `plain` 34.8% (-7.3, SE 4.1, no thinking),
-  `upgrade` 43.3% (+1.2, SE 2.3; 3,415 thinking tokens per answer, as base). MATH500 (100):
-  `plain` 5.0% (writes code), `upgrade` 59.0%, base 59.0% (all 100 answers identical). The upgrade's no-thinking
-  code gain (+9.8) does not carry over to thinking-mode answers, where code is about 100 tokens
-  after 3,400 of thinking; it does no harm there. A third of thinking answers hit the 8,192 cap.
-- Replay baseline (preflight, 05:55): does a plain fine-tune that mixes reasoning data back in
-  avoid the collapse? `artifacts/data/oci-replay` = `oci-train` plus the 2,246
-  `ot3-natural-8k` rows (25% of tokens), `sft`, lr 1e-5, 1,442 steps, seq-len 8192. If it keeps
-  MATH500 (no thinking) within 3 points of base and HumanEval+ within 3 of `upgrade`, the
-  modes' edge is only "no replay data needed" plus exactness; if MATH500 still drops by more
-  than 10, the edge is large. Caveat: the replay rows all think, while the collapse is in
-  no-thinking answers. Queued: `ct-replay`, `ct-heldout-replay`, `ct-evals-replay` (both
-  eval modes). Training started 07:40 at about 4.3 s per step (ends about 09:30).
-- `replay` done 09:39 (119 min). Held-out: `oci-heldout` code 0.129 (as the others);
-  `ot3-heldout-8k` think -0.150, answer -0.222 (it trained on those reasoning rows). No
-  thinking: HumanEval+ 39.6% (+13.4, SE 4.2), MATH500 39.2% (-13.6, SE 2.3; 103 code tokens
-  per answer). Past the preflight's 10-point line: replay softens the collapse but does not
-  stop it. Thinking-mode evals running.
-- Draft write-up: `results/code-mode-upgrade/result.md` (replay row pending).
+Result: [code-mode upgrade](../results/code-mode-upgrade/result.md). Retraining only the `code`
+MLPs matched a plain fine-tune's code gain and left everything else unchanged; the plain
+fine-tune collapsed MATH500 (52.8% to 7.8%) and stopped thinking; reasoning replay softened but
+did not stop it (-13.6). Kept on the 5080 for the follow-up: `artifacts/upgrade/` (checkpoints
+`base-full`, `plain`, `upgrade`, `replay`, about 7 GB, and eval outputs) and
+`artifacts/data/{oci-train,oci-heldout,oci-replay,ot3-natural-8k,ot3-heldout-8k}`; delete when
+the follow-up closes. 5080 machine changes: pueue group `ct` added (left, empty); `default`
+parallelism restored to 1. The 5080 returns to BitDraft.
 
 ### Pilots
 
@@ -212,6 +152,7 @@ the mode probe (80% balanced accuracy at layer 2, about 90% from layer 12).
   `moe-s0` eval stops once HumanEval+ is scored (GPU lent to ShaderLOD's visual review).
   Do not resume when ShaderLOD finishes; Philip restarts it himself. On restart: re-queue
   `moe-s0`'s eval (resumes at LiveCodeBench), then `sft-s0` grow, `lora-s0`, seed 1.
+- 2026-12-02: the 12-hour single-mode upgrade test on the 5080 only (no 2080 Ti); done.
 - 2026-11-28 about 07:45: adopt fp16 training and graph decode for every remaining run; the
   pilot continues as `pilot-0p6b-8k-fp16`. The bf16 folder is kept until the report, then deleted.
 
@@ -228,23 +169,13 @@ rate on those steps; measure per-mode weight movement once `full-s0` exists.
 
 ## Next
 
-- 2026-12-02: the head-to-head at this budget cannot test the idea. A 1,000-step run is about
-  41M tokens; `full` adds about 530M parameters, whose answer MLPs see about 5M tokens and code
-  MLPs about 35k distinct tokens. A fresh-data rerun would only show whether the overfitting
-  goes away. Do not rerun seed 1 on the old slice.
-- 2026-12-02 (Philip, go): a 12-hour real-scale single-mode upgrade test on the 5080 only
-  (released from BitDraft for it; no 2080 Ti use, so seed 0's leftovers wait). Train only the `code` MLPs (loss on all tokens,
-  per the toy result) on code-heavy rows, against a plain fine-tune of all MLPs on the same
-  rows; judge by held-out loss on think and math (should not move for the mode upgrade) and
-  HumanEval+ and LiveCodeBench. First count code tokens per step on CPU and time the 5080 for
-  10 minutes; if code is too thin, upgrade the `answer` mode on math instead. The
-  head-to-head is written up as data-starved.
-- Seed 0 finishes about 2026-11-29 evening (training about 4 h per arm, evals about 5 to 7 h).
-  Early comparison: held-out loss by segment for `full-s0` and `moe-s0` against `sft-s0`, then
-  their benchmark margins. Queue seed 1 the same way once seed 0 is through.
-- Open: whether the code-mode data starvation needs a design change (about 35k code tokens per
-  run; even complete code rows are 2.85% code tokens), and whether to add a third seed (continue
-  odds at a true 2-point gap 69% to 86%, about 36 GPU-hours).
+- Follow-up to the upgrade result, if Philip wants it (needs a GPU go): code rows that follow
+  real thinking (so the upgrade helps thinking-mode code), a self-distilled replay baseline (the
+  base model's own answers), and a second seed.
+- Head-to-head: do not rerun seed 1 on the old slice. At about 41M tokens per run, `full`'s
+  answer and code MLPs see about 5M and 35k distinct tokens: the comparison measures data
+  starvation, not the idea. Write seed 0 up as that once its leftovers (`moe-s0` LiveCodeBench,
+  `sft-s0` on all 500 MATH500 problems) run on the 2080 Ti, or as it stands if Philip prefers.
 - Disposal: `~/ct-overnight/artifacts/{fp16-check,graph-check}` (raw logs and two converted base
   checkpoints, about 5 GB): delete once `full-s0` and `moe-s0` evals have run on graph decode;
   the bf16 pilot folder and `sft-s0/eval-auto-oom-20261127` once the report is written.
