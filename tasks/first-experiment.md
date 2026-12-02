@@ -157,6 +157,13 @@ rate on those steps; measure per-mode weight movement once `full-s0` exists.
 
 ## Next
 
+- Proposed 2026-12-02, Philip said "not yet" (5080 stays reserved for BitDraft): a fresh-data
+  rerun on the 5080. Build about 8,000 unseen complete rows so 1,000 steps read each row once
+  (seed 0 repeated 2,246 rows about 3.6 times, which the held-out loss shows the answer and code
+  MLPs overfitting); 10-minute step-time pilot; 250-step `full` vs `sft` held-out-loss check,
+  stopping if `full` clearly lags on answer and code; then `sft`, `full`, `lora`, `moe` to 1,000
+  steps on that card, read out by held-out loss by segment, benchmarks only for promising arms.
+  Optionally the 2080 Ti finishes seed 0's leftovers. Do not rerun seed 1 on the old slice.
 - Seed 0 finishes about 2026-11-29 evening (training about 4 h per arm, evals about 5 to 7 h).
   Early comparison: held-out loss by segment for `full-s0` and `moe-s0` against `sft-s0`, then
   their benchmark margins. Queue seed 1 the same way once seed 0 is through.
