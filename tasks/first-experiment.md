@@ -38,7 +38,7 @@ fine-tune collapsed MATH500 (52.8% to 7.8%) and stopped thinking; reasoning repl
 did not stop it (-13.6). Kept on the 5080 for the follow-up: `artifacts/upgrade/` (checkpoints
 `base-full`, `plain`, `upgrade`, `replay`, about 7 GB, and eval outputs) and
 `artifacts/data/{oci-train,oci-heldout,oci-replay,ot3-natural-8k,ot3-heldout-8k}`; delete when
-the follow-up closes. 5080 machine changes: pueue group `ct` added (left, empty); `default`
+the follow-up closes. 5080 machine changes: its checkout moved from `main` (63f337b) to `cloud/moe-fix`, where this code lives; pueue group `ct` added (left, empty); `default`
 parallelism restored to 1. The 5080 returns to BitDraft.
 
 ### Pilots
