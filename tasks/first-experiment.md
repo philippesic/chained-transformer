@@ -81,6 +81,11 @@ about 18.2M loss tokens) and `oci-heldout` (1,000 rows of shard 49); built with
   memory); batch 12 failed on MATH500 too; re-queued with `--batch-size auto` as
   `ct-evals-think3` (05:46). `plain` with thinking on HumanEval+: 34.8%, 3 thinking tokens per
   answer: it no longer thinks when asked to.
+- With thinking (07:34): HumanEval+ base 42.1%, `plain` 34.8% (-7.3, SE 4.1, no thinking),
+  `upgrade` 43.3% (+1.2, SE 2.3; 3,415 thinking tokens per answer, as base). MATH500 (100):
+  `plain` 5.0% (writes code), `upgrade` 59.0%; base still running. The upgrade's no-thinking
+  code gain (+9.8) does not carry over to thinking-mode answers, where code is about 100 tokens
+  after 3,400 of thinking; it does no harm there. A third of thinking answers hit the 8,192 cap.
 - Replay baseline (preflight, 05:55): does a plain fine-tune that mixes reasoning data back in
   avoid the collapse? `artifacts/data/oci-replay` = `oci-train` plus the 2,246
   `ot3-natural-8k` rows (25% of tokens), `sft`, lr 1e-5, 1,442 steps, seq-len 8192. If it keeps
