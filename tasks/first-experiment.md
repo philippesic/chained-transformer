@@ -67,7 +67,15 @@ about 18.2M loss tokens) and `oci-heldout` (1,000 rows of shard 49); built with
   `oci-heldout` code -0.272 (0.004), to 0.128 against `plain`'s 0.129: 100% of `plain`'s
   reduction. `ot3-heldout-8k` think +0.00001, answer -0.0004 (0.0002), code +0.360 (0.107)
   against `plain`'s +0.125 (0.080): both worsen on code written inside reasoning traces, the
-  upgrade more. Benchmarks (`ct-evals`, then `ct-evals-think`) running.
+  upgrade more. Witness: on the 224 `ot3-heldout-8k` rows without code, `upgrade`'s loss
+  equals base's exactly (largest change 0.0).
+- No thinking, greedy (05:18): HumanEval+ base 26.2%, `plain` 34.8% (+8.5, SE 3.7), `upgrade`
+  36.0% (+9.8, SE 4.0). MATH500 base 52.8%, `plain` 7.8% (-45.0: it answers math with Python,
+  478 code tokens per answer on average), `upgrade` 51.6% (-1.2, SE 0.6; 8 lost, 2 gained).
+  `upgrade` writes no code on MATH500, so its answers should match base's; 445 of 500 texts are
+  identical and the rest diverge mid-answer, which points to batched fp16 decoding. A second
+  base run at batch 12 (`ct-base-rerun`) measures that noise. Held-out loss missed `plain`'s
+  collapse entirely. `ct-evals-think` running.
 
 ### Pilots
 
