@@ -30,6 +30,29 @@ Owner: the thread "Progress Recap and Overnight Options" (2026-11-28). Code: `cl
 (main checkout, `overnight/fp16` merged in); every pilot job imports from it, so do not switch
 branches there while jobs run.
 
+### Upgrade test (2026-12-02, 5080, running)
+
+Question: can retraining only the `code` MLPs give a plain fine-tune's code gain without its
+side effects? Same rows, order and seed for both arms, bf16, 64 rows per step, seq-len 2048:
+`plain` (`sft`, all parameters, lr 1e-5) and `upgrade` (`full --only-mode code`, about 264M
+trainable, loss on all tokens, lr 1e-4). Data on the 5080: `artifacts/data/oci-train` (90,000
+OpenCodeInstruct rows that pass all their tests, shards 1 to 3, empty thinking; 17.4M code of
+about 18.2M loss tokens) and `oci-heldout` (1,000 rows of shard 49); built with
+`chained_transformer.code_data`. Checkpoints via `tools.train_save`.
+
+- Code gain: held-out code-token loss on `oci-heldout` (primary); HumanEval+ without thinking,
+  greedy (164 problems, paired SE about 3 points, so only gaps of about 6 points show).
+- Side effects: held-out loss by segment on `ot3-heldout-8k` (thinking traces); MATH500
+  without thinking. For `upgrade`, rows without a fence are unchanged by construction.
+- For the idea: `upgrade` reaches at least 70% of `plain`'s held-out code-loss reduction and
+  `plain` shows a side effect `upgrade` does not (think or answer held-out loss up at least
+  0.01 nats, or MATH500 down at least 3 points). Against: under 30%, or `plain` shows no side
+  effect (nothing to protect at this scale).
+- Gate: `plain` runs first; it must lower held-out code loss by at least 0.02 nats, or stop.
+  Kill: non-finite loss, step time over twice the pilot's.
+- Ceiling: about 11k tokens/s (0.6B, recomputed activations, about 56 dense bf16 TFLOPS).
+- 5080 changes: pueue group `ct` created; `default` parallelism was 1, set back to 1.
+
 ### Pilots
 
 `pilot-0p6b-8k-fp16` (the pilot since 2026-11-28, `artifacts/pilot/pilot-0p6b-8k-fp16`): the
