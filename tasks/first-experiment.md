@@ -78,7 +78,17 @@ about 18.2M loss tokens) and `oci-heldout` (1,000 rows of shard 49); built with
   collapse entirely. Decode noise: base rerun at batch 12 matches base's text on 378 of 500
   and flips 18 problems (11 gained, 7 lost), so `upgrade`'s 55 changed texts and 10 flips are
   within it. `ct-evals-think` failed at start (batch 16 over the KV budget while that rerun held
-  memory); re-queued at batch 12 as `ct-evals-think2` (05:34).
+  memory); batch 12 failed on MATH500 too; re-queued with `--batch-size auto` as
+  `ct-evals-think3` (05:46). `plain` with thinking on HumanEval+: 34.8%, 3 thinking tokens per
+  answer: it no longer thinks when asked to.
+- Replay baseline (preflight, 05:55): does a plain fine-tune that mixes reasoning data back in
+  avoid the collapse? `artifacts/data/oci-replay` = `oci-train` plus the 2,246
+  `ot3-natural-8k` rows (25% of tokens), `sft`, lr 1e-5, 1,442 steps, seq-len 8192. If it keeps
+  MATH500 (no thinking) within 3 points of base and HumanEval+ within 3 of `upgrade`, the
+  modes' edge is only "no replay data needed" plus exactness; if MATH500 still drops by more
+  than 10, the edge is large. Caveat: the replay rows all think, while the collapse is in
+  no-thinking answers. Queued: `ct-replay`, `ct-heldout-replay`, `ct-evals-replay` (both
+  eval modes). Expect about 2.5 h of training.
 
 ### Pilots
 
