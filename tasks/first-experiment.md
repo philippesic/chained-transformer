@@ -83,7 +83,7 @@ about 18.2M loss tokens) and `oci-heldout` (1,000 rows of shard 49); built with
   answer: it no longer thinks when asked to.
 - With thinking (07:34): HumanEval+ base 42.1%, `plain` 34.8% (-7.3, SE 4.1, no thinking),
   `upgrade` 43.3% (+1.2, SE 2.3; 3,415 thinking tokens per answer, as base). MATH500 (100):
-  `plain` 5.0% (writes code), `upgrade` 59.0%; base still running. The upgrade's no-thinking
+  `plain` 5.0% (writes code), `upgrade` 59.0%, base 59.0% (all 100 answers identical). The upgrade's no-thinking
   code gain (+9.8) does not carry over to thinking-mode answers, where code is about 100 tokens
   after 3,400 of thinking; it does no harm there. A third of thinking answers hit the 8,192 cap.
 - Replay baseline (preflight, 05:55): does a plain fine-tune that mixes reasoning data back in
@@ -93,7 +93,8 @@ about 18.2M loss tokens) and `oci-heldout` (1,000 rows of shard 49); built with
   modes' edge is only "no replay data needed" plus exactness; if MATH500 still drops by more
   than 10, the edge is large. Caveat: the replay rows all think, while the collapse is in
   no-thinking answers. Queued: `ct-replay`, `ct-heldout-replay`, `ct-evals-replay` (both
-  eval modes). Expect about 2.5 h of training.
+  eval modes). Training started 07:40 at about 4.3 s per step (ends about 09:30).
+- Draft write-up: `results/code-mode-upgrade/result.md` (replay row pending).
 
 ### Pilots
 
