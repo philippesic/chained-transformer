@@ -94,6 +94,11 @@ about 18.2M loss tokens) and `oci-heldout` (1,000 rows of shard 49); built with
   than 10, the edge is large. Caveat: the replay rows all think, while the collapse is in
   no-thinking answers. Queued: `ct-replay`, `ct-heldout-replay`, `ct-evals-replay` (both
   eval modes). Training started 07:40 at about 4.3 s per step (ends about 09:30).
+- `replay` done 09:39 (119 min). Held-out: `oci-heldout` code 0.129 (as the others);
+  `ot3-heldout-8k` think -0.150, answer -0.222 (it trained on those reasoning rows). No
+  thinking: HumanEval+ 39.6% (+13.4, SE 4.2), MATH500 39.2% (-13.6, SE 2.3; 103 code tokens
+  per answer). Past the preflight's 10-point line: replay softens the collapse but does not
+  stop it. Thinking-mode evals running.
 - Draft write-up: `results/code-mode-upgrade/result.md` (replay row pending).
 
 ### Pilots
