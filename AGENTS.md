@@ -26,9 +26,10 @@ elsewhere without asking.
 - `chained_transformer/generate.py`: the mode-tracking generation hook and the separate-models baseline.
 - `chained_transformer/model.py`: base model loading and arm construction.
 - `chained_transformer/data.py`, `chained_transformer/train.py`, `chained_transformer/evals.py`: entry points (`python -m ...`).
+- `chained_transformer/code_data.py`: labelled OpenCodeInstruct slices (empty thinking, passing rows only) for code-mode upgrades.
 - `chained_transformer/mix.py`: per-row switching statistics and the data mix policies.
 - `chained_transformer/optim.py`: `ChunkedAdamW8bit`. `chained_transformer/graph_decode.py`: greedy decode steps replayed as CUDA graphs (`evals.run --decode graph`). `chained_transformer/attention.py`: the fused-only attention and the lean decode step. `chained_transformer/cache.py`: the preallocated KV cache. `chained_transformer/memory.py`: the training memory estimate.
-- `tools/check.py`: the commit gate. `tools/gpu_equivalence.py`, `tools/gpu_smoke.py`, `tools/memory_check.py`: hardware lanes. `tools/memtrace.py`: CPU live-bytes tracker. `tools/mode_probe.py`: linear probes for mode on base hidden states. `tools/loss_vs_base.py`: a run's logged loss against the base model on the same rows. `tools/heldout_loss.py`: held-out loss by segment label for several checkpoints, row by row against a reference. `tools/decode_bench.py`: decode step time by attention and cache choice. `tools/eval_sim.py`: eval decode hours from response lengths and a step-time model.
+- `tools/check.py`: the commit gate. `tools/gpu_equivalence.py`, `tools/gpu_smoke.py`, `tools/memory_check.py`: hardware lanes. `tools/memtrace.py`: CPU live-bytes tracker. `tools/mode_probe.py`: linear probes for mode on base hidden states. `tools/loss_vs_base.py`: a run's logged loss against the base model on the same rows. `tools/heldout_loss.py`: held-out loss by segment label for several checkpoints, row by row against a reference. `tools/decode_bench.py`: decode step time by attention and cache choice. `tools/eval_sim.py`: eval decode hours from response lengths and a step-time model. `tools/train_save.py`: `train` plus a saved checkpoint for `evals.run`.
 - `docs/routing-and-looping.md`: design note on combining mode routing with looped layers.
 
 ## Rules
