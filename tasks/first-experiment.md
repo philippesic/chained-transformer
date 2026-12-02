@@ -161,13 +161,13 @@ rate on those steps; measure per-mode weight movement once `full-s0` exists.
   41M tokens; `full` adds about 530M parameters, whose answer MLPs see about 5M tokens and code
   MLPs about 35k distinct tokens. A fresh-data rerun would only show whether the overfitting
   goes away. Do not rerun seed 1 on the old slice.
-- Proposed 2026-12-02, Philip said "not yet" (nothing started, 5080 stays with BitDraft): a
-  12-hour real-scale single-mode upgrade test. Train only the `code` MLPs (loss on all tokens,
+- 2026-12-02 (Philip, go): a 12-hour real-scale single-mode upgrade test on the 5080 only
+  (released from BitDraft for it; no 2080 Ti use, so seed 0's leftovers wait). Train only the `code` MLPs (loss on all tokens,
   per the toy result) on code-heavy rows, against a plain fine-tune of all MLPs on the same
   rows; judge by held-out loss on think and math (should not move for the mode upgrade) and
   HumanEval+ and LiveCodeBench. First count code tokens per step on CPU and time the 5080 for
-  10 minutes; if code is too thin, upgrade the `answer` mode on math instead. The 2080 Ti
-  finishes seed 0's leftovers and the head-to-head is written up as data-starved.
+  10 minutes; if code is too thin, upgrade the `answer` mode on math instead. The
+  head-to-head is written up as data-starved.
 - Seed 0 finishes about 2026-11-29 evening (training about 4 h per arm, evals about 5 to 7 h).
   Early comparison: held-out loss by segment for `full-s0` and `moe-s0` against `sft-s0`, then
   their benchmark margins. Queue seed 1 the same way once seed 0 is through.
