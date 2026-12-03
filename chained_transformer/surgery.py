@@ -35,13 +35,20 @@ class Routing:
     def __init__(self) -> None:
         self.mode_ids: torch.Tensor | None = None
         self.uniform_mode: int | None = None
+        self.forced: int | None = None
+
+    def force(self, mode: int | None) -> None:
+        self.forced = mode
 
     def set(self, mode_ids: torch.Tensor) -> None:
+        if self.forced is not None:
+            mode_ids = torch.full_like(mode_ids, self.forced)
         unique = torch.unique(mode_ids).tolist()
         self.mode_ids = mode_ids
         self.uniform_mode = int(unique[0]) if len(unique) == 1 else None
 
     def set_uniform(self, mode: int, shape: tuple[int, int], device: torch.device) -> None:
+        mode = mode if self.forced is None else self.forced
         self.mode_ids = torch.full(shape, mode, dtype=torch.long, device=device)
         self.uniform_mode = mode
 

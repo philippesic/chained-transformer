@@ -228,8 +228,9 @@ the first `--dev-loss-rows` rows. On base Qwen3-4B a check takes about 2.5 minut
 the code tasks are near its ceiling (84%), so they detect damage, not gains.
 
 `--route-all MODE` (with `--only-mode` set to the same mode) sends every token through that
-mode's weights: with `--arm lora` it is a plain single-LoRA fine-tune of the MLPs, the baseline
-for a LoRA mode upgrade. `tools/merge_lora.py` folds chosen mode LoRAs (`--modes code=1`) into
+mode's weights (`Routing.force`, which also holds during the dev checks' generation and held-out
+loss): with `--arm lora` it is a plain single-LoRA fine-tune of the MLPs, the baseline for a
+LoRA mode upgrade. `tools/merge_lora.py` folds chosen mode LoRAs (`--modes code=1`) into
 the base MLP weights and saves a plain Qwen3 checkpoint, applied to every token: the
 merged-LoRA version, and the evaluable form of a `--route-all` run. It refuses checkpoints whose
 trunk differs from the base model.

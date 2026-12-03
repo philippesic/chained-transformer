@@ -243,6 +243,8 @@ def greedy_generate(
             ]
             for history, m in zip(hook.trace, modes, strict=True):
                 history.append(m)
+            if routing.forced is not None:
+                modes = [routing.forced] * len(modes)
             state.modes.copy_(torch.tensor(modes, dtype=torch.long))
         if bool(done.all()) or s == room - 1:
             return seq[:, : width + s + 1]

@@ -345,6 +345,8 @@ def main(
     optimizer = make_optimizer(params, args.optimizer, args.lr, args.optim_chunk, args.seed)
     only_label = parse_mode(args.mode)
     route_all = parse_mode(args.route_all)
+    if built.routing is not None:
+        built.routing.force(route_all)
     half = args.compute_dtype == "float16"
     scale = LossScale() if half else None
 

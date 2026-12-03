@@ -329,3 +329,35 @@ def test_graph_decode_samples_reproducibly_and_differs_from_greedy(
     greedy, _ = generate_all(runner, _problems(), replace(sampled, do_sample=False))
     assert [g.text for g in first] == [g.text for g in again]
     assert [g.text for g in first] != [g.text for g in greedy]
+
+
+def test_forced_routing_holds_in_hf_and_graph_decoding(
+    arm_runners: dict[str, Runner], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    runner = arm_runners["lora"]
+    assert runner.routing is not None
+    settings = replace(SETTINGS, batch_size=3, refill=True)
+    routed, _ = generate_all(runner, _problems(), settings)
+    runner.routing.force(1)
+    try:
+        hf, _ = generate_all(runner, _problems(), settings)
+        graph, _ = generate_all(runner, _problems(), replace(settings, decode="graph"))
+    finally:
+        runner.routing.force(None)
+    by_id = {g.task_id: g.text for g in hf}
+    assert all(by_id[g.task_id] == g.text for g in graph)
+    assert [g.text for g in hf] != [g.text for g in routed]
+
+
+def test_forced_routing_overrides_set_and_set_uniform() -> None:
+    from chained_transformer.surgery import Routing
+
+    r = Routing()
+    r.force(2)
+    r.set(torch.tensor([[0, 1, 1]]))
+    assert r.uniform_mode == 2 and r.mode_ids is not None and r.mode_ids.tolist() == [[2, 2, 2]]
+    r.set_uniform(0, (1, 2), torch.device("cpu"))
+    assert r.uniform_mode == 2
+    r.force(None)
+    r.set(torch.tensor([[0, 1]]))
+    assert r.uniform_mode is None
