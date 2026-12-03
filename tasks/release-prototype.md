@@ -112,6 +112,17 @@ model uses the same settings.
   from captured-graph pools and fragmentation (fixed: release graph memory between refill
   calls; fixed batch size), and finally because `expandable_segments` never applied: CUDA starts
   during imports, before `configure_allocator` set the variable (fixed: set it at runtime too).
+- Results (07:15; no thinking, greedy; HumanEval+ 164, MATH500 fixed 250; paired SE):
+  base 62.2 / 79.6; mode LoRA 66.5 (+4.3, SE 3.6) / 81.2 (+1.6, SE 1.7); the same LoRA merged
+  64.0 (+1.8, SE 3.9) / 71.2 (-8.4, SE 2.7); plain single LoRA 68.3 (+6.1, SE 3.9) / 4.8
+  (-74.8, SE 2.8; 99.6% of its math answers contain a code fence). The preflight's
+  decision-changing result is met on one seed: the mode upgrade keeps math, the plain LoRA
+  destroys it, and merging the mode LoRA (no switching) costs 8.4 math points. Mode-LoRA
+  MATH500 ran at batch 8 (memory check), the others at 10; greedy batch noise is a few flips.
+- Bug found: the plain run's dev checks showed math 74%, no fences, because dev generation
+  and held-out loss re-applied mode routing to a `--route-all` model. Fixed (`Routing.force`,
+  committed); the plain run's dev checks and dev held-out loss are invalid, its final evals
+  (on the merged plain checkpoint) are not affected.
 
 Open:
 
