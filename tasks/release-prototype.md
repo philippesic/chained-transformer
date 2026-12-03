@@ -36,17 +36,26 @@ Decisions (Philip, 2026-12-02):
   problem instead of greedy; a 32k new-token cap with cap hits reported; fair baselines
   (learning-rate sweep, self-distilled replay, stop at the best validation point).
 - Two eval layers: small dev checks during training guide when to stop; final numbers come
-  from third-party benchmarks only, never trained on.
+  from third-party benchmarks only, never trained on. No AI judge in the dev checks.
+- Writing: blind human ratings (Philip and a few others, about 100 pairs) are the deciding
+  measure. AI detectors (Pangram, GPTZero) are measured, never trained on; judged chat
+  benchmarks and IFEval are a helpfulness floor. Style is chosen by looking at examples first.
 
 Open:
 
 - Final benchmark list at 4B (proposal: AIME 2025, LiveCodeBench problems after Qwen3's
   release, IFEval, plus MATH500 and HumanEval+ as no-harm checks) and the writing benchmark.
-- What "personable" means: a target voice or example source for the `answer` data.
+- What "personable" means. Proposal: human-written replies only (never another model's
+  output), optionally a second stage preferring the human reply over the model's own. A blind
+  sheet of 9 random replies from No Robots, Dolly and OpenAssistant against Qwen3-4B's answers
+  went to Philip on 2026-12-02 (https://claude.ai/artifact/9kfnpc4bWsdqCdRrx1f1Da); his
+  picks steer the data source.
 - Dev-check sets, which must be disjoint from the final benchmarks.
 - Missing plumbing: dev checks during training, mid-run resume, 4B configs, the LoRA merge,
   a decontamination check of training data against the benchmarks.
 
 ## Next
 
-Continue the plan discussion with Philip: the dev-check sets and the final benchmark list.
+Philip's picks on the writing sheet, then the writing data source, the dev-check sets and the
+final benchmark list. Qwen3-4B weights now sit in the 5080's Hugging Face cache (about 8 GB),
+kept for this task.
