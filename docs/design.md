@@ -206,8 +206,11 @@ loss by segment label, MoE balance loss, gradient norm, step time and peak memor
 `train.jsonl`; `summary.json` holds the median step time, tokens/s and peak memory.
 
 Rows longer than `--seq-len` are still truncated (counted as `truncated_rows` in `train.jsonl`);
-build data with a policy whose `max_tokens` matches `--seq-len` to avoid that. One row per
-micro-batch.
+build data with a policy whose `max_tokens` matches `--seq-len` to avoid that.
+`--rows-per-micro N` (default 1) stacks N rows per micro-batch, right-padded: causal attention
+keeps real tokens from seeing the padding, so no attention mask is needed. A step's rows are
+sorted by length before grouping, and the loss is the mean of per-row means, so a step's
+gradient is the same as with one row per micro-batch (tested).
 `tools/train_save.py` runs the same loop and saves the trained checkpoint.
 
 Resume: `--save-every N` writes `OUT/resume.pt` (the trainable tensors, optimizer state, its

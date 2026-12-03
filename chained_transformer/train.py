@@ -76,6 +76,34 @@ def make_batch(
     )
 
 
+def stack_batches(batches: list[Batch], pad: int = 0) -> Batch:
+    if len(batches) == 1:
+        return batches[0]
+    width = max(b.input_ids.shape[1] for b in batches)
+
+    def padded(name: str, fill: int) -> torch.Tensor:
+        parts = []
+        for b in batches:
+            t = getattr(b, name)
+            extra = width - t.shape[1]
+            parts.append(F.pad(t, (0, extra), value=fill) if extra else t)
+        return torch.cat(parts)
+
+    return Batch(
+        padded("input_ids", pad),
+        padded("mode_ids", 0),
+        padded("targets", IGNORE),
+        padded("target_labels", 0),
+    )
+
+
+def row_mean_loss(losses: torch.Tensor, targets: torch.Tensor) -> torch.Tensor:
+    per_token = losses.reshape(targets.shape)
+    valid = targets != IGNORE
+    sums = (per_token * valid).sum(dim=1)
+    return (sums / valid.sum(dim=1).clamp(min=1)).mean()
+
+
 def _chunk_loss(hidden: torch.Tensor, weight: torch.Tensor, targets: torch.Tensor) -> torch.Tensor:
     logits = F.linear(hidden, weight).float()
     return F.cross_entropy(logits, targets, ignore_index=IGNORE, reduction="none")
@@ -278,7 +306,10 @@ def main(
     parser.add_argument("--base", default=BASE_MODEL)
     parser.add_argument("--device", default="cuda")
     parser.add_argument("--seq-len", type=int, default=4096)
-    parser.add_argument("--grad-accum", type=int, default=1)
+    parser.add_argument("--grad-accum", type=int, default=1, help="micro-batches per step")
+    parser.add_argument(
+        "--rows-per-micro", type=int, default=1, help="rows per micro-batch, right-padded"
+    )
     parser.add_argument("--lr", type=float, default=1e-5)
     parser.add_argument("--warmup", type=int, default=5)
     parser.add_argument("--seed", type=int, default=0)
@@ -431,13 +462,17 @@ def main(
         aux_total = 0.0
         tokens = 0
         truncated = 0
-        for _ in range(args.grad_accum):
-            row = rows[order[cursor % len(order)]]
+        step_rows = []
+        for _ in range(args.grad_accum * args.rows_per_micro):
+            step_rows.append(rows[order[cursor % len(order)]])
             cursor += 1
-            batch = make_batch(row, args.seq_len, device, only_label)
+        step_rows.sort(key=lambda r: len(r["input_ids"]), reverse=True)
+        for start_row in range(0, len(step_rows), args.rows_per_micro):
+            group = step_rows[start_row : start_row + args.rows_per_micro]
+            batch = stack_batches([make_batch(r, args.seq_len, device, only_label) for r in group])
             if route_all is not None:
                 batch.mode_ids.fill_(route_all)
-            truncated += len(row["input_ids"]) > args.seq_len + 1
+            truncated += sum(len(r["input_ids"]) > args.seq_len + 1 for r in group)
             if built.routing is not None:
                 built.routing.set(batch.mode_ids)
             phase("forward")
@@ -446,7 +481,7 @@ def main(
             ):
                 losses = token_losses(model, batch, args.loss_chunk)
                 valid = batch.targets.reshape(-1) != IGNORE
-                loss = losses[valid].sum() / valid.sum().clamp(min=1)
+                loss = row_mean_loss(losses, batch.targets)
                 aux = moe_aux_loss(model)
                 if aux is not None:
                     loss = loss + args.aux_coef * aux
@@ -456,7 +491,7 @@ def main(
             labels = batch.target_labels.reshape(-1)[valid]
             sums.index_add_(0, labels, losses[valid].detach())
             counts_by_label.index_add_(0, labels, torch.ones_like(labels, dtype=sums.dtype))
-            tokens += batch.input_ids.numel()
+            tokens += sum(min(len(r["input_ids"]) - 1, args.seq_len) for r in group)
         phase("optimizer")
         if scale is not None:
             torch._foreach_mul_([p.grad for p in params if p.grad is not None], 1.0 / scale.value)
