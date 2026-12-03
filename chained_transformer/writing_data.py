@@ -121,6 +121,9 @@ class Markdown(HTMLParser):
             self.out.append(data)
             return
         text = re.sub(r"\s+", " ", data)
+        at_break = not self.out or self.out[-1].endswith("\n")
+        if at_break and not text.strip():
+            return
         if self.quote and self.out and self.out[-1].endswith("\n\n"):
             text = "> " + text.lstrip()
         self.out.append(text)
