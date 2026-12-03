@@ -26,6 +26,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--max-new-tokens", type=int, default=1536)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--dtype", default="bfloat16")
+    parser.add_argument("--batch-size", type=int, default=6)
     args = parser.parse_args(argv)
     rows = [json.loads(line) for line in args.prompts.read_text().splitlines() if line.strip()]
     problems = [Problem("chat", r["task_id"], r["prompt"]) for r in rows]
@@ -34,7 +35,7 @@ def main(argv: list[str] | None = None) -> None:
     settings = GenSettings(
         max_new_tokens=args.max_new_tokens,
         do_sample=True,
-        batch_size=0,
+        batch_size=args.batch_size,
         seed=args.seed,
         enable_thinking=args.thinking,
         decode="graph",
