@@ -168,6 +168,8 @@ def configure_allocator() -> None:
     if not any(os.environ.get(name) for name in names):
         for name in names:
             os.environ[name] = ALLOC_CONF
+        if torch.cuda.is_available():
+            torch.cuda.memory._set_allocator_settings(ALLOC_CONF)
 
 
 def lr_at(step: int, steps: int, warmup: int, peak: float) -> float:
