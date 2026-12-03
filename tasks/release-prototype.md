@@ -89,11 +89,19 @@ Preflight:
   HumanEval+ with thinking (Qwen sampling, 8,192 cap) for base and mode LoRA.
 - Limits accepted for a screening: one seed, untuned learning rate, greedy no-thinking evals.
 
-Queue (in order): `r4b-train-modelora-r2`, `r4b-eval-base-r2`, `r4b-eval-modelora-r2` (mode
-LoRA, then merged), `r4b-train-plain-r2`, `r4b-eval-plain-r2`, `r4b-train-writing` (answer
-LoRA, one pass over 12,213 rows, 381 x 32), `r4b-eval-writing` (guards plus sampled chat
-answers with and without thinking for base and writing LoRA), `r4b-think-code`. Outputs in
-`artifacts/r4b/` (checkpoints about 8.5 GB each): keep until the screening is written up.
+Queue (in order, as of 04:30): `r4b-train-plain-r2` (running), `r4b-eval-plain-r2`,
+`r4b-eval-base-r3`, `r4b-eval-modelora-r3` (mode LoRA, then merged), `r4b-train-writing-r2`
+(answer LoRA, one pass over 12,213 rows, 381 x 32), `r4b-eval-writing-r2` (guards plus
+sampled chat answers with and without thinking for base and writing LoRA), `r4b-think-code-r4`.
+Outputs in `artifacts/r4b/` (checkpoints about 8.5 GB each): keep until the screening is
+written up.
+
+- Mode LoRA trained 02:22 to 04:18: held-out code loss 0.590 to 0.119 (0.136 by step 100,
+  then nearly flat); answer-position loss bit-identical to base; dev math 74% to 70% (2 of 50),
+  code 84% to 82%, thinking 100%.
+- The first base and mode-LoRA evals ran out of GPU memory in prompt processing: the
+  automatic batch size budgeted the KV cache but not 4B MLP activations for a 16-row refill
+  group. Fixed (`prefill_reserve`, 0.64 GB at 4B) and re-queued.
 
 Open:
 
