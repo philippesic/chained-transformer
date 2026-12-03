@@ -62,6 +62,27 @@ def dense_mlp(mlp: nn.Module, h: torch.Tensor, modes: torch.Tensor | None) -> to
     return mlp(h)
 
 
+@dataclass(frozen=True)
+class Sampler:
+    temperature: float
+    top_p: float
+    top_k: int
+
+
+def pick(logits: torch.Tensor, sampler: Sampler | None) -> torch.Tensor:
+    if sampler is None:
+        return logits.argmax(dim=-1)
+    k = min(sampler.top_k, logits.shape[-1]) if sampler.top_k > 0 else logits.shape[-1]
+    values, index = logits.float().topk(k, dim=-1)
+    values = values / sampler.temperature
+    probs = values.softmax(dim=-1)
+    before = probs.cumsum(dim=-1) - probs
+    values = values.masked_fill(before >= sampler.top_p, float("-inf"))
+    noise = torch.rand_like(values).clamp(min=1e-20, max=1.0 - 1e-7)
+    choice = (values - (-noise.log()).log()).argmax(dim=-1, keepdim=True)
+    return index.gather(-1, choice).squeeze(-1)
+
+
 @dataclass
 class DecodeState:
     token: torch.Tensor
@@ -73,7 +94,9 @@ class DecodeState:
     values: list[torch.Tensor]
 
 
-def decode_step(model: Qwen3ForCausalLM, s: DecodeState, limit: int) -> torch.Tensor:
+def decode_step(
+    model: Qwen3ForCausalLM, s: DecodeState, limit: int, sampler: Sampler | None = None
+) -> torch.Tensor:
     core = model.model
     cfg = model.config
     x = core.embed_tokens(s.token)
@@ -110,12 +133,19 @@ def decode_step(model: Qwen3ForCausalLM, s: DecodeState, limit: int) -> torch.Te
         h = rms(layer.post_attention_layernorm, x)
         x = x + dense_mlp(layer.mlp, h, s.modes)
     x = rms(core.norm, x)
-    return model.lm_head(x).argmax(dim=-1)
+    return pick(model.lm_head(x), sampler)
 
 
 class GraphSteps:
-    def __init__(self, model: Qwen3ForCausalLM, state: DecodeState, capture: bool) -> None:
+    def __init__(
+        self,
+        model: Qwen3ForCausalLM,
+        state: DecodeState,
+        capture: bool,
+        sampler: Sampler | None = None,
+    ) -> None:
         self.model = model
+        self.sampler = sampler
         self.state = state
         self.capture = capture
         self.graphs: dict[int, tuple[torch.cuda.CUDAGraph, torch.Tensor]] = {}
@@ -127,11 +157,11 @@ class GraphSteps:
         stream = torch.cuda.Stream()
         stream.wait_stream(torch.cuda.current_stream())
         with torch.cuda.stream(stream):
-            decode_step(self.model, state, limit)
+            decode_step(self.model, state, limit, self.sampler)
         torch.cuda.current_stream().wait_stream(stream)
         graph = torch.cuda.CUDAGraph()
         with torch.cuda.graph(graph, pool=self.pool):
-            out = decode_step(self.model, state, limit)
+            out = decode_step(self.model, state, limit, self.sampler)
         for dst, src in zip([state.token, state.valid], saved, strict=True):
             dst.copy_(src)
         return graph, out
@@ -139,7 +169,7 @@ class GraphSteps:
     def __call__(self, column: int) -> torch.Tensor:
         limit = min(self.state.valid.shape[1], (column // BUCKET + 1) * BUCKET)
         if not self.capture:
-            return decode_step(self.model, self.state, limit)
+            return decode_step(self.model, self.state, limit, self.sampler)
         if limit not in self.graphs:
             self.graphs[limit] = self._record(limit)
         graph, out = self.graphs[limit]
@@ -161,6 +191,7 @@ def greedy_generate(
     routing: Routing | None = None,
     hook: ModeHook | None = None,
     capture: bool | None = None,
+    sampler: Sampler | None = None,
 ) -> torch.Tensor:
     device = ids.device
     batch, width = ids.shape
@@ -191,7 +222,7 @@ def greedy_generate(
     seq = torch.full((batch, total), pad, dtype=torch.long, device=device)
     seq[:, :width] = ids
     state = DecodeState(
-        token=logits[:, -1].argmax(dim=-1),
+        token=pick(logits[:, -1], sampler),
         position=positions[:, -1] + 1,
         column=torch.tensor([width], dtype=torch.long, device=device),
         modes=torch.zeros(batch, dtype=torch.long, device=device),
@@ -200,7 +231,7 @@ def greedy_generate(
         values=values,
     )
     finished = torch.zeros(batch, dtype=torch.bool, device=device)
-    steps = GraphSteps(model, state, capture)
+    steps = GraphSteps(model, state, capture, sampler)
     for s in range(room):
         token = torch.where(finished, torch.full_like(state.token, pad), state.token)
         seq[:, width + s] = token

@@ -21,7 +21,7 @@ from chained_transformer.attention import FALLBACKS, use_attention
 from chained_transformer.cache import roomy_cache
 from chained_transformer.checkpoint import load_checkpoint
 from chained_transformer.generate import TokenTexts, generate_separate_models, mode_tracking
-from chained_transformer.graph_decode import greedy_generate
+from chained_transformer.graph_decode import Sampler, greedy_generate
 from chained_transformer.modes import MODE_NAMES, Mode
 from chained_transformer.surgery import Routing
 from evals.types import Problem
@@ -52,6 +52,7 @@ class GenSettings:
     refill: bool = True
     stop_loops: bool = False
     decode: str = "hf"
+    samples: int = 1
 
 
 @dataclass(frozen=True)
@@ -411,7 +412,7 @@ def _generate_refill(
             "cache": roomy_cache(width + room),
         }
         if settings.decode == "graph":
-            out = _graph_decode(runner, texts, inputs, room, pad)
+            out = _graph_decode(runner, texts, inputs, room, pad, settings)
         elif runner.routing is None:
             out = model.generate(**inputs)
         else:
@@ -430,15 +431,25 @@ def _generate_refill(
 
 
 def _graph_decode(
-    runner: Runner, texts: TokenTexts, inputs: dict[str, Any], room: int, pad: int
+    runner: Runner,
+    texts: TokenTexts,
+    inputs: dict[str, Any],
+    room: int,
+    pad: int,
+    settings: GenSettings,
 ) -> torch.Tensor:
     model = runner.models[0]
     stop = inputs["stopping_criteria"][0]
     args = (model, inputs["input_ids"], inputs["attention_mask"], room, pad, stop)
+    sampler = (
+        Sampler(settings.temperature, settings.top_p, settings.top_k)
+        if settings.do_sample
+        else None
+    )
     if runner.routing is None:
-        return greedy_generate(*args)
+        return greedy_generate(*args, sampler=sampler)
     with mode_tracking(model, runner.routing, texts) as hook:
-        return greedy_generate(*args, routing=runner.routing, hook=hook)
+        return greedy_generate(*args, routing=runner.routing, hook=hook, sampler=sampler)
 
 
 def _generate_separate(
@@ -537,8 +548,8 @@ def generate_all(
         if on_done is not None:
             on_done(g)
 
-    if settings.decode == "graph" and (settings.do_sample or runner.separate):
-        raise ValueError("--decode graph is greedy and single-model; pass --greedy, not --separate")
+    if settings.decode == "graph" and runner.separate:
+        raise ValueError("--decode graph runs a single model; it cannot decode --separate")
     refill = settings.refill and not runner.separate
     refill = refill and (len(problems) > step or settings.stop_loops or settings.decode == "graph")
     rows = min(AUTO_BATCH_CAP, len(problems)) if settings.batch_size == 0 else step

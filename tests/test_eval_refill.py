@@ -299,3 +299,33 @@ def test_batch_check_counts_memory_this_process_cached_as_free(
     monkeypatch.setattr(Runner, "device", property(lambda self: torch.device("cuda")))
     settings = replace(SETTINGS, batch_size=4)
     assert generation.resolve_batch(runner, _problems(), settings) == 4
+
+
+def test_sampler_keeps_to_top_k_and_top_p_and_follows_the_seed() -> None:
+    from chained_transformer.graph_decode import Sampler, pick
+
+    logits = torch.tensor([[5.0, 4.9, 1.0, 0.0, -1.0]]).repeat(4000, 1)
+    torch.manual_seed(0)
+    top2 = pick(logits, Sampler(1.0, 1.0, 2))
+    assert set(top2.tolist()) == {0, 1}
+    assert 0.4 < float((top2 == 0).float().mean()) < 0.65
+    assert set(pick(logits, Sampler(1.0, 0.3, 5)).tolist()) == {0}
+    assert torch.equal(pick(logits, Sampler(1.0, 1.0, 1)), logits.argmax(-1))
+    torch.manual_seed(7)
+    a = pick(logits, Sampler(0.6, 0.95, 20))
+    torch.manual_seed(7)
+    assert torch.equal(a, pick(logits, Sampler(0.6, 0.95, 20)))
+
+
+@pytest.mark.parametrize("arm", ["plain", "lora"])
+def test_graph_decode_samples_reproducibly_and_differs_from_greedy(
+    arm_runners: dict[str, Runner], arm: str
+) -> None:
+    runner = arm_runners[arm]
+    sampled = replace(SETTINGS, batch_size=3, refill=True, decode="graph", do_sample=True)
+    sampled = replace(sampled, temperature=1.5, top_p=1.0, top_k=0)
+    first, _ = generate_all(runner, _problems(), sampled)
+    again, _ = generate_all(runner, _problems(), sampled)
+    greedy, _ = generate_all(runner, _problems(), replace(sampled, do_sample=False))
+    assert [g.text for g in first] == [g.text for g in again]
+    assert [g.text for g in first] != [g.text for g in greedy]

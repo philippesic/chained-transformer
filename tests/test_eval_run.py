@@ -327,3 +327,70 @@ def test_no_thinking_responses_are_scored_as_answers(tmp_path: Path, data: dict[
 def test_a_bad_sample_size_is_a_usage_error(tmp_path: Path, data: dict[str, Path]) -> None:
     with pytest.raises(SystemExit, match="not 'math500=ten'"):
         _run(data, tmp_path, "--oracle", extra=("--sample", "math500=ten"))
+
+
+def test_several_samples_per_problem_are_scored_and_averaged(
+    tmp_path: Path, data: dict[str, Path], models: dict[str, Path]
+) -> None:
+    main(
+        [
+            "--model",
+            str(models["lora"]),
+            "--benchmarks",
+            "math500",
+            "--source",
+            f"math500={data['math']}",
+            "--limit",
+            "2",
+            "--samples",
+            "3",
+            "--temperature",
+            "1.5",
+            "--max-new-tokens",
+            "12",
+            "--batch-size",
+            "2",
+            "--device",
+            "cpu",
+            "--workers",
+            "2",
+            "--out",
+            str(tmp_path),
+        ]
+    )
+    report = json.loads((tmp_path / "report.json").read_text())
+    scores = report["benchmarks"]["math500"]["scores"]
+    assert scores["samples"] == 3 and len(scores["accuracy_by_sample"]) == 3
+    assert scores["accuracy"] == round(sum(scores["accuracy_by_sample"]) / 3, 4)
+    responses = read_jsonl(tmp_path / "math500" / "responses.jsonl")
+    assert sorted(r["task_id"] for r in responses) == sorted(
+        f"t/{i}#s{k}" for i in (1, 2) for k in range(3)
+    )
+    rows = read_jsonl(tmp_path / "math500" / "scores.jsonl")
+    assert sorted((r["task_id"], r["sample"]) for r in rows) == sorted(
+        (f"t/{i}", k) for i in (1, 2) for k in range(3)
+    )
+    main(
+        [
+            "--score-only",
+            "--benchmarks",
+            "math500",
+            "--source",
+            f"math500={data['math']}",
+            "--limit",
+            "2",
+            "--device",
+            "cpu",
+            "--out",
+            str(tmp_path),
+        ]
+    )
+    again = json.loads((tmp_path / "report.json").read_text())["benchmarks"]["math500"]["scores"]
+    assert again["accuracy_by_sample"] == scores["accuracy_by_sample"]
+
+
+def test_samples_need_sampling(
+    tmp_path: Path, data: dict[str, Path], models: dict[str, Path]
+) -> None:
+    with pytest.raises(SystemExit):
+        _run(data, tmp_path, "--model", str(models["lora"]), extra=("--samples", "2"))

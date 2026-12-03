@@ -8,7 +8,7 @@ import statistics
 import subprocess
 import time
 from collections.abc import Sequence
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from pathlib import Path
 from typing import Any
 
@@ -224,6 +224,49 @@ def generation_from_row(row: dict[str, Any]) -> Generation:
     return Generation(**row)
 
 
+SAMPLE_MARK = "#s"
+
+
+def expand(problems: Sequence[Problem], samples: int) -> list[Problem]:
+    if samples <= 1:
+        return list(problems)
+    return [
+        replace(p, task_id=f"{p.task_id}{SAMPLE_MARK}{k}") for k in range(samples) for p in problems
+    ]
+
+
+def sample_texts(texts: dict[str, str], samples: int, k: int) -> dict[str, str]:
+    if samples <= 1:
+        return texts
+    suffix = f"{SAMPLE_MARK}{k}"
+    return {tid.removesuffix(suffix): t for tid, t in texts.items() if tid.endswith(suffix)}
+
+
+def samples_in(generations: Sequence[Generation]) -> int:
+    marks = {g.task_id.rsplit(SAMPLE_MARK, 1)[1] for g in generations if SAMPLE_MARK in g.task_id}
+    return len(marks) or 1
+
+
+def averaged_summary(name: str, rounds: Sequence[Sequence[Score]]) -> dict[str, Any]:
+    per_round = [score_summary(name, r) for r in rounds]
+    summary = dict(per_round[0])
+    for key, value in per_round[0].items():
+        if key != "n" and isinstance(value, float):
+            values = [float(r[key]) for r in per_round if r[key] is not None]
+            summary[key] = round(statistics.fmean(values), 4)
+    accuracies = [float(r["accuracy"]) for r in per_round if r["accuracy"] is not None]
+    summary["samples"] = len(rounds)
+    summary["accuracy_by_sample"] = accuracies
+    passes: dict[str, list[bool]] = {}
+    for r in rounds:
+        for sc in r:
+            passes.setdefault(sc.task_id, []).append(sc.passed)
+    rates = [statistics.fmean(v) for v in passes.values()]
+    if len(rates) > 1:
+        summary["accuracy_se"] = round(statistics.stdev(rates) / len(rates) ** 0.5, 4)
+    return summary
+
+
 def run_benchmark(
     name: str,
     loaded: Loaded,
@@ -246,7 +289,7 @@ def run_benchmark(
             raise SystemExit(f"--score-only: {responses_path} does not exist")
         generations = [generation_from_row(r) for r in read_complete_jsonl(responses_path)]
         wanted = {p.task_id for p in loaded.problems}
-        generations = [g for g in generations if g.task_id in wanted]
+        generations = [g for g in generations if g.task_id.split(SAMPLE_MARK)[0] in wanted]
         perf = merge_perf(previous_perf, {})
     elif oracle:
         generations = []
@@ -263,7 +306,8 @@ def run_benchmark(
             write_jsonl(responses_path, rows)
             kept = [generation_from_row(r) for r in rows]
         have = {g.task_id for g in kept}
-        todo = [p for p in loaded.problems if p.task_id not in have]
+        wanted_problems = expand(loaded.problems, settings.samples)
+        todo = [p for p in wanted_problems if p.task_id not in have]
         sink = responses_path.open("a" if kept else "w")
 
         def save(g: Generation) -> None:
@@ -271,7 +315,7 @@ def run_benchmark(
             sink.flush()
             have.add(g.task_id)
             print(
-                f"answered {name} {len(have)}/{len(loaded.problems)} "
+                f"answered {name} {len(have)}/{len(wanted_problems)} "
                 f"tokens={g.new_tokens} finished={g.finished}",
                 flush=True,
             )
@@ -280,34 +324,42 @@ def run_benchmark(
         sink.close()
         if kept:
             perf = merge_perf(previous_perf, perf)
-        wanted = {p.task_id for p in loaded.problems}
+        wanted = {p.task_id for p in wanted_problems}
         generations = [g for g in kept if g.task_id in wanted] + fresh
         perf["resumed"] = len(generations) - len(fresh)
+    samples = 1 if oracle else samples_in(generations) if score_only else max(1, settings.samples)
     texts = {g.task_id: as_turn(g.text, thinking) for g in generations}
-    problems: list[Problem] = [p for p in loaded.problems if p.task_id in texts]
-    start = time.perf_counter()
-    scores = bench.score(problems, texts, out / "work", workers)
-    scoring_s = round(time.perf_counter() - start, 2)
     by_id = {g.task_id: g for g in generations}
-    write_jsonl(
-        out / "scores.jsonl",
-        [
-            {
-                "task_id": s.task_id,
-                "passed": s.passed,
-                "new_tokens": by_id[s.task_id].new_tokens,
-                "tokens_by_mode": by_id[s.task_id].tokens_by_mode,
-                "switches": by_id[s.task_id].switches,
-                **s.detail,
+    start = time.perf_counter()
+    rounds: list[list[Score]] = []
+    score_rows: list[dict[str, Any]] = []
+    for k in range(samples):
+        chosen = sample_texts(texts, samples, k)
+        problems: list[Problem] = [p for p in loaded.problems if p.task_id in chosen]
+        work = out / "work" if samples == 1 else out / "work" / f"s{k}"
+        scores = bench.score(problems, chosen, work, workers)
+        rounds.append(scores)
+        for sc in scores:
+            gid = sc.task_id if samples == 1 else f"{sc.task_id}{SAMPLE_MARK}{k}"
+            row = {
+                "task_id": sc.task_id,
+                "passed": sc.passed,
+                "new_tokens": by_id[gid].new_tokens,
+                "tokens_by_mode": by_id[gid].tokens_by_mode,
+                "switches": by_id[gid].switches,
+                **sc.detail,
             }
-            for s in scores
-        ],
-    )
+            if samples > 1:
+                row["sample"] = k
+            score_rows.append(row)
+    scoring_s = round(time.perf_counter() - start, 2)
+    write_jsonl(out / "scores.jsonl", score_rows)
+    summary = score_summary(name, rounds[0]) if samples == 1 else averaged_summary(name, rounds)
     return {
         "source": loaded.source,
         "n_problems": len(loaded.problems),
-        "n_scored": len(scores),
-        "scores": score_summary(name, scores),
+        "n_scored": len(rounds[0]),
+        "scores": summary,
         "leakage": aggregate(list(texts.values())),
         "modes": mode_stats(generations, thinking),
         "perf": {**perf, "scoring_seconds": scoring_s},
@@ -360,7 +412,7 @@ def main(argv: list[str] | None = None) -> None:
         "--decode",
         choices=["hf", "graph"],
         default="hf",
-        help="graph: greedy decode steps replayed as CUDA graphs over a preallocated cache",
+        help="graph: decode steps replayed as CUDA graphs over a preallocated cache",
     )
     parser.add_argument(
         "--stop-loops",
@@ -385,6 +437,9 @@ def main(argv: list[str] | None = None) -> None:
         "--batch-size", type=batch_size_arg, default=1, help="N, or auto to fill the GPU"
     )
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument(
+        "--samples", type=int, default=1, help="sampled answers per problem; scores average them"
+    )
     parser.add_argument("--no-thinking", action="store_true")
     parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     parser.add_argument("--dtype", choices=list(DTYPES))
@@ -393,6 +448,8 @@ def main(argv: list[str] | None = None) -> None:
     args = parser.parse_args(argv)
     if args.stop_loops and (args.no_refill or args.separate):
         parser.error("--stop-loops needs the refill decoder: not with --no-refill or --separate")
+    if args.samples < 1 or (args.samples > 1 and args.greedy):
+        parser.error("--samples takes N >= 1, and N > 1 needs sampling: drop --greedy")
     if args.device.startswith("cuda"):
         configure_allocator()
     dtype = (
@@ -412,6 +469,7 @@ def main(argv: list[str] | None = None) -> None:
         refill=not args.no_refill,
         stop_loops=args.stop_loops,
         decode=args.decode,
+        samples=args.samples,
     )
     sources = parse_sources(args.source)
     sample = parse_sample(args.sample, args.benchmarks)
