@@ -123,6 +123,18 @@ model uses the same settings.
   and held-out loss re-applied mode routing to a `--route-all` model. Fixed (`Routing.force`,
   committed); the plain run's dev checks and dev held-out loss are invalid, its final evals
   (on the merged plain checkpoint) are not affected.
+- Writing LoRA (answer mode, one pass over 12,213 StackExchange answers, lr 2e-4) trained
+  07:15 to 08:31. It removes the model's habits completely (sampled, 48 held-out questions:
+  bold 60 to 0.4 per 1,000 words, headers 100% to 0%, stock openers 17% to 0%, length 639 to
+  193 words without thinking, 724 to 292 with), but it also takes on the forum persona: it
+  comments on requests instead of doing them, invents personal experience ("I've been through
+  two PhDs"), states wrong facts, rarely boxes math, and loops under greedy decoding. No
+  thinking (answer mode does all the work there): HumanEval+ 21.3 (-40.9), MATH500 51.6
+  (-28.0); dev checks had already dropped by step 75. With thinking, the untouched thinking is
+  correct but the answer LoRA ignores or garbles it: it was trained only after empty thinking,
+  as the 0.6B code upgrade was. Blind sheet for Philip:
+  https://claude.ai/artifact/GFD6i2yBYPv5sRoANTpEZ2. Thinking-mode guards (`r4b-think-evals`)
+  running.
 
 Open:
 
