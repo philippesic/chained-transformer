@@ -413,6 +413,8 @@ def _generate_refill(
         }
         if settings.decode == "graph":
             out = _graph_decode(runner, texts, inputs, room, pad, settings)
+            if runner.device.type == "cuda":
+                torch.cuda.empty_cache()
         elif runner.routing is None:
             out = model.generate(**inputs)
         else:
