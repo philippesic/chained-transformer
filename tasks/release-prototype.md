@@ -89,10 +89,10 @@ Preflight:
   HumanEval+ with thinking (Qwen sampling, 8,192 cap) for base and mode LoRA.
 - Limits accepted for a screening: one seed, untuned learning rate, greedy no-thinking evals.
 
-Queue (in order, as of 06:15): `r4b-eval-base-r5`, `r4b-eval-modelora-r5` (mode LoRA, then
-merged), `r4b-eval-plain-r5`, `r4b-train-writing-r5` (answer LoRA, one pass over 12,213 rows,
-381 x 32), `r4b-eval-writing-r5` (guards plus sampled chat answers with and without thinking
-for base and writing LoRA), `r4b-think-code-r5b` (HumanEval+ with thinking, 80 problems,
+Queue (in order, as of 06:25): `r4b-eval-base-r6`, `r4b-eval-modelora-r6` (mode LoRA, then
+merged), `r4b-eval-plain-r6`, `r4b-train-writing-r6` (answer LoRA, one pass over 12,213 rows,
+381 x 32), `r4b-eval-writing-r6` (guards plus sampled chat answers with and without thinking
+for base and writing LoRA), `r4b-think-code-r6` (HumanEval+ with thinking, 80 problems,
 6,144 cap, base and mode LoRA). Outputs in `artifacts/r4b/` (checkpoints about 8.5 GB each):
 keep until the screening is written up.
 
@@ -110,7 +110,8 @@ model uses the same settings.
 - Evals ran out of GPU memory three times (base, mode LoRA, plain): first in prompt processing,
   where the automatic batch size ignored 4B MLP activations (fixed: `prefill_reserve`), then
   from captured-graph pools and fragmentation (fixed: release graph memory between refill
-  calls; fixed batch size).
+  calls; fixed batch size), and finally because `expandable_segments` never applied: CUDA starts
+  during imports, before `configure_allocator` set the variable (fixed: set it at runtime too).
 
 Open:
 
