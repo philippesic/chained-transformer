@@ -89,19 +89,28 @@ Preflight:
   HumanEval+ with thinking (Qwen sampling, 8,192 cap) for base and mode LoRA.
 - Limits accepted for a screening: one seed, untuned learning rate, greedy no-thinking evals.
 
-Queue (in order, as of 04:30): `r4b-train-plain-r2` (running), `r4b-eval-plain-r2`,
-`r4b-eval-base-r3`, `r4b-eval-modelora-r3` (mode LoRA, then merged), `r4b-train-writing-r2`
-(answer LoRA, one pass over 12,213 rows, 381 x 32), `r4b-eval-writing-r2` (guards plus
-sampled chat answers with and without thinking for base and writing LoRA), `r4b-think-code-r4`.
-Outputs in `artifacts/r4b/` (checkpoints about 8.5 GB each): keep until the screening is
-written up.
+Queue (in order, as of 06:15): `r4b-eval-base-r5`, `r4b-eval-modelora-r5` (mode LoRA, then
+merged), `r4b-eval-plain-r5`, `r4b-train-writing-r5` (answer LoRA, one pass over 12,213 rows,
+381 x 32), `r4b-eval-writing-r5` (guards plus sampled chat answers with and without thinking
+for base and writing LoRA), `r4b-think-code-r5b` (HumanEval+ with thinking, 80 problems,
+6,144 cap, base and mode LoRA). Outputs in `artifacts/r4b/` (checkpoints about 8.5 GB each):
+keep until the screening is written up.
+
+Eval settings, changed 06:10 after three out-of-memory failures at 4B: batch fixed at 10
+(automatic sizing ran to its budget and fragmentation took the rest), no-thinking cap 2,048
+with `--stop-loops`, MATH500 on the fixed 250-problem sample, HumanEval+ all 164. A 4,096 cap
+at batch 6 took about 9.5 s per MATH500 problem, held up by a few runaway answers. Every
+model uses the same settings.
 
 - Mode LoRA trained 02:22 to 04:18: held-out code loss 0.590 to 0.119 (0.136 by step 100,
   then nearly flat); answer-position loss bit-identical to base; dev math 74% to 70% (2 of 50),
   code 84% to 82%, thinking 100%.
-- The first base and mode-LoRA evals ran out of GPU memory in prompt processing: the
-  automatic batch size budgeted the KV cache but not 4B MLP activations for a 16-row refill
-  group. Fixed (`prefill_reserve`, 0.64 GB at 4B) and re-queued.
+- Plain single LoRA trained 04:20 to 05:47 (9.4 s per step), final loss 0.13 against the mode
+  LoRA's 0.26 (the plain LoRA also fits prompt and answer tokens).
+- Evals ran out of GPU memory three times (base, mode LoRA, plain): first in prompt processing,
+  where the automatic batch size ignored 4B MLP activations (fixed: `prefill_reserve`), then
+  from captured-graph pools and fragmentation (fixed: release graph memory between refill
+  calls; fixed batch size).
 
 Open:
 
