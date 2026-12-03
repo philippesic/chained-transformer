@@ -492,6 +492,12 @@ def sequence_bytes(models: Sequence[Qwen3ForCausalLM], prompt_tokens: int, new_t
     return kv + heads * min(prompt_tokens, PREFILL_CHUNK) * prompt_tokens * 4
 
 
+def prefill_reserve(models: Sequence[Qwen3ForCausalLM]) -> int:
+    inter = max(m.config.intermediate_size for m in models)
+    itemsize = max(m.dtype.itemsize for m in models)
+    return AUTO_BATCH_CAP * PREFILL_CHUNK * inter * 4 * itemsize
+
+
 def fit_batch(wanted: int, per_sequence: int, free: int, auto: bool) -> int:
     fits = int(free * KV_FRACTION) // per_sequence
     if fits >= wanted:
@@ -521,6 +527,7 @@ def resolve_batch(runner: Runner, problems: Sequence[Problem], settings: GenSett
     per_sequence = sequence_bytes(runner.models, longest, settings.max_new_tokens)
     torch.cuda.empty_cache()
     free, _ = torch.cuda.mem_get_info(runner.device)
+    free = max(0, free - prefill_reserve(runner.models))
     return fit_batch(wanted, per_sequence, free, auto and not runner.separate)
 
 

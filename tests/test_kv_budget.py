@@ -39,3 +39,12 @@ def test_prefill_scores_are_counted_per_chunk(qwen3_0_6b: Qwen3ForCausalLM) -> N
     kv = kv_bytes_per_token([qwen3_0_6b])
     assert sequence_bytes([qwen3_0_6b], 1725, 8192) == kv * (1725 + 8192) + 16 * 512 * 1725 * 4
     assert sequence_bytes([qwen3_0_6b], 300, 8192) == kv * (300 + 8192) + 16 * 300 * 300 * 4
+
+
+def test_prefill_reserve_covers_mlp_activations_of_full_refill_groups(
+    qwen3_0_6b: Qwen3ForCausalLM,
+) -> None:
+    from evals.generation import AUTO_BATCH_CAP, PREFILL_CHUNK, prefill_reserve
+
+    reserve = prefill_reserve([qwen3_0_6b])
+    assert reserve == AUTO_BATCH_CAP * PREFILL_CHUNK * 3072 * 4 * qwen3_0_6b.dtype.itemsize
