@@ -9,7 +9,13 @@ fine-tune does damage them.
 
 ## Authorized
 
-Planning only (2026-12-02). No GPU runs or code changes for this task yet.
+- 2026-12-02: planning.
+- 2026-12-03 about 02:00 (Philip, "go for this all", on the 5080, which AGENTS.md otherwise
+  reserves for BitDraft; its queue was empty): overnight plumbing (dev checks, resume, eval
+  fixes, LoRA merge, overlap scan) and a 4B LoRA screening on the 5080: base, code-mode LoRA,
+  the same LoRA merged, a plain single-LoRA fine-tune; plus a writing-LoRA sanity check on
+  sourced human answers. The writing direction is not decided by this. The full-MLP 4B version
+  needs a 40 GB or larger GPU and is not run.
 
 ## Done when
 
@@ -19,7 +25,8 @@ Planning only (2026-12-02). No GPU runs or code changes for this task yet.
 
 ## State
 
-Owner: the thread "Mode-Swapping Release Prototype" (2026-12-02). Discussion in progress.
+Owner: the thread "Mode-Swapping Release Prototype" (2026-12-02). Code on `cloud/moe-fix`;
+the 5080 checkout is on that branch again (it had been moved back to `main`).
 
 Decisions (Philip, 2026-12-02):
 
@@ -30,8 +37,7 @@ Decisions (Philip, 2026-12-02):
   Compute for 4B is open (Google AI Ultra's Colab units are being considered, not bought).
 - Modes stay `think`, `code`, `answer`. `think` stays frozen in the core comparison (its
   measure is "unchanged"); a shorter-thinking `think` upgrade is optional; RL is out of scope.
-- Data amounts and steps are set by screening runs (e.g. `code` at 1x, 3x, 10x fresh data,
-  benchmarked along the way), not fixed up front.
+- Data amounts and steps are set by screening runs, not fixed up front.
 - Eval fixes before release numbers: Qwen's thinking-mode sampling with several samples per
   problem instead of greedy; a 32k new-token cap with cap hits reported; fair baselines
   (learning-rate sweep, self-distilled replay, stop at the best validation point).
@@ -40,22 +46,63 @@ Decisions (Philip, 2026-12-02):
 - Writing: blind human ratings (Philip and a few others, about 100 pairs) are the deciding
   measure. AI detectors (Pangram, GPTZero) are measured, never trained on; judged chat
   benchmarks and IFEval are a helpfulness floor. Style is chosen by looking at examples first.
+- Writing scope (2026-12-03): general writing plus technical writing, the range of talking to
+  a model in a coding harness.
+
+Built overnight (2026-12-03, committed, CPU tests pass):
+
+- Dev checks during training (`devcheck`, `--dev`, `--dev-loss`), resume (`--save-every`,
+  `--resume`), single-LoRA baseline routing (`--route-all`), `tools/merge_lora.py`, sampling
+  in graph decode, `evals.run --samples N`, `writing_data` (StackExchange answers),
+  `tools/write_samples.py`, `tools/overlap.py`. See [design](../docs/design.md#training-chained_transformertrainpy).
+- Dev set `artifacts/dev/v1` (50 MATH-train, 50 OCI shard-48 tasks naming their function,
+  16 thinking prompts) and `v1-chat` (plus 48 held-out StackExchange questions). Base
+  Qwen3-4B on v1: math 74%, code 84%, think 100%; a check takes 2.5 minutes.
+- Writing slice `artifacts/data/se-writing`: 12,213 top-voted (top 15% by score, 300 to 2,500
+  characters, at most 40% code, no images) answers from 8 technical and 8 general
+  StackExchange sites, rendered as markdown with empty thinking; 96 held-out questions
+  (48 dev, 48 eval). CC BY-SA; sources listed in `train_sources.jsonl`.
+
+### 4B LoRA screening (running 2026-12-03, pueue `ct`, jobwatch)
+
+Preflight:
+
+- Question: at 4B with LoRA, does a code-mode upgrade keep its code gain while leaving math
+  and thinking alone, and does a plain single LoRA on the same rows damage them?
+- Decision-changing result: mode LoRA HumanEval+ (no thinking) within 2 points of the plain
+  LoRA's gain, MATH500 (no thinking) within 1 point of base, while the plain LoRA loses 3 or
+  more MATH500 points. If the plain LoRA does not lose, LoRA at 4B forgets too little for the
+  idea to show on this data, and the comparison needs harder interference (thinking-mode
+  code, replay-free longer training) or full fine-tunes.
+- Preconditions checked: the code LoRA touches nothing before the first code token (bit-equal
+  logits at think positions after training, 2026-12-03); dev code checks pass 84% on base
+  (they catch damage, not gains; held-out code loss 0.535 shows gains); 4B LoRA trains at
+  13.5 s per 64-row step, 9.9 GB peak; the merge reproduces mode-routed logits exactly in
+  fp32 (test).
+- Ceiling: about 1,800 training tokens/s against an estimated 6,000: one ~280-token row per
+  micro-batch, no packing. Accepted for this screening; packing before longer runs.
+- Kill: training loss above 0.6 after step 50, or dev math accuracy for the mode LoRA more
+  than 10 points below base (a routing bug).
+- Settings: 30,016 OCI rows (469 steps x 64, a third of the 0.6B run's 90k), lr 2e-4, warmup
+  20, cosine, rank 64, seed 0, one seed. Same rows and settings for the plain LoRA. Evals:
+  HumanEval+ (164) and MATH500 (500) without thinking, greedy, 4,096 cap, graph decode;
+  HumanEval+ with thinking (Qwen sampling, 8,192 cap) for base and mode LoRA.
+- Limits accepted for a screening: one seed, untuned learning rate, greedy no-thinking evals.
+
+Queue (in order): `r4b-train-modelora-r2`, `r4b-eval-base-r2`, `r4b-eval-modelora-r2` (mode
+LoRA, then merged), `r4b-train-plain-r2`, `r4b-eval-plain-r2`, `r4b-train-writing` (answer
+LoRA, one pass over 12,213 rows, 381 x 32), `r4b-eval-writing` (guards plus sampled chat
+answers with and without thinking for base and writing LoRA), `r4b-think-code`. Outputs in
+`artifacts/r4b/` (checkpoints about 8.5 GB each): keep until the screening is written up.
 
 Open:
 
 - Final benchmark list at 4B (proposal: AIME 2025, LiveCodeBench problems after Qwen3's
   release, IFEval, plus MATH500 and HumanEval+ as no-harm checks) and the writing benchmark.
-- What "personable" means. Proposal: human-written replies only (never another model's
-  output), optionally a second stage preferring the human reply over the model's own. A blind
-  sheet of 9 random replies from No Robots, Dolly and OpenAssistant against Qwen3-4B's answers
-  went to Philip on 2026-12-02 (https://claude.ai/artifact/9kfnpc4bWsdqCdRrx1f1Da); his
-  picks steer the data source.
-- Dev-check sets, which must be disjoint from the final benchmarks.
-- Missing plumbing: dev checks during training, mid-run resume, 4B configs, the LoRA merge,
-  a decontamination check of training data against the benchmarks.
+- What "personable" means; Philip reviews the voices sheet
+  (https://claude.ai/artifact/FJvJW97bgFyFLTTReBdPgw) and the writing-LoRA samples.
+- Packing rows per micro-batch before longer runs; 4B shape configs.
 
 ## Next
 
-Philip's picks on the writing sheet, then the writing data source, the dev-check sets and the
-final benchmark list. Qwen3-4B weights now sit in the 5080's Hugging Face cache (about 8 GB),
-kept for this task.
+Act on the queue's wakes; write up the screening and the writing samples for Philip.
