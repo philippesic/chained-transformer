@@ -31,3 +31,8 @@
   (HumanEval+ without thinking 26% to 36%) and left all other behaviour unchanged, while the full
   fine-tune collapsed MATH500 from 53% to 8% and stopped thinking; reasoning replay only softened
   that (-14 points). The gain does not carry into thinking-mode code.
+- [4B LoRA screening](results/lora-4b-screening/result.md) (2026-12-03, 5080, one seed): on
+  Qwen3-4B a code-mode LoRA raised HumanEval+ without thinking 62% to 67% and kept MATH500
+  (80% to 81%); a plain LoRA on the same rows collapsed MATH500 to 5%, and the same mode LoRA
+  merged into every token cost 8 points. A writing LoRA on StackExchange answers removed the
+  formatting habits but took a forum persona and broke tasks (HumanEval+ -41, with thinking -29).

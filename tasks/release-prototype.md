@@ -63,78 +63,28 @@ Built overnight (2026-12-03, committed, CPU tests pass):
   StackExchange sites, rendered as markdown with empty thinking; 96 held-out questions
   (48 dev, 48 eval). CC BY-SA; sources listed in `train_sources.jsonl`.
 
-### 4B LoRA screening (running 2026-12-03, pueue `ct`, jobwatch)
+### 4B LoRA screening (closed 2026-12-03)
 
-Preflight:
+Result: [lora-4b-screening](../results/lora-4b-screening/result.md). The preflight's
+decision-changing result was met on one seed: the code-mode LoRA kept math (MATH500 79.6 to
+81.2 without thinking) while the plain LoRA on the same rows destroyed it (4.8), and merging
+the mode LoRA into every token cost 8.4 points. The writing LoRA (StackExchange answers) removed
+the formatting habits but broke tasks; it needs answer rows written after real thinking that
+still complete the task, in an assistant register.
 
-- Question: at 4B with LoRA, does a code-mode upgrade keep its code gain while leaving math
-  and thinking alone, and does a plain single LoRA on the same rows damage them?
-- Decision-changing result: mode LoRA HumanEval+ (no thinking) within 2 points of the plain
-  LoRA's gain, MATH500 (no thinking) within 1 point of base, while the plain LoRA loses 3 or
-  more MATH500 points. If the plain LoRA does not lose, LoRA at 4B forgets too little for the
-  idea to show on this data, and the comparison needs harder interference (thinking-mode
-  code, replay-free longer training) or full fine-tunes.
-- Preconditions checked: the code LoRA touches nothing before the first code token (bit-equal
-  logits at think positions after training, 2026-12-03); dev code checks pass 84% on base
-  (they catch damage, not gains; held-out code loss 0.535 shows gains); 4B LoRA trains at
-  13.5 s per 64-row step, 9.9 GB peak; the merge reproduces mode-routed logits exactly in
-  fp32 (test).
-- Ceiling: about 1,800 training tokens/s against an estimated 6,000: one ~280-token row per
-  micro-batch, no packing. Accepted for this screening; packing before longer runs.
-- Kill: training loss above 0.6 after step 50, or dev math accuracy for the mode LoRA more
-  than 10 points below base (a routing bug).
-- Settings: 30,016 OCI rows (469 steps x 64, a third of the 0.6B run's 90k), lr 2e-4, warmup
-  20, cosine, rank 64, seed 0, one seed. Same rows and settings for the plain LoRA. Evals:
-  HumanEval+ (164) and MATH500 (500) without thinking, greedy, 4,096 cap, graph decode;
-  HumanEval+ with thinking (Qwen sampling, 8,192 cap) for base and mode LoRA.
-- Limits accepted for a screening: one seed, untuned learning rate, greedy no-thinking evals.
+Lessons for later runs: set `expandable_segments` at runtime (CUDA starts during imports);
+budget prefill activations in eval batch sizing; `--route-all` runs need `Routing.force`
+(fixed) or their dev checks measure the routed model; thinking-mode MATH500 at a 6,144 cap
+takes about 65 minutes per 100 problems at 4B and leaves 30% unfinished.
 
-Queue (in order, as of 06:25): `r4b-eval-base-r6`, `r4b-eval-modelora-r6` (mode LoRA, then
-merged), `r4b-eval-plain-r6`, `r4b-train-writing-r6` (answer LoRA, one pass over 12,213 rows,
-381 x 32), `r4b-eval-writing-r6` (guards plus sampled chat answers with and without thinking
-for base and writing LoRA), `r4b-think-code-r6` (HumanEval+ with thinking, 80 problems,
-6,144 cap, base and mode LoRA). Outputs in `artifacts/r4b/` (checkpoints about 8.5 GB each):
-keep until the screening is written up.
+Retained in `artifacts/r4b/` (24 GB) for the next-run decision: the three LoRA checkpoints
+(`modelora`, `plainlora`, `writing`, 8 GB each), eval responses, writing samples, logs. Delete
+the checkpoints once Philip picks the next runs, unless one is reused (`modelora` as a release
+candidate or a thinking-mode MATH500 check). Merged models were deleted (rebuild with
+`tools/merge_lora.py`).
 
-Eval settings, changed 06:10 after three out-of-memory failures at 4B: batch fixed at 10
-(automatic sizing ran to its budget and fragmentation took the rest), no-thinking cap 2,048
-with `--stop-loops`, MATH500 on the fixed 250-problem sample, HumanEval+ all 164. A 4,096 cap
-at batch 6 took about 9.5 s per MATH500 problem, held up by a few runaway answers. Every
-model uses the same settings.
-
-- Mode LoRA trained 02:22 to 04:18: held-out code loss 0.590 to 0.119 (0.136 by step 100,
-  then nearly flat); answer-position loss bit-identical to base; dev math 74% to 70% (2 of 50),
-  code 84% to 82%, thinking 100%.
-- Plain single LoRA trained 04:20 to 05:47 (9.4 s per step), final loss 0.13 against the mode
-  LoRA's 0.26 (the plain LoRA also fits prompt and answer tokens).
-- Evals ran out of GPU memory three times (base, mode LoRA, plain): first in prompt processing,
-  where the automatic batch size ignored 4B MLP activations (fixed: `prefill_reserve`), then
-  from captured-graph pools and fragmentation (fixed: release graph memory between refill
-  calls; fixed batch size), and finally because `expandable_segments` never applied: CUDA starts
-  during imports, before `configure_allocator` set the variable (fixed: set it at runtime too).
-- Results (07:15; no thinking, greedy; HumanEval+ 164, MATH500 fixed 250; paired SE):
-  base 62.2 / 79.6; mode LoRA 66.5 (+4.3, SE 3.6) / 81.2 (+1.6, SE 1.7); the same LoRA merged
-  64.0 (+1.8, SE 3.9) / 71.2 (-8.4, SE 2.7); plain single LoRA 68.3 (+6.1, SE 3.9) / 4.8
-  (-74.8, SE 2.8; 99.6% of its math answers contain a code fence). The preflight's
-  decision-changing result is met on one seed: the mode upgrade keeps math, the plain LoRA
-  destroys it, and merging the mode LoRA (no switching) costs 8.4 math points. Mode-LoRA
-  MATH500 ran at batch 8 (memory check), the others at 10; greedy batch noise is a few flips.
-- Bug found: the plain run's dev checks showed math 74%, no fences, because dev generation
-  and held-out loss re-applied mode routing to a `--route-all` model. Fixed (`Routing.force`,
-  committed); the plain run's dev checks and dev held-out loss are invalid, its final evals
-  (on the merged plain checkpoint) are not affected.
-- Writing LoRA (answer mode, one pass over 12,213 StackExchange answers, lr 2e-4) trained
-  07:15 to 08:31. It removes the model's habits completely (sampled, 48 held-out questions:
-  bold 60 to 0.4 per 1,000 words, headers 100% to 0%, stock openers 17% to 0%, length 639 to
-  193 words without thinking, 724 to 292 with), but it also takes on the forum persona: it
-  comments on requests instead of doing them, invents personal experience ("I've been through
-  two PhDs"), states wrong facts, rarely boxes math, and loops under greedy decoding. No
-  thinking (answer mode does all the work there): HumanEval+ 21.3 (-40.9), MATH500 51.6
-  (-28.0); dev checks had already dropped by step 75. With thinking, the untouched thinking is
-  correct but the answer LoRA ignores or garbles it: it was trained only after empty thinking,
-  as the 0.6B code upgrade was. Blind sheet for Philip:
-  https://claude.ai/artifact/GFD6i2yBYPv5sRoANTpEZ2. Thinking-mode guards (`r4b-think-evals`)
-  running.
+Not merged: `feat/microbatch` (worktree `/home/philip/ct-microbatch`, a0f3ba6): several rows
+per micro-batch (`--rows-per-micro`), CPU-tested, GPU speedup not measured.
 
 Open:
 
@@ -146,4 +96,7 @@ Open:
 
 ## Next
 
-Act on the queue's wakes; write up the screening and the writing samples for Philip.
+Waiting on Philip (2026-12-03): rate the writing blind sheet; choose the next runs. Proposed: a
+0.6B LoRA against the full-MLP run on the same 90k rows (LoRA vs MLP swap, about 2 to 3 hours
+on the 5080); measure and merge `feat/microbatch` before longer runs; rebuild the writing data
+(answers after real thinking that complete the task).
