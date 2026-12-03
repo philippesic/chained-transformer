@@ -208,7 +208,35 @@ loss by segment label, MoE balance loss, gradient norm, step time and peak memor
 Rows longer than `--seq-len` are still truncated (counted as `truncated_rows` in `train.jsonl`);
 build data with a policy whose `max_tokens` matches `--seq-len` to avoid that. One row per
 micro-batch.
-Checkpoint saving is not implemented yet.
+`tools/train_save.py` runs the same loop and saves the trained checkpoint.
+
+Resume: `--save-every N` writes `OUT/resume.pt` (the trainable tensors, optimizer state, its
+stochastic-rounding generators, the loss scale, the data cursor and RNG states); `--resume`
+continues from it, trims `train.jsonl` and `dev.jsonl` to the saved step, and reproduces the
+uninterrupted run's losses exactly (tested). The file is deleted when the run finishes.
+
+Dev checks (`chained_transformer/devcheck.py`): `--dev SET --dev-every N` runs a short greedy
+check before step 0, every N steps and at the end, and appends it to `dev.jsonl`. A set is built
+once with `python -m chained_transformer.devcheck build` and is disjoint from the final
+benchmarks: 50 MATH training-split problems (MATH500 excluded) answered without thinking
+(accuracy, and how often the answer opens a code fence), 50 OpenCodeInstruct shard-48 tasks run
+against their unit tests (only tasks whose prompt names the tested function), 16 thinking
+prompts capped at 256 tokens (does the model still think), and optional `chat` prompts added
+with `devcheck extend`, scored only by surface statistics (length, bold, em dashes, headers,
+bullets, stock openers). No AI judge. `--dev-loss DATA` adds held-out loss by segment label on
+the first `--dev-loss-rows` rows. On base Qwen3-4B a check takes about 2.5 minutes on the 5080;
+the code tasks are near its ceiling (84%), so they detect damage, not gains.
+
+`--route-all MODE` (with `--only-mode` set to the same mode) sends every token through that
+mode's weights: with `--arm lora` it is a plain single-LoRA fine-tune of the MLPs, the baseline
+for a LoRA mode upgrade. `tools/merge_lora.py` folds chosen mode LoRAs (`--modes code=1`) into
+the base MLP weights and saves a plain Qwen3 checkpoint, applied to every token: the
+merged-LoRA version, and the evaluable form of a `--route-all` run. It refuses checkpoints whose
+trunk differs from the base model.
+
+Data quirk: the loss mask covers the newline after `<|im_end|>`, labelled `think` (the tracker
+has left the turn). In code-only rows that newline is the only `think` token after code, so a
+code upgrade moves `think` loss through it alone.
 
 ## Evals (`evals/`)
 

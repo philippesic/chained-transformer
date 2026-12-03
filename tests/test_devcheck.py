@@ -1,0 +1,84 @@
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+import torch
+
+from chained_transformer import devcheck
+from chained_transformer.checkpoint import load_checkpoint
+from chained_transformer.devcheck import DevItem, DevSettings
+from tools.tiny_checkpoint import build
+
+
+def test_usable_tests_need_real_asserts_on_a_named_function() -> None:
+    raw = json.dumps(["assert add(1, 2) == 3", "assert add(0, 0) == 0"])
+    assert devcheck.usable_tests(raw, "Write `add`.") is not None
+    assert devcheck.usable_tests(raw, "Write a function.") is None
+    assert devcheck.usable_tests(json.dumps(["assert f() == None"]), "f") is None
+    assert devcheck.usable_tests(json.dumps(["print(f())"]), "f") is None
+
+
+def test_code_scoring_runs_the_tests_against_the_last_python_block() -> None:
+    item = DevItem("code", "t/1", "Write `add`.", tests=["assert add(2, 3) == 5"])
+    right = (
+        "Here:\n```python\ndef add(a, b):\n    return a + b\n```\n"
+        "Usage:\n```python\nprint(add(1, 2))\n```\n"
+    )
+    wrong = "```python\ndef add(a, b):\n    return a - b\n```\n"
+    for response, expected in ((right, True), (wrong, False)):
+        responses = {"t/1": devcheck.as_turn(response, thinking=False)}
+        assert devcheck.score_code([item], responses, DevSettings(workers=1)) == [expected]
+
+
+def test_saved_sets_load_back_with_a_stable_hash(tmp_path: Path) -> None:
+    items = [DevItem("math", "m/1", "1+1?", "2"), DevItem("code", "c/1", "f", tests=["assert f()"])]
+    devcheck.save(items, tmp_path / "set", {"seed": 0})
+    assert devcheck.load(tmp_path / "set") == items
+    source = json.loads((tmp_path / "set" / "source.json").read_text())
+    assert source["content_sha256"] == devcheck.content_hash(items)
+    assert source["counts"] == {"math": 1, "code": 1, "think": 0, "chat": 0}
+
+
+@pytest.mark.parametrize("variant", ["lora", None])
+def test_run_reports_every_kind_and_restores_training_mode(
+    tmp_path: Path, variant: str | None
+) -> None:
+    path = build(tmp_path / "model", variant)  # type: ignore[arg-type]
+    built = load_checkpoint(path, dtype=torch.float32)
+    from transformers import AutoTokenizer
+
+    tok = AutoTokenizer.from_pretrained(str(path))
+    items = [
+        DevItem("math", "m/1", "What is $2+2$?", "4"),
+        DevItem("code", "c/1", "Write `add`.", tests=["assert add(1, 1) == 2"]),
+        DevItem("think", "t/1", "What is $2+2$?", "4"),
+        DevItem("chat", "s/1", "How do I ask a good question?"),
+    ]
+    built.model.train()
+    out = devcheck.run(
+        built.model,
+        built.routing,
+        tok,
+        items,
+        tmp_path / "work",
+        DevSettings(answer_tokens=12, think_tokens=8, think_min=2, workers=1),
+    )
+    assert built.model.training
+    assert set(out) == {"math", "code", "think", "chat"}
+    assert 0.0 <= out["math"]["accuracy"] <= 1.0
+    assert 0.0 <= out["code"]["pass_rate"] <= 1.0
+    assert 0.0 <= out["think"]["think_rate"] <= 1.0
+    assert out["chat"]["n"] == 1 and "bold_per_1k_words" in out["chat"]
+
+
+def test_writing_stats_count_model_habits() -> None:
+    text = "Certainly! Here is **one** idea — and **another**.\n\n### Summary\n- a\n- b"
+    stats = devcheck.writing_stats([text])
+    assert stats["bold_per_1k_words"] > 0
+    assert stats["em_dash_per_1k_words"] > 0
+    assert stats["header_rate"] == 1.0
+    assert stats["stock_opener_rate"] == 1.0
+    plain = devcheck.writing_stats(["Yes, that works. Just keep the key safe."])
+    assert plain["bold_per_1k_words"] == plain["em_dash_per_1k_words"] == 0.0

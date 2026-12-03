@@ -126,3 +126,80 @@ def test_loss_scale_halves_on_overflow_and_grows_after_good_steps() -> None:
     assert scale.value == 512.0
     scale.update(finite=True)
     assert scale.value == 1024.0
+
+
+class Stop(Exception):
+    pass
+
+
+def _resume_argv(base: Path, data: Path, out: Path) -> list[str]:
+    return [
+        "--arm",
+        "lora",
+        "--only-mode",
+        "code",
+        "--data",
+        str(data),
+        "--out",
+        str(out),
+        "--steps",
+        "4",
+        "--seq-len",
+        "16",
+        "--device",
+        "cpu",
+        "--base",
+        str(base),
+        "--lora-rank",
+        "4",
+        "--warmup",
+        "1",
+        "--lr",
+        "1e-2",
+        "--save-every",
+        "2",
+    ]
+
+
+def test_resumed_run_continues_exactly_where_it_stopped(
+    tiny_model: Qwen3ForCausalLM, tmp_path: Path
+) -> None:
+    base = tmp_path / "base"
+    tiny_model.save_pretrained(base)
+    rows = [
+        {k: [x + i for x in v] if k == "input_ids" else v for k, v in ROW.items()} for i in range(5)
+    ]
+    Dataset.from_list(
+        [{**{k: v * 3 for k, v in r.items()}, "complete": True} for r in rows]
+    ).save_to_disk(str(tmp_path / "data"))
+    straight = tmp_path / "straight"
+    main(_resume_argv(base, tmp_path / "data", straight))
+    cut = tmp_path / "cut"
+    forwards = []
+
+    def stop_in_third_step(phase: str) -> None:
+        if phase == "forward":
+            forwards.append(phase)
+            if len(forwards) == 3:
+                raise Stop
+
+    with pytest.raises(Stop):
+        main(_resume_argv(base, tmp_path / "data", cut), on_phase=stop_in_third_step)
+    assert (cut / "resume.pt").exists()
+    main([*_resume_argv(base, tmp_path / "data", cut), "--resume"])
+    assert not (cut / "resume.pt").exists()
+
+    def losses(out: Path) -> list[tuple[int, float, float]]:
+        records = [json.loads(line) for line in (out / "train.jsonl").read_text().splitlines()]
+        return [(r["step"], r["loss"], r["grad_norm"]) for r in records]
+
+    assert losses(cut) == losses(straight)
+    assert [s for s, _, _ in losses(cut)] == [0, 1, 2, 3]
+
+
+def test_route_all_needs_the_same_only_mode(tmp_path: Path) -> None:
+    argv = ["--arm", "lora", "--data", str(tmp_path), "--out", str(tmp_path / "run")]
+    with pytest.raises(SystemExit):
+        main([*argv, "--route-all", "code", "--device", "cpu"])
+    with pytest.raises(SystemExit):
+        main([*argv, "--route-all", "code", "--only-mode", "answer", "--device", "cpu"])

@@ -21,13 +21,22 @@ from torch.utils.checkpoint import checkpoint
 from transformers import PreTrainedModel
 from transformers.models.qwen3.modeling_qwen3 import Qwen3ForCausalLM
 
+from chained_transformer import devcheck
 from chained_transformer.attention import (
     ATTENTION_CHOICES,
     FALLBACKS,
     attention_backend,
     use_attention,
 )
-from chained_transformer.model import ARMS, BASE_MODEL, Arm, build, load_base, param_counts
+from chained_transformer.model import (
+    ARMS,
+    BASE_MODEL,
+    Arm,
+    build,
+    load_base,
+    load_tokenizer,
+    param_counts,
+)
 from chained_transformer.modes import MODE_NAMES, Mode
 from chained_transformer.optim import DEFAULT_CHUNK, ChunkedAdamW8bit
 from chained_transformer.surgery import LoRALinear, SurgeryConfig, freeze_all_but_mode, moe_aux_loss
@@ -35,6 +44,7 @@ from chained_transformer.surgery import LoRALinear, SurgeryConfig, freeze_all_bu
 IGNORE = -100
 OPTIMIZERS = ("chunked", "torchao")
 ALLOC_CONF = "expandable_segments:True"
+RESUME_FILE = "resume.pt"
 PhaseHook = Callable[[str], None]
 
 
@@ -187,6 +197,70 @@ def parse_mode(name: str | None) -> int | None:
     return None if name is None else int(Mode[name.upper()])
 
 
+def trainable_state(model: nn.Module) -> dict[str, torch.Tensor]:
+    return {n: p.detach().cpu() for n, p in model.named_parameters() if p.requires_grad}
+
+
+def save_resume(
+    path: Path,
+    model: nn.Module,
+    optimizer: Optimizer,
+    step: int,
+    cursor: int,
+    scale: LossScale | None,
+) -> None:
+    generators = getattr(optimizer, "_generators", {})
+    state = {
+        "step": step,
+        "cursor": cursor,
+        "params": trainable_state(model),
+        "optimizer": optimizer.state_dict(),
+        "generators": {str(d): g.get_state() for d, g in generators.items()},
+        "scale": None if scale is None else vars(scale),
+        "torch_rng": torch.get_rng_state(),
+        "cuda_rng": torch.cuda.get_rng_state_all() if torch.cuda.is_available() else None,
+    }
+    tmp = path.with_suffix(".tmp")
+    torch.save(state, tmp)
+    tmp.replace(path)
+
+
+def load_resume(
+    path: Path, model: nn.Module, optimizer: Optimizer, scale: LossScale | None
+) -> tuple[int, int]:
+    state = torch.load(path, map_location="cpu", weights_only=False)
+    params = dict(model.named_parameters())
+    missing = [n for n in state["params"] if n not in params]
+    if missing or set(state["params"]) != {n for n, p in params.items() if p.requires_grad}:
+        raise ValueError(f"{path} does not match this run's trainable parameters: {missing[:3]}")
+    with torch.no_grad():
+        for name, value in state["params"].items():
+            params[name].copy_(value.to(params[name].device))
+    optimizer.load_state_dict(state["optimizer"])
+    generators = getattr(optimizer, "_generators", None)
+    if generators is not None:
+        for device_name, gen_state in state["generators"].items():
+            device = torch.device(device_name)
+            gen = torch.Generator(device=device)
+            gen.set_state(gen_state)
+            generators[device] = gen
+    if scale is not None and state["scale"] is not None:
+        for key, value in state["scale"].items():
+            setattr(scale, key, value)
+    torch.set_rng_state(state["torch_rng"])
+    if state["cuda_rng"] is not None and torch.cuda.is_available():
+        torch.cuda.set_rng_state_all(state["cuda_rng"])
+    return int(state["step"]), int(state["cursor"])
+
+
+def keep_records_before(path: Path, step: int) -> None:
+    if not path.exists():
+        return
+    lines = [ln for ln in path.read_text().splitlines() if ln.strip()]
+    kept = [ln for ln in lines if json.loads(ln)["step"] < step]
+    path.write_text("".join(ln + "\n" for ln in kept))
+
+
 def main(
     argv: list[str] | None = None,
     on_phase: PhaseHook | None = None,
@@ -219,11 +293,26 @@ def main(
     parser.add_argument("--freeze-embeddings", action="store_true")
     parser.add_argument("--attention", choices=ATTENTION_CHOICES, default="auto")
     parser.add_argument("--compute-dtype", choices=list(COMPUTE_DTYPES), default="bfloat16")
+    parser.add_argument("--dev", type=Path, help="set built by chained_transformer.devcheck")
+    parser.add_argument("--dev-every", type=int, default=0, help="steps between dev checks")
+    parser.add_argument("--dev-tokens", type=int, default=1024)
+    parser.add_argument("--dev-batch", type=int, default=0, help="0 picks the largest that fits")
+    parser.add_argument("--dev-loss", type=Path, help="held-out rows scored at every dev check")
+    parser.add_argument("--dev-loss-rows", type=int, default=200)
+    parser.add_argument("--save-every", type=int, default=0, help="steps between resume saves")
+    parser.add_argument("--resume", action="store_true", help="continue from OUT/resume.pt")
+    parser.add_argument(
+        "--route-all", choices=MODE_NAMES, help="send every token through this mode's weights"
+    )
     args = parser.parse_args(argv)
+    if (args.dev is None) != (args.dev_every == 0):
+        parser.error("--dev and --dev-every go together")
     if (args.arm == "separate") != (args.mode is not None):
         parser.error("--mode is required for --arm separate and only valid there")
     if args.only_mode is not None and args.arm not in ("full", "lora"):
         parser.error("--only-mode needs --arm full or lora, the arms with per-mode weights")
+    if args.route_all is not None and args.only_mode != args.route_all:
+        parser.error("--route-all needs --only-mode set to the same mode")
 
     torch.manual_seed(args.seed)
     random.seed(args.seed)
@@ -253,19 +342,82 @@ def main(
     params = [p for p in model.parameters() if p.requires_grad]
     optimizer = make_optimizer(params, args.optimizer, args.lr, args.optim_chunk, args.seed)
     only_label = parse_mode(args.mode)
+    route_all = parse_mode(args.route_all)
     half = args.compute_dtype == "float16"
     scale = LossScale() if half else None
 
     counts = param_counts(model)
+    dev_items = devcheck.load(args.dev) if args.dev else []
     meta = {"args": {k: str(v) for k, v in vars(args).items()}, "params": counts, "rows": len(rows)}
-    (args.out / "config.json").write_text(json.dumps(meta, indent=2) + "\n")
-    log = (args.out / "train.jsonl").open("w")
+    if args.dev:
+        meta["dev"] = json.loads((args.dev / "source.json").read_text())
+    resume_path = args.out / RESUME_FILE
+    first = 0
+    cursor = 0
+    if args.resume and resume_path.exists():
+        first, cursor = load_resume(resume_path, model, optimizer, scale)
+        keep_records_before(args.out / "train.jsonl", first)
+        keep_records_before(args.out / "dev.jsonl", first + 1)
+        print(f"resumed at step {first}", flush=True)
+    else:
+        (args.out / "config.json").write_text(json.dumps(meta, indent=2) + "\n")
+        for name in ("train.jsonl", "dev.jsonl"):
+            (args.out / name).write_text("")
+    log = (args.out / "train.jsonl").open("a")
+    tokenizer = load_tokenizer(args.base) if dev_items else None
+    dev_settings = devcheck.DevSettings(answer_tokens=args.dev_tokens, batch_size=args.dev_batch)
+
+    held_rows = load_from_disk(str(args.dev_loss)) if args.dev_loss else None
+
+    def held_out_loss() -> dict[str, Any]:
+        assert held_rows is not None
+        was_training = model.training
+        model.eval()
+        sums = torch.zeros(len(MODE_NAMES), dtype=torch.float64)
+        counts = torch.zeros(len(MODE_NAMES), dtype=torch.float64)
+        with torch.no_grad():
+            for i in range(min(args.dev_loss_rows, len(held_rows))):
+                batch = make_batch(held_rows[i], args.seq_len, device, None)
+                if built.routing is not None:
+                    built.routing.set(batch.mode_ids)
+                losses = token_losses(model, batch, args.loss_chunk).double().cpu()
+                valid = (batch.targets.reshape(-1) != IGNORE).cpu()
+                labels = batch.target_labels.reshape(-1).cpu()[valid]
+                sums.index_add_(0, labels, losses[valid])
+                counts.index_add_(0, labels, torch.ones_like(labels, dtype=torch.float64))
+        model.train(was_training)
+        out = {
+            MODE_NAMES[i]: round(float(sums[i] / counts[i]), 5)
+            for i in range(len(MODE_NAMES))
+            if counts[i] > 0
+        }
+        out["all"] = round(float(sums.sum() / counts.sum().clamp(min=1)), 5)
+        return out
+
+    def dev_check(at: int) -> None:
+        if not dev_items or tokenizer is None:
+            return
+        if built.routing is not None:
+            built.routing.clear()
+        sync(device)
+        begin = time.perf_counter()
+        result = devcheck.run(
+            model, built.routing, tokenizer, dev_items, args.out / "dev-work", dev_settings
+        )
+        if held_rows is not None:
+            result["heldout_loss"] = held_out_loss()
+        record = {"step": at, **result, "seconds": round(time.perf_counter() - begin, 1)}
+        with (args.out / "dev.jsonl").open("a") as f:
+            f.write(json.dumps(record) + "\n")
+        print("dev", json.dumps(record), flush=True)
+
+    if first == 0:
+        dev_check(0)
     if on_gpu:
         torch.cuda.reset_peak_memory_stats(device)
     step_times: list[float] = []
     tokens_per_step: list[int] = []
-    cursor = 0
-    for step in range(args.steps):
+    for step in range(first, args.steps):
         lr = lr_at(step, args.steps, args.warmup, args.lr)
         set_lr(optimizer, lr)
         sync(device)
@@ -279,6 +431,8 @@ def main(
             row = rows[order[cursor % len(order)]]
             cursor += 1
             batch = make_batch(row, args.seq_len, device, only_label)
+            if route_all is not None:
+                batch.mode_ids.fill_(route_all)
             truncated += len(row["input_ids"]) > args.seq_len + 1
             if built.routing is not None:
                 built.routing.set(batch.mode_ids)
@@ -340,7 +494,14 @@ def main(
             f"peak={record['peak_alloc_gib']}GiB",
             flush=True,
         )
+        done = step + 1
+        if args.dev_every and (done % args.dev_every == 0 or done == args.steps):
+            dev_check(done)
+        if args.save_every and done % args.save_every == 0 and done < args.steps:
+            save_resume(resume_path, model, optimizer, done, cursor, scale)
     log.close()
+    if resume_path.exists():
+        resume_path.unlink()
     steady = step_times[2:] or step_times
     summary = {
         "arm": args.arm,

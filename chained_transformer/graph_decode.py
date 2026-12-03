@@ -12,7 +12,7 @@ from transformers.models.qwen3.modeling_qwen3 import Qwen3ForCausalLM, Qwen3RMSN
 
 from chained_transformer.cache import RoomyLayer, roomy_cache
 from chained_transformer.generate import ModeHook
-from chained_transformer.surgery import LoRAModeMLP, ModeMLP, MoEMLP, Routing
+from chained_transformer.surgery import LoRALinear, LoRAModeMLP, ModeMLP, MoEMLP, Routing
 
 PREFILL_CHUNK = 512
 BUCKET = 512
@@ -31,6 +31,14 @@ def rotate_half(x: torch.Tensor) -> torch.Tensor:
     return torch.cat((-x[..., half:], x[..., :half]), dim=-1)
 
 
+def lora_rows(lin: LoRALinear, x: torch.Tensor, modes: torch.Tensor) -> torch.Tensor:
+    deltas = torch.stack(
+        [F.linear(F.linear(x, a), b) for a, b in zip(lin.lora_a, lin.lora_b, strict=True)]
+    )
+    picked = deltas[modes, torch.arange(x.shape[0], device=x.device)]
+    return lin.base(x) + picked * lin.scale
+
+
 def dense_mlp(mlp: nn.Module, h: torch.Tensor, modes: torch.Tensor | None) -> torch.Tensor:
     if isinstance(mlp, ModeMLP):
         assert modes is not None
@@ -38,8 +46,9 @@ def dense_mlp(mlp: nn.Module, h: torch.Tensor, modes: torch.Tensor | None) -> to
         return outs[modes, torch.arange(h.shape[0], device=h.device)]
     if isinstance(mlp, LoRAModeMLP):
         assert modes is not None
-        outs = torch.stack([mlp._mode_forward(m, h) for m in range(mlp.num_modes)])
-        return outs[modes, torch.arange(h.shape[0], device=h.device)]
+        gate = lora_rows(mlp.gate_proj, h, modes)
+        up = lora_rows(mlp.up_proj, h, modes)
+        return lora_rows(mlp.down_proj, mlp.act_fn(gate) * up, modes)
     if isinstance(mlp, MoEMLP):
         flat = h.reshape(-1, h.shape[-1])
         _, weights, chosen = mlp.route(flat)
