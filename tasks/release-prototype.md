@@ -383,6 +383,16 @@ Follow-ups after Philip's "fine sure" (2026-12-04 about 01:00):
 - Thinking-mode code dev check: `prefixed` dev items (code after base Qwen3-4B's own thinking,
   graded by tests). Dev sets `artifacts/dev/v3` and `v3-chat` = v2 plus 47 such items (3 of 50
   thinking answers hit the 8,192 cap); base answers kept in `artifacts/dev/think-answers/`.
+- Phrase profile rebuilt: `artifacts/writing/phrase-profile-base4b-v2.json` (use with
+  `--dev-phrases`). 596 base Qwen3-4B answers (388 without thinking, 195 with; prompts half
+  oasst2, the rest WildChat and Nemotron, none from the edit page) against 12,213 StackExchange
+  and 8,943 human oasst2 replies. Full lists are unstable (two random halves share 20 to 30% of
+  phrases; only 14 of the old 83 recur), so the profile keeps the 41 phrases found in both halves
+  of 3 splits. Their rate is stable (6.2 to 7.3 per 1,000 words across halves; plain 7.0, thinking
+  6.3; human 0.26). About half are fiction cliches ("the hum of", "her eyes", "the weight of"),
+  so the rate depends on how many story prompts a set has; compare like with like. The old
+  96-answer profile is superseded. Answers and prompts in `artifacts/writing/profile-v2/` (keep:
+  base answers for the writing track).
 
 ## Next
 
