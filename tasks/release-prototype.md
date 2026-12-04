@@ -214,12 +214,18 @@ Claude, audited against his edits), raters for the blind pairs, deleting the `pl
   base 4B's top phrases ("here's a breakdown", "final thoughts", "let me know if you'd like
   help", "let's break this down"); profile in `artifacts/writing/phrase-profile-base4b.json`,
   from only 96 answers: rebuild from more samples before relying on it.
-- Not yet: thinking-mode code and return-to-thinking checks (built with Stage 2's prefix
-  forcing); overlap scan of every training source (running).
+- Overlap scan (`tools/overlap.py`, 13-word n-grams, per-problem coverage) of oci-train,
+  oci-replay, ot3-slice-4k, ot3-natural-8k and se-writing against every benchmark: no problem has
+  more than 38% of its n-grams in any one training row. Matches are idioms (AIME's "m and n are
+  relatively prime", DP loops, "you are given an integer array nums"). The top one, Code2Bench
+  sc/95 (Levenshtein distance, 38%), is left out of the final split (373 tasks).
+  Rescan when new training data (thinking-code traces, writing rewrites, replay) is built.
+- Not yet: thinking-mode code and return-to-thinking dev checks (built with Stage 2's prefix
+  forcing).
 
 ## Next
 
-Stage 1 (go 2026-12-03): measure and merge `feat/microbatch`; dev checks to the time budget
-(rotating subsets, thinking-mode code, return-to-thinking); benchmark adapters with qualified
-graders (Code2Bench, MBPP+, IFEval, IFBench, MathArena, GPQA) and frozen disjoint ID lists;
-overlap scan of every training source; writing pattern profile.
+Stage 1 done except GPQA (waits on Philip's Hugging Face access) and the prefix-forcing checks,
+which move to Stage 2. Waiting on Philip: a go for Stage 2 (code reachability, then data and
+0.6B screening); GPQA access; the writing voice (sheets, about 20 edits), rewrite model, raters;
+deleting `plainlora` and `writing` checkpoints; buying Ultra.
