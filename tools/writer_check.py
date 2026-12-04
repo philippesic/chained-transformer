@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 from typing import Any
@@ -361,6 +362,9 @@ def main(argv: list[str] | None = None) -> None:
             print(write_spec(args.out, c, args.slot_context, args.server_context))
     else:
         sys.path.insert(0, str(BITDRAFT))
+        os.environ["PYTHONPATH"] = os.pathsep.join(
+            p for p in (str(BITDRAFT), os.environ.get("PYTHONPATH", "")) if p
+        )
         from benchmarks.bank_writer import write_bank
 
         write_bank(args.spec, args.out)
