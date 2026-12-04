@@ -156,7 +156,40 @@ Open: the rewrite model (Claude likely best; its voice may leak); the voices she
 (https://claude.ai/artifact/FJvJW97bgFyFLTTReBdPgw) and writing blind sheet
 (https://claude.ai/artifact/GFD6i2yBYPv5sRoANTpEZ2).
 
+### Plan v3 changes (Philip, 2026-12-03 evening)
+
+- Compute: 0.6B on the 5080; 4B on Google Colab units from Google AI Ultra ($200 tier, 2,000
+  units/month, confirmed by Google; not bought yet). The 4B full-MLP swap needs an 80 GB A100/H100
+  or 96 GB G4 (about 30 GB before activations); price every arm on the real card first.
+- Time budgets: dev checks about 2 minutes every 30 to 60 minutes of training; development
+  benchmarks at most 2 hours per config; one full benchmark pass of 12 to 16 hours, run once
+  before release.
+- Five models in every comparison: base and the four versions. Each version upgrades both code
+  and writing (answer mode) on the same rows; the release is the winning version. Writing data
+  must exist before the 0.6B comparison.
+- The release claim leads with "upgrade without damage"; a code gain under about 6 points may be
+  inconclusive at these sizes (411 Code2Bench tasks resolve about 6 points; +4 needs about 1,000).
+- Benchmarks (Astra's review, adjusted to five models):
+  - Dev, per config (about 1.75 h at 4B): HumanEval+ 164, MATH500 125, IFEval 32 without
+    thinking; LiveCodeBench 32 easy/medium and 12 graded code-then-thinking continuations with
+    thinking (6k diagnostic cap); 12 writing prompts in both settings with a task-completion audit.
+  - Full, once: Code2Bench-2509 Python 411 (primary code, written after Qwen3's release),
+    MATH500 250 uninspected IDs and IFEval 100 fresh IDs without thinking; 16 fresh LiveCodeBench
+    easy/medium (two samples) and 8 return-to-thinking prefixes with thinking at 32k; 100 writing
+    prompts in both settings and about 200 blind pairs; AIME 2026, HMMT Feb 2026 and GPQA Diamond
+    added back (Philip, yes) within the 16 hours.
+  - Development and final problem lists are disjoint and frozen before release scores are seen.
+    LiveCodeBench Aug 2024 to Apr 2025 has 454 problems (the loader's default starts in October).
+    Every grader must pass the reference and fail a wrong answer before use.
+- Go for stage 1 (Philip, 2026-12-03).
+
+Still open for Philip: the voice (sheets, about 20 hand edits), the rewrite model (proposed:
+Claude, audited against his edits), raters for the blind pairs, deleting the `plainlora` and
+`writing` checkpoints, buying Ultra.
+
 ## Next
 
-Waiting on Philip: a go for stage 0 (pilots under 10 minutes each) and stage 1; the rewrite
-model; the voice edits.
+Stage 1 (go 2026-12-03): measure and merge `feat/microbatch`; dev checks to the time budget
+(rotating subsets, thinking-mode code, return-to-thinking); benchmark adapters with qualified
+graders (Code2Bench, MBPP+, IFEval, IFBench, MathArena, GPQA) and frozen disjoint ID lists;
+overlap scan of every training source; writing pattern profile.
