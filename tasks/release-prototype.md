@@ -243,6 +243,45 @@ Claude, audited against his edits), raters for the blind pairs, deleting the `pl
 - Release: reuse BitDraft's `release/` templates (README, DATA_CARD, NOTICE, RUNTIME) and its
   llama.cpp runtime experience.
 
+### Plan v5 changes (Philip, 2026-12-03 night, after Astra's whole-plan review)
+
+- Rewriter: not Claude (Anthropic's commercial terms restrict using outputs to build competing
+  models). Philip's edits plus an open-weight rewriter (larger Qwen, local or on Colab).
+- Licences: StackExchange writing slice and the `writing` checkpoint are out of release training;
+  MATH-train dev items are replaced by permissioned exact-graded problems; OpenCodeInstruct kept
+  with NVIDIA attribution after checking its seed families (TACO contest problems, Stack v2);
+  OpenThoughts3 code without its StackExchange Code Golf part, contest traces only where prompt
+  rights and tests are recoverable; BitDraft sources filtered per row (Nemotron), per file
+  (CommitPackFT) and per repo (SWE histories), pasted third-party documents dropped; base Qwen3
+  answers (Apache 2.0) are fine. Record revision, source, notices, changes and exclusions.
+- Before Stage 2: training must update code and answer together with trunk and think frozen
+  (verified by a test that both modes change and trunk/think stay bit-identical); the merge
+  folds both adapters and is checked against their weighted sum; the code-data loader keeps
+  task IDs, tests and complete final code.
+- Claim: with the answer mode also changed, preservation is no longer automatic. Claim joint
+  gains with retention only if all gates pass; the candidate is chosen on dev before final
+  scores are opened; the plain baseline gets equal tuning; if it also retains, say so.
+- Power: 373 Code2Bench tasks resolve about 6.7 points (35 of 164 discordant as the planning
+  rate), above the 4B screening's +4.3. Freeze the whole final workload (GPQA, IFBench, caps,
+  samples) and price it on the real card; narrow the claim if it misses.
+- Writing pairs test adaptation: each task asked by a newcomer and an expert, what each needs
+  stated, both variants and follow-ups in one split; about 50 task families across both
+  thinking settings; power recomputed at that level; a separate blind dev panel picks the
+  candidate. Correctness gated even when preferred prose wins.
+- Reachability: of 80 saved base thinking-mode HumanEval+ answers, 15 failed and 11 of those
+  reached code; repairing all gives a ceiling of 13.75 points. Score identical-prefix
+  continuations on successes and failures, then fresh answers with fence entry,
+  return-to-thinking and cap hits.
+- BitDraft generator and adapters: qualify against Qwen3's template (prompt IDs vs Hugging Face
+  with thinking on/off, tools, follow-ups; empty-thinking injection; stops; masks; mode labels;
+  lengths, correctness and throughput at real shapes). Our renderer takes one user and one
+  assistant turn; follow-ups need a multi-turn renderer.
+- Wording: the final MATH500 250 are held out from the 4B screening (the 0.6B run saw all 500).
+  The overlap scan also checks prompts alone (short exact matches, task-family duplicates).
+  Colab: rehearse checkpoint and per-problem result restore in a fresh session (BitDraft's
+  watchdog is Vast.ai/SSH-specific). Before release: choose a repo licence; verify a clean
+  Hugging Face install switches modes in ordinary generation in both thinking settings.
+
 ### Stage 1 progress (2026-12-03 evening)
 
 - Packing merged: `--micro-tokens 4096` trains 4B LoRA 28% faster with the same loss (9.8 GB);
