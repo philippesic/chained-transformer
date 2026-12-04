@@ -232,7 +232,13 @@ reasons, set `artifacts/dev/v2`), 50 OpenCodeInstruct shard-48 tasks run
 against their unit tests (only tasks whose prompt names the tested function), 16 thinking
 prompts capped at 256 tokens (does the model still think), and optional `chat` prompts added
 with `devcheck extend`, scored only by surface statistics (length, bold, em dashes, headers,
-bullets, stock openers). No AI judge. `--dev-loss DATA` adds held-out loss by segment label on
+bullets, stock openers), and `prefixed` items: a code task plus the base model's own thinking
+answer cut just before its first code fence (`devcheck think-answers`, then `devcheck prefix`);
+the model continues greedily and the task's tests grade prefix plus continuation, with
+`fence_entry` the share of continuations opening a fence at once. They show whether training
+changes the code written after real thinking, at about 200 tokens per item instead of 3,000
+(set `artifacts/dev/v3`: 47 items from base Qwen3-4B; return to thinking after code is not
+covered, since Qwen3 writes no code inside its thinking). No AI judge. `--dev-loss DATA` adds held-out loss by segment label on
 the first `--dev-loss-rows` rows. On base Qwen3-4B a check takes about 2.5 minutes on the 5080
 (5 to 7 with the 48 chat prompts); the code tasks are near its ceiling (84%), so they detect
 damage, not gains. `--dev-rotate K` checks one of K slices of each kind in turn (slice by step)

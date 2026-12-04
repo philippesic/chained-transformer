@@ -380,6 +380,9 @@ Follow-ups after Philip's "fine sure" (2026-12-04 about 01:00):
   with 6 of 378 answers ending in a non-solution block (about 0.5 points under the old rule);
   LiveCodeBench dev 40.6%, every answer a single block. The bug mattered for HumanEval+ only.
   Responses in `artifacts/gradecheck/` (small; delete with the reachability artifacts).
+- Thinking-mode code dev check: `prefixed` dev items (code after base Qwen3-4B's own thinking,
+  graded by tests). Dev sets `artifacts/dev/v3` and `v3-chat` = v2 plus 47 such items (3 of 50
+  thinking answers hit the 8,192 cap); base answers kept in `artifacts/dev/think-answers/`.
 
 ## Next
 
