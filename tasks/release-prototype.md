@@ -320,26 +320,79 @@ Claude, audited against his edits), raters for the blind pairs, deleting the `pl
 - Not yet: thinking-mode code and return-to-thinking dev checks (built with Stage 2's prefix
   forcing).
 
+### Overnight 2026-12-03/04 results (thread "Release prototype: overnight Stage 2 prep")
+
+Done, committed on `cloud/moe-fix`, CPU checks pass:
+
+- `train --only-mode code answer` trains several modes with the trunk and other modes
+  bit-identical (test on both mode arms). `tools/merge_lora.py --modes code=1 answer=1` checks each
+  merged projection against base plus the weighted sum of the routed LoRA outputs (refuses
+  above 1e-3; error recorded in `merge.json`). `code_data` keeps `task_id`, `unit_tests`, drops
+  unclosed fences and records `final_code_end`; `--complete-only` drops rows whose last code the
+  `--seq-len` cut would lose (existing slices predate this). Dev set `artifacts/dev/v2` and
+  `v2-chat`: 50 GSM8K train items (MIT, revision 740312a) replace MATH train; code items unchanged.
+  Base Qwen3-0.6B on v2: GSM8K 58%, code 56%, think 100%. GPQA Diamond adapter qualified (198,
+  balanced answer letters; references pass, wrong/empty fail) and in the final split.
+- Licence ledger [docs/data-licences.md](../docs/data-licences.md). Held for Philip: OCI's
+  `algorithmic` domain is LLM rewrites of TACO problems, whose statements NVIDIA's own maintainer
+  says they may not redistribute; recommended to train only on OCI `generic`. OT3 code: only
+  OpenCodeReasoning rows matched to CodeContests or open-r1/codeforces; codegolf and math out.
+- HumanEval+ grading bug, found through the reachability test: the scorer graded the last Python
+  block, and base Qwen3 often ends with an "example usage" block, which failed. Fixed (the block
+  that defines the entry point; HumanEval+, MBPP+, Code2Bench). Corrected: 0.6B base without
+  thinking 40.2% (not 26.2%), the code-mode upgrade 36.0% (-4.3, SE 3.7); 4B base 75.0% (not
+  62.2%), code-mode LoRA 66.5% (-8.5, SE 3.2), merged 64.0%, plain 68.3%. The code gains in both
+  earlier results were this artifact; their retention findings stand. Corrections written into
+  both results and FINDINGS; rescored copies in `artifacts/rescore-defblock/`.
+- Reachability: [prefix-reachability](../results/prefix-reachability/result.md). From base's own
+  thinking, the code-mode LoRA finishes no better than base (88.4% against 90.0%); the 7 answers
+  that reach code with a wrong plan fail for both. Room for a code-only upgrade after thinking is
+  about nil.
+- BitDraft writer qualified for Qwen3-4B (`tools/writer_check.py`, `artifacts/qualify/writer/`):
+  prompt token IDs equal Hugging Face's template in 14 cases (thinking on/off, system, follow-ups
+  with stripped thinking, unicode, tools, tool results) once tool schemas are key-sorted, which
+  BitDraft's wrapper does; empty thinking injected correctly; stops correct (no end token left,
+  thinking opens and closes, none in no-thinking answers). Needs our fixes: BitDraft on
+  `PYTHONPATH` for its server child; its payload fixes top-k 0 (Qwen wants 20). Throughput with a
+  BF16 GGUF on the 5080: 347 tokens/s at 8 slots, 407 at 16 (shared KV of 40,960 tokens fills),
+  against 255 to 384 for our own decoder tonight: no speed gain for full-attention BF16 4B on 16
+  GB (BitDraft's 800 was a 4-bit hybrid-attention model). Useful on a bigger GPU.
+- Edit page: https://claude.ai/artifact/V5mzdx7ifwRBteEmo4om22 (26 tasks: 13 general, 13
+  coding; oasst2 and WildChat prompts from BitDraft's bank; newcomer and expert phrasings written
+  by base Qwen3-4B; answers by base Qwen3-4B, odd tasks with thinking). Edits save to its `edits`
+  collection (owner writes only). 8 tasks are held for auditing the rewriter (`audit` in
+  `artifacts/writing/edit-v1/material.jsonl`); Philip edits all. Weak spots: expert phrasings are
+  stiff, #13 and #23 drift from the source task.
+- 0.6B screening not run: its preflight pilot passed (held-out code loss 0.380 to 0.208 in 40
+  steps, GSM8K and thinking unchanged, 10k tokens/s), but corrected grading shows no HumanEval+
+  gain from OCI code training at any tested setting, so a learning-rate x data screen cannot
+  reach its +6-point bar. Replaced by the sampled confirmation below.
+
+Artifacts added tonight: `artifacts/reach/` (20 MB) and `artifacts/rescore-defblock/` (small),
+keep until Philip reads the reachability result, then delete; `artifacts/gguf/qwen3-4b-bf16.gguf`
+(8 GB) for any later llama.cpp generation, delete if generation stays on our decoder;
+`artifacts/qualify/writer/` (small, evidence); `artifacts/writing/edit-v1/` (keep: the edit
+material and the audit split); `artifacts/screen06/pilot` (log only); `artifacts/confirm-he/`.
+
 ## Next
 
-Overnight 2026-12-03 (go, owned by the fresh thread "Release prototype: overnight Stage 2 prep"):
+Decisions for Philip (new tonight):
 
-1. Code fixes: train code and answer together with trunk and think frozen (test: both modes
-   change, trunk/think bit-identical); `tools/merge_lora.py` folds both adapters, checked
-   against their weighted sum; `code_data` keeps task IDs, tests and complete final code;
-   replace MATH-train dev items with GSM8K or Orca-Math (MIT) exact-graded problems; GPQA
-   Diamond adapter and grader (access granted).
-2. Licence audit ledger for OpenCodeInstruct (seed families), OpenThoughts3 code (drop Code
-   Golf), and BitDraft's admitted sources, with attribution duties.
-3. GPU: reachability test (identical-prefix continuations of the 80 saved thinking-mode
-   HumanEval+ answers, base vs `modelora`, successes and failures); qualify BitDraft's llama.cpp
-   writer for Qwen3 (prompt IDs, thinking, stops, throughput); generate the newcomer/expert
-   edit page material (about 20 tasks, licence-clean prompts, base Qwen3-4B answers) and
-   publish the edit page for Philip; if the GPU is free, a code-only 0.6B screening of
-   learning rate x data amount on 2 seeds (preflight first).
-4. Not overnight: writing rewrites, the 0.6B four-version comparison, anything at 4B.
+1. Code track: OCI code training lowers Qwen3-4B's HumanEval+ and thinking leaves no room after
+   it. Proposed: lead the release claim with the writing (answer-mode) upgrade plus retention;
+   test code data that beats the base first (base Qwen3's own test-passing answers, rejection
+   sampled) before any more code-mode training.
+2. OCI `algorithmic` (TACO-derived): train only on `generic` (proposed) or keep with
+   attribution.
+3. Generation route: our decoder on the 5080 (same speed) or llama.cpp on a bigger GPU.
+
+Waiting on Philip from before: the edits on the page, raters, repo licence (proposed
+Apache-2.0), deleting `plainlora` and `writing`, buying Ultra.
 
 ### Preflight: 0.6B code-only screening (2026-12-03 night)
+
+Outcome (2026-12-04): pilot passed; grid not run, because corrected grading removed the code
+gain it was to tune (see the overnight results).
 
 1. Question: which learning rate and data amount the 0.6B comparison's code track uses for the
    LoRA mode version (code mode only; the writing rows do not exist yet).
@@ -370,5 +423,14 @@ Overnight 2026-12-03 (go, owned by the fresh thread "Release prototype: overnigh
 8. Early gate: the first two runs (one learning rate, both seeds) must show the held-out loss gain
    beyond their spread before the rest of the grid runs.
 
-Waiting on Philip: the about 20 edits (page in the morning), raters, repo licence (proposed
-Apache-2.0), deleting `plainlora` and `writing`, buying Ultra.
+### Preflight: sampled HumanEval+ confirmation at 4B (2026-12-04 night, follow-up)
+
+Question: does OpenCodeInstruct training lower Qwen3-4B's HumanEval+ without thinking, as the
+corrected greedy scores say (code-mode LoRA -8.5, SE 3.2; plain -6.7)? Decision-changing result:
+a drop of at least 5 points for the code-mode LoRA over 4 sampled answers (paired SE about 2.5)
+drops OCI as code-mode data for the release; a drop near zero means the greedy result was noise.
+Run: base, `modelora`, `plainlora`, all 164 problems, 4 samples, no thinking, Qwen's
+non-thinking sampling (0.7, 0.8, top-k 20), 2,048 cap, corrected grader. About 12 minutes per
+model. Kill: cap hits above 10% or a crash; nothing else, it is a measurement.
+
+
