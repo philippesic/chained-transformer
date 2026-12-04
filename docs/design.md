@@ -225,8 +225,10 @@ uninterrupted run's losses exactly (tested). The file is deleted when the run fi
 Dev checks (`chained_transformer/devcheck.py`): `--dev SET --dev-every N` runs a short greedy
 check before step 0, every N steps and at the end, and appends it to `dev.jsonl`. A set is built
 once with `python -m chained_transformer.devcheck build` and is disjoint from the final
-benchmarks: 50 MATH training-split problems (MATH500 excluded) answered without thinking
-(accuracy, and how often the answer opens a code fence), 50 OpenCodeInstruct shard-48 tasks run
+benchmarks: 50 GSM8K training-split problems (MIT, integer answers, graded exactly by
+math-verify; dataset revision in `source.json`) answered without thinking (accuracy, and how
+often the answer opens a code fence; MATH-train items were dropped on 2026-12-03 for licence
+reasons, set `artifacts/dev/v2`), 50 OpenCodeInstruct shard-48 tasks run
 against their unit tests (only tasks whose prompt names the tested function), 16 thinking
 prompts capped at 256 tokens (does the model still think), and optional `chat` prompts added
 with `devcheck extend`, scored only by surface statistics (length, bold, em dashes, headers,

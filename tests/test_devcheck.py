@@ -104,3 +104,25 @@ def test_phrase_rate_counts_profile_phrases_per_thousand_words() -> None:
     assert "here's a breakdown" in found
     assert phrase_rate(["here's a breakdown of it"], ["here's a breakdown"]) == 200.0
     assert phrase_rate(["nothing to see"], ["here's a breakdown"]) == 0.0
+
+
+def test_gsm8k_answers_are_the_number_after_the_marker() -> None:
+    assert devcheck.gsm8k_answer("She pays 3 * 4 = <<3*4=12>>12.\n#### 12") == "12"
+    assert devcheck.gsm8k_answer("#### 1,250") == "1250"
+    assert devcheck.gsm8k_answer("#### -3.5") == "-3.5"
+    assert devcheck.gsm8k_answer("no marker 12") is None
+    assert devcheck.gsm8k_answer("#### twelve") is None
+
+
+def test_math_scoring_grades_gsm8k_style_answers_exactly(tmp_path: Path) -> None:
+    item = DevItem("math", "gsm8k-train/1", "How many?", "1250")
+    for text, expected in (
+        ("So the total is $\\boxed{1250}$.", True),
+        ("So the total is $\\boxed{1,250}$.", True),
+        ("So the total is $\\boxed{1205}$.", False),
+        ("", False),
+    ):
+        responses = {item.task_id: devcheck.as_turn(text, thinking=False)}
+        assert devcheck.score_math([item], responses, tmp_path, DevSettings(workers=1)) == [
+            expected
+        ]

@@ -19,16 +19,8 @@ from chained_transformer.modes import THINK_CLOSE, THINK_OPEN
 from chained_transformer.surgery import Routing
 
 KINDS = ("math", "code", "think", "chat")
-MATH_DATASET = "EleutherAI/hendrycks_math"
-MATH_SUBJECTS = (
-    "algebra",
-    "counting_and_probability",
-    "geometry",
-    "intermediate_algebra",
-    "number_theory",
-    "prealgebra",
-    "precalculus",
-)
+MATH_DATASET = "openai/gsm8k"
+MATH_LICENSE = "MIT"
 CODE_SHARD = 48
 EMPTY_THINKING = f"{THINK_OPEN}\n\n{THINK_CLOSE}\n\n"
 FENCE = "```"
@@ -80,23 +72,37 @@ def load(path: Path) -> list[DevItem]:
         return [DevItem(**json.loads(line)) for line in f if line.strip()]
 
 
+def gsm8k_answer(solution: str) -> str | None:
+    _, sep, tail = solution.rpartition("####")
+    answer = tail.strip().replace(",", "")
+    return answer if sep and re.fullmatch(r"-?\d+(?:\.\d+)?", answer) else None
+
+
 def math_items(n: int, think_n: int, seed: int, exclude: set[str]) -> list[DevItem]:
     from datasets import load_dataset
 
-    from evals.math500 import last_boxed, make_prompt
+    from evals.math500 import make_prompt
 
     pool = []
-    for subject in MATH_SUBJECTS:
-        for i, row in enumerate(load_dataset(MATH_DATASET, subject, split="train")):
-            gold = last_boxed(row["solution"])
-            if gold is None or row["problem"].strip() in exclude:
-                continue
-            pool.append((f"math-train/{subject}/{i}", row["problem"], gold, row["level"]))
+    for i, row in enumerate(load_dataset(MATH_DATASET, "main", split="train")):
+        gold = gsm8k_answer(row["answer"])
+        if gold is None or row["question"].strip() in exclude:
+            continue
+        pool.append((f"gsm8k-train/{i}", row["question"], gold))
     rng = random.Random(seed)
     picked = rng.sample(pool, n + think_n)
-    items = [DevItem("math", tid, make_prompt(p), gold) for tid, p, gold, _ in picked[:n]]
-    items += [DevItem("think", tid, make_prompt(p), gold) for tid, p, gold, _ in picked[n:]]
+    items = [DevItem("math", tid, make_prompt(p), gold) for tid, p, gold in picked[:n]]
+    items += [DevItem("think", tid, make_prompt(p), gold) for tid, p, gold in picked[n:]]
     return items
+
+
+def dataset_revision(name: str) -> str | None:
+    from huggingface_hub import HfApi
+
+    try:
+        return HfApi().dataset_info(name).sha
+    except Exception:
+        return None
 
 
 def usable_tests(raw: str, prompt: str) -> list[str] | None:
@@ -142,7 +148,8 @@ def build(out: Path, math_n: int, code_n: int, think_n: int, seed: int) -> dict[
     exclude = benchmark_texts()
     items = math_items(math_n, think_n, seed, exclude) + code_items(code_n, seed)
     source = {
-        "math": f"{MATH_DATASET} train split, all subjects, MATH500 problems excluded",
+        "math": f"{MATH_DATASET} main train split ({MATH_LICENSE}), integer answers after ####",
+        "math_revision": dataset_revision(MATH_DATASET),
         "code": f"nvidia/OpenCodeInstruct shard {CODE_SHARD}, algorithmic, all tests passing",
         "seed": seed,
     }
