@@ -37,3 +37,9 @@
   formatting habits but took a forum persona and broke tasks (HumanEval+ -54, with thinking -31).
   Corrected 2026-12-04: the code LoRA's reported HumanEval+ gain (+4.3) was a grading artifact;
   graded fairly it lost 8.5 points (SE 3.2), merged 11.0, plain 6.7.
+- [Prefix reachability](results/prefix-reachability/result.md) (2026-12-04, 5080, 4B): from base
+  Qwen3-4B's own thinking cut before the first code fence, the code-mode LoRA finishes no better
+  than base (88.4% against 90.0% over 70 prefixes, 8 samples); the 7 answers that reached code
+  with a wrong plan fail for both. Room for a code-only upgrade after thinking is about nil.
+  HumanEval+ had graded trailing usage blocks instead of solutions; fixed, and two earlier
+  results corrected.
