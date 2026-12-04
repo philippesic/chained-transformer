@@ -27,12 +27,13 @@
   faster with the same loss over 1,000 steps (held-out within 0.0006 nats), and CUDA-graph
   greedy decoding in fp16 runs the eval about 4 times faster.
 - [Code-mode upgrade](results/code-mode-upgrade/result.md) (2026-12-02, 5080, one seed):
-  retraining only the `code` MLPs on OpenCodeInstruct matched a full fine-tune's code gain
-  (HumanEval+ without thinking 26% to 36%) and left all other behaviour unchanged, while the full
-  fine-tune collapsed MATH500 from 53% to 8% and stopped thinking; reasoning replay only softened
-  that (-14 points). The gain does not carry into thinking-mode code.
+  retraining only the `code` MLPs on OpenCodeInstruct left all other behaviour unchanged, while
+  the full fine-tune collapsed MATH500 from 53% to 8% and stopped thinking; reasoning replay only
+  softened that (-14 points). Corrected 2026-12-04: the reported HumanEval+ gain (26% to 36%) was
+  a grading artifact; graded fairly, base scores 40% and the upgrade 36% (-4.3, SE 3.7).
 - [4B LoRA screening](results/lora-4b-screening/result.md) (2026-12-03, 5080, one seed): on
-  Qwen3-4B a code-mode LoRA raised HumanEval+ without thinking 62% to 67% and kept MATH500
-  (80% to 81%); a plain LoRA on the same rows collapsed MATH500 to 5%, and the same mode LoRA
+  Qwen3-4B a code-mode LoRA kept MATH500 (80% to 81%); a plain LoRA on the same rows collapsed MATH500 to 5%, and the same mode LoRA
   merged into every token cost 8 points. A writing LoRA on StackExchange answers removed the
-  formatting habits but took a forum persona and broke tasks (HumanEval+ -41, with thinking -29).
+  formatting habits but took a forum persona and broke tasks (HumanEval+ -54, with thinking -31).
+  Corrected 2026-12-04: the code LoRA's reported HumanEval+ gain (+4.3) was a grading artifact;
+  graded fairly it lost 8.5 points (SE 3.2), merged 11.0, plain 6.7.

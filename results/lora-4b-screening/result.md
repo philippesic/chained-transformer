@@ -1,5 +1,24 @@
 # At 4B, a code-mode LoRA keeps math intact while a plain LoRA destroys it; a writing LoRA changes the voice but breaks tasks
 
+**Correction (2026-12-04): the HumanEval+ gains were a grading artifact.** The HumanEval+ scorer
+graded the last Python block of each answer. Base Qwen3-4B often ends with an "example usage"
+block after its solution; that block was graded instead of the solution and failed (24 of 164
+answers without thinking, 4 of 80 with thinking). The trained models never add one. Graded on
+the last block that defines the entry point (the fix, now in `evals/humanevalplus.py`), the same
+saved answers score:
+
+| Model | HumanEval+ without thinking | With thinking (80) |
+| --- | ---: | ---: |
+| base Qwen3-4B | 75.0 | 86.2 |
+| code-mode LoRA | 66.5 (-8.5, SE 3.2) | 83.8 (-2.5, SE 3.1) |
+| same LoRA merged | 64.0 (-11.0, SE 3.4) | |
+| plain single LoRA | 68.3 (-6.7, SE 3.4) | |
+| writing LoRA | 21.3 (-53.7, SE 4.2) | 55.0 (-31.2, SE 6.1) |
+
+So OpenCodeInstruct training lowered HumanEval+ at 4B; the code-mode LoRA did not raise it. The
+MATH500 findings (the mode LoRA keeps math, the plain LoRA collapses it, merging costs 8 points)
+do not depend on this scorer and stand. Rescored copies: `artifacts/rescore-defblock/r4b/`.
+
 **Conclusion.** On Qwen3-4B, one LoRA trained only on the `code` mode's tokens raised HumanEval+
 without thinking from 62.2% to 66.5% (+4.3, paired SE 3.6) and left MATH500 where it was
 (79.6% to 81.2%, +1.6, SE 1.7, fixed 250-problem sample). The same LoRA trained as a plain

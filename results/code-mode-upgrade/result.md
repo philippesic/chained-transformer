@@ -1,5 +1,16 @@
 # Retraining only the code MLPs improves short code answers and leaves everything else as it was
 
+**Correction (2026-12-04): the HumanEval+ gains were a grading artifact.** The scorer graded the
+last Python block of each answer; base Qwen3-0.6B ends 61 of its 164 no-thinking answers with an
+"example usage" block after the solution, and all 61 were graded on that block and failed. No
+trained model adds one. Graded on the last block that defines the entry point (now the scorer's
+rule), the saved answers give: without thinking, base 40.2%, `upgrade` 36.0% (-4.3, SE 3.7),
+`plain` 34.8% (-5.5, SE 3.8), `replay` 39.6% (-0.6, SE 4.3); with thinking unchanged (base
+42.1%, `upgrade` 43.3%). The code-mode upgrade therefore did not improve HumanEval+; its gain is
+in held-out OpenCodeInstruct loss only. The retention findings (math and thinking unchanged
+under the upgrade, collapsed under `plain`) stand. Rescored copies:
+`artifacts/rescore-defblock/upgrade/`.
+
 **Conclusion.** On Qwen3-0.6B, a `full` mode model whose `code` MLPs alone were retrained on
 OpenCodeInstruct got the same in-domain gain as a plain fine-tune of the whole model on the same
 rows: held-out code loss 0.128 against 0.129, from 0.381, and HumanEval+ without thinking 36.0%
