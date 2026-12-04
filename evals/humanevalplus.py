@@ -6,6 +6,7 @@ import hashlib
 import importlib
 import json
 import os
+import re
 import signal
 import subprocess
 import sys
@@ -76,10 +77,19 @@ def is_python(info: str) -> bool:
     return (words[0].lower() if words else "") in PYTHON_TAGS
 
 
-def extract_code(response: str) -> Extracted:
+def defines(block: str, entry_point: str) -> bool:
+    return (
+        re.search(rf"^\s*(?:async\s+)?def\s+{re.escape(entry_point)}\s*\(", block, re.M) is not None
+    )
+
+
+def extract_code(response: str, entry_point: str | None = None) -> Extracted:
     visible = after_thinking(response)
     blocks = [body for info, body in fenced_blocks(visible) if is_python(info)]
     closed = split(response).think_closed
+    defining = [b for b in blocks if entry_point and defines(b, entry_point)]
+    if defining:
+        return Extracted(defining[-1], True, closed)
     if blocks:
         return Extracted(blocks[-1], True, closed)
     return Extracted(visible, False, closed)
@@ -270,7 +280,9 @@ class HumanEvalPlus:
         unknown = [p.task_id for p in problems if p.task_id not in task_ids]
         if unknown:
             raise ValueError(f"not {self.dataset_name} tasks: {unknown[:5]}")
-        extracted = [extract_code(responses.get(p.task_id, "")) for p in problems]
+        extracted = [
+            extract_code(responses.get(p.task_id, ""), str(p.meta["entry_point"])) for p in problems
+        ]
         jobs = [
             (e.code, str(p.meta["entry_point"])) for p, e in zip(problems, extracted, strict=True)
         ]

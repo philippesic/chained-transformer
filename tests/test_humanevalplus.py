@@ -70,6 +70,20 @@ def test_extract_code_takes_last_python_block_after_thinking() -> None:
     assert e.block_found and not e.think_closed and "return 1" in e.code
 
 
+def test_extract_code_prefers_the_last_block_defining_the_entry_point() -> None:
+    response = (
+        "<think>\nok\n</think>\n\n```python\ndef add(a, b):\n    return a + b\n```\n"
+        "Example usage:\n```python\nprint(add(1, 2))  # 3\n```\n"
+    )
+    assert extract_code(response, "add").code == "def add(a, b):\n    return a + b"
+    assert extract_code(response).code == "print(add(1, 2))  # 3"
+    helper_last = (
+        "```python\ndef add(a, b):\n    return a + b\n```\n```python\ndef sub(a):\n    pass\n```"
+    )
+    assert "def add" in extract_code(helper_last, "add").code
+    assert extract_code("```python\nx = 1\n```", "add").code == "x = 1"
+
+
 def test_sanitize_keeps_entry_point_and_drops_test_code() -> None:
     code = (
         "import math\n\ndef helper(x):\n    return x\n\ndef unused():\n    return 0\n\n"

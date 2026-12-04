@@ -97,8 +97,10 @@ pueue add -g ct -- uv run --locked --no-sync python -m evals.run --model <checkp
   processes. Sources: `HuggingFaceH4/MATH-500`, or OpenAI's original
   `prm800k/math_splits/test.jsonl` at commit `7ecc794`, which is a Git LFS object (content
   sha256 `35dc4108…`).
-- HumanEval+: evalplus 0.3.1, dataset `v0.1.10`, evalplus's own chat instruction, last fenced
-  Python block after thinking, evalplus's sanitizer, then `python -m evalplus.evaluate` in a
+- HumanEval+: evalplus 0.3.1, dataset `v0.1.10`, evalplus's own chat instruction, the last
+  fenced Python block after thinking that defines the entry point (else the last Python block;
+  until 2026-12-04 always the last block, which graded a trailing usage example instead of the
+  solution and failed it), evalplus's sanitizer, then `python -m evalplus.evaluate` in a
   subprocess with a 1 h cap. `accuracy` is base and plus passing; `pass_at_1_base` is HumanEval.
 - LiveCodeBench: mirrors `lcb_runner` at commit `28fef95` (2025-07-15): the `CodeQwenInstruct`
   prompt (the style lcb_runner assigns to Qwen3), last fenced block after thinking, the official

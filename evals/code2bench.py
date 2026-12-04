@@ -293,7 +293,9 @@ class Code2Bench:
         workers: int,
     ) -> list[Score]:
         python = runtime_python()
-        extracted = [extract_code(responses.get(p.task_id, "")) for p in problems]
+        extracted = [
+            extract_code(responses.get(p.task_id, ""), str(p.meta["entry_point"])) for p in problems
+        ]
         jobs = [
             (p, e.code, python, self.timeout_s) for p, e in zip(problems, extracted, strict=True)
         ]
