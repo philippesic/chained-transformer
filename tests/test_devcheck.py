@@ -38,7 +38,7 @@ def test_saved_sets_load_back_with_a_stable_hash(tmp_path: Path) -> None:
     assert devcheck.load(tmp_path / "set") == items
     source = json.loads((tmp_path / "set" / "source.json").read_text())
     assert source["content_sha256"] == devcheck.content_hash(items)
-    assert source["counts"] == {"math": 1, "code": 1, "think": 0, "chat": 0}
+    assert source["counts"] == {"math": 1, "code": 1, "think": 0, "chat": 0, "prefixed": 0}
 
 
 @pytest.mark.parametrize("variant", ["lora", None])
@@ -126,3 +126,50 @@ def test_math_scoring_grades_gsm8k_style_answers_exactly(tmp_path: Path) -> None
         assert devcheck.score_math([item], responses, tmp_path, DevSettings(workers=1)) == [
             expected
         ]
+
+
+def test_cut_before_first_fence_keeps_the_text_before_the_fence_line() -> None:
+    text = "<think>\nplan\n</think>\n\nHere:\n```python\nx = 1\n```\n"
+    assert devcheck.cut_before_first_fence(text) == "<think>\nplan\n</think>\n\nHere:\n"
+    assert devcheck.cut_before_first_fence("no code") is None
+
+
+def test_prefixed_items_come_from_finished_answers_that_reach_code(tmp_path: Path) -> None:
+    items = [
+        DevItem("code", "c/1", "Write `add`.", tests=["assert add(1, 1) == 2"]),
+        DevItem("code", "c/2", "Write `sub`.", tests=["assert sub(1, 1) == 0"]),
+        DevItem("code", "c/3", "Write `mul`.", tests=["assert mul(1, 1) == 1"]),
+    ]
+    devcheck.save(items, tmp_path / "base", {"seed": 0})
+    answers = tmp_path / "answers.jsonl"
+    rows = [
+        {"task_id": "c/1", "text": "<think>\nok\n</think>\n\n```python\ndef add", "finished": True},
+        {"task_id": "c/2", "text": "<think>\nlong", "finished": False},
+        {"task_id": "c/3", "text": "<think>\nok\n</think>\n\nno code", "finished": True},
+    ]
+    answers.write_text("".join(json.dumps(r) + "\n" for r in rows))
+    source = devcheck.with_prefixes(tmp_path / "base", answers, tmp_path / "out")
+    assert source["counts"]["prefixed"] == 1 and source["counts"]["code"] == 3
+    (item,) = [i for i in devcheck.load(tmp_path / "out") if i.kind == "prefixed"]
+    assert item.task_id == "c/1" and item.prefix == "<think>\nok\n</think>\n\n"
+    assert item.tests == ["assert add(1, 1) == 2"]
+
+
+def test_prefixed_check_grades_prefix_plus_continuation(tmp_path: Path) -> None:
+    path = build(tmp_path / "model", "lora")
+    built = load_checkpoint(path, dtype=torch.float32)
+    from transformers import AutoTokenizer
+
+    tok = AutoTokenizer.from_pretrained(str(path))
+    prefix = "<think>\nok\n</think>\n\n```python\ndef add(a, b):\n    return a + b\n```\n"
+    items = [DevItem("prefixed", "p/1", "Write `add`.", None, ["assert add(1, 1) == 2"], prefix)]
+    out = devcheck.run(
+        built.model,
+        built.routing,
+        tok,
+        items,
+        tmp_path / "work",
+        DevSettings(answer_tokens=6, workers=1),
+    )
+    assert out["prefixed"]["n"] == 1 and out["prefixed"]["pass_rate"] == 1.0
+    assert 0.0 <= out["prefixed"]["fence_entry"] <= 1.0

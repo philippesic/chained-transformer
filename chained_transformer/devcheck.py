@@ -18,7 +18,7 @@ from transformers.models.qwen3.modeling_qwen3 import Qwen3ForCausalLM
 from chained_transformer.modes import THINK_CLOSE, THINK_OPEN
 from chained_transformer.surgery import Routing
 
-KINDS = ("math", "code", "think", "chat")
+KINDS = ("math", "code", "think", "chat", "prefixed")
 MATH_DATASET = "openai/gsm8k"
 MATH_LICENSE = "MIT"
 CODE_SHARD = 48
@@ -38,6 +38,7 @@ class DevItem:
     prompt: str
     answer: str | None = None
     tests: list[str] = field(default_factory=list)
+    prefix: str = ""
 
 
 @dataclass(frozen=True)
@@ -52,8 +53,15 @@ class DevSettings:
     phrases: tuple[str, ...] = ()
 
 
+def as_record(item: DevItem) -> dict[str, Any]:
+    record = asdict(item)
+    if not record["prefix"]:
+        del record["prefix"]
+    return record
+
+
 def content_hash(items: Sequence[DevItem]) -> str:
-    blob = json.dumps([asdict(i) for i in items], sort_keys=True).encode()
+    blob = json.dumps([as_record(i) for i in items], sort_keys=True).encode()
     return hashlib.sha256(blob).hexdigest()
 
 
@@ -61,7 +69,7 @@ def save(items: Sequence[DevItem], path: Path, source: dict[str, Any]) -> None:
     path.mkdir(parents=True, exist_ok=True)
     with (path / "items.jsonl").open("w") as f:
         for item in items:
-            f.write(json.dumps(asdict(item)) + "\n")
+            f.write(json.dumps(as_record(item)) + "\n")
     report = {**source, "counts": {k: sum(i.kind == k for i in items) for k in KINDS}}
     report["content_sha256"] = content_hash(items)
     (path / "source.json").write_text(json.dumps(report, indent=2) + "\n")
@@ -168,6 +176,57 @@ def extend(base: Path, chat: Path, out: Path) -> dict[str, Any]:
     return json.loads((out / "source.json").read_text())
 
 
+FENCE_LINE = re.compile(r"(?m)^[ \t]*```")
+
+
+def cut_before_first_fence(text: str) -> str | None:
+    match = FENCE_LINE.search(text)
+    return text[: match.start()] if match else None
+
+
+def think_answers(set_path: Path, model: str, out: Path, cap: int, seed: int) -> int:
+    import torch
+
+    from chained_transformer.train import configure_allocator
+    from evals.generation import GenSettings, generate_all, load_runner
+    from evals.types import Problem
+
+    configure_allocator()
+    runner = load_runner(model, None, model, torch.bfloat16, "cuda", "lean")
+    items = [i for i in load(set_path) if i.kind == "code"]
+    problems = [Problem("dev-code", i.task_id, i.prompt) for i in items]
+    settings = GenSettings(
+        max_new_tokens=cap, seed=seed, batch_size=0, stop_loops=True, decode="graph"
+    )
+    gens, _ = generate_all(runner, problems, settings)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with out.open("w") as f:
+        for g in gens:
+            f.write(
+                json.dumps({"task_id": g.task_id, "text": g.text, "finished": g.finished}) + "\n"
+            )
+    return len(gens)
+
+
+def with_prefixes(base: Path, answers: Path, out: Path) -> dict[str, Any]:
+    items = load(base)
+    code = {i.task_id: i for i in items if i.kind == "code"}
+    added = []
+    for line in answers.read_text().splitlines():
+        row = json.loads(line)
+        prefix = cut_before_first_fence(row["text"]) if row.get("finished") else None
+        if prefix is None or THINK_CLOSE not in prefix or row["task_id"] not in code:
+            continue
+        item = code[row["task_id"]]
+        added.append(DevItem("prefixed", item.task_id, item.prompt, None, item.tests, prefix))
+    source = json.loads((base / "source.json").read_text())
+    source["prefixed"] = (
+        f"code items with base thinking cut before the first code fence, from {answers}"
+    )
+    save([i for i in items if i.kind != "prefixed"] + added, out, source)
+    return json.loads((out / "source.json").read_text())
+
+
 def rotation(items: Sequence[DevItem], parts: int, part: int) -> list[DevItem]:
     out: list[DevItem] = []
     for kind in KINDS:
@@ -262,11 +321,17 @@ def run(
             ("code", False, cfg.answer_tokens),
             ("think", True, cfg.think_tokens),
             ("chat", False, cfg.answer_tokens),
+            ("prefixed", True, cfg.answer_tokens),
         ):
             chosen = [i for i in items if i.kind == kind]
             if not chosen:
                 continue
-            problems = [Problem(f"dev-{kind}", i.task_id, i.prompt) for i in chosen]
+            problems = [
+                Problem(
+                    f"dev-{kind}", i.task_id, i.prompt, {"prefix": i.prefix} if i.prefix else {}
+                )
+                for i in chosen
+            ]
             gen = GenSettings(
                 max_new_tokens=cap,
                 do_sample=False,
@@ -277,7 +342,8 @@ def run(
             gens, perf = generate_all(runner, problems, gen)
             by_id = {g.task_id: g for g in gens}
             ordered = [by_id[i.task_id] for i in chosen]
-            responses = {g.task_id: as_turn(g.text, thinking) for g in ordered}
+            prefix = {i.task_id: i.prefix for i in chosen}
+            responses = {g.task_id: as_turn(prefix[g.task_id] + g.text, thinking) for g in ordered}
             stats: dict[str, Any] = {
                 "n": len(chosen),
                 "mean_tokens": _mean([g.new_tokens for g in ordered]),
@@ -289,9 +355,12 @@ def run(
                 passed = score_math(chosen, responses, workdir, cfg)
                 stats["accuracy"] = _mean([float(p) for p in passed])
                 stats["code_fence_rate"] = _mean([float(FENCE in g.text) for g in ordered])
-            elif kind == "code":
+            elif kind in ("code", "prefixed"):
                 passed = score_code(chosen, responses, cfg)
                 stats["pass_rate"] = _mean([float(p) for p in passed])
+                if kind == "prefixed":
+                    opens = [float(g.text.lstrip().startswith(FENCE)) for g in ordered]
+                    stats["fence_entry"] = _mean(opens)
             elif kind == "chat":
                 stats.update(writing_stats([g.text for g in ordered]))
                 if cfg.phrases:
@@ -331,11 +400,25 @@ def main(argv: list[str] | None = None) -> None:
     e.add_argument("--base", type=Path, required=True)
     e.add_argument("--chat", type=Path, required=True, help="jsonl with task_id and prompt")
     e.add_argument("--out", type=Path, required=True)
+    a = sub.add_parser("think-answers", help="the model's thinking answers to the code items")
+    a.add_argument("--set", type=Path, required=True)
+    a.add_argument("--model", default="Qwen/Qwen3-4B")
+    a.add_argument("--cap", type=int, default=8192)
+    a.add_argument("--seed", type=int, default=0)
+    a.add_argument("--out", type=Path, required=True)
+    pf = sub.add_parser("prefix", help="add prefixed items: code after the model's own thinking")
+    pf.add_argument("--base", type=Path, required=True)
+    pf.add_argument("--answers", type=Path, required=True)
+    pf.add_argument("--out", type=Path, required=True)
     args = parser.parse_args(argv)
     if args.cmd == "build":
         report = build(args.out, args.math, args.code, args.think, args.seed)
-    else:
+    elif args.cmd == "extend":
         report = extend(args.base, args.chat, args.out)
+    elif args.cmd == "think-answers":
+        report = {"answers": think_answers(args.set, args.model, args.out, args.cap, args.seed)}
+    else:
+        report = with_prefixes(args.base, args.answers, args.out)
     print(json.dumps(report, indent=2))
 
 
