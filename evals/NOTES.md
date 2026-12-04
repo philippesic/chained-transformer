@@ -100,7 +100,9 @@ pueue add -g ct -- uv run --locked --no-sync python -m evals.run --model <checkp
 - HumanEval+: evalplus 0.3.1, dataset `v0.1.10`, evalplus's own chat instruction, the last
   fenced Python block after thinking that defines the entry point (else the last Python block;
   until 2026-12-04 always the last block, which graded a trailing usage example instead of the
-  solution and failed it), evalplus's sanitizer, then `python -m evalplus.evaluate` in a
+  solution and failed it; base Qwen3-4B without thinking does this in 15% of HumanEval+
+  answers, 1.6% of MBPP+ and none of the LiveCodeBench dev answers, checked 2026-12-04),
+  evalplus's sanitizer, then `python -m evalplus.evaluate` in a
   subprocess with a 1 h cap. `accuracy` is base and plus passing; `pass_at_1_base` is HumanEval.
 - LiveCodeBench: mirrors `lcb_runner` at commit `28fef95` (2025-07-15): the `CodeQwenInstruct`
   prompt (the style lcb_runner assigns to Qwen3), last fenced block after thinking, the official

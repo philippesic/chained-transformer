@@ -374,6 +374,13 @@ keep until Philip reads the reachability result, then delete; `artifacts/gguf/qw
 `artifacts/qualify/writer/` (small, evidence); `artifacts/writing/edit-v1/` (keep: the edit
 material and the audit split); `artifacts/screen06/pilot` (log only); `artifacts/confirm-he/`.
 
+Follow-ups after Philip's "fine sure" (2026-12-04 about 01:00):
+
+- Grading check on the other code benchmarks (base Qwen3-4B, no thinking, sampled): MBPP+ 61.4%
+  with 6 of 378 answers ending in a non-solution block (about 0.5 points under the old rule);
+  LiveCodeBench dev 40.6%, every answer a single block. The bug mattered for HumanEval+ only.
+  Responses in `artifacts/gradecheck/` (small; delete with the reachability artifacts).
+
 ## Next
 
 Decisions for Philip (new tonight):
