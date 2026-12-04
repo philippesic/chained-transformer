@@ -9,6 +9,7 @@ dependencies = [
     "torchao==0.18.0",
     "safetensors==0.8.0",
     "numpy==2.4.6",
+    "ifbench",
 ]
 
 [project.optional-dependencies]
@@ -29,6 +30,9 @@ package = false
 python-downloads = "never"
 default-groups = ["check"]
 required-environments = ["sys_platform == 'linux' and platform_machine == 'x86_64'"]
+
+[tool.uv.sources]
+ifbench = { git = "https://github.com/allenai/IFBench", rev = "36e538d6c7fd293a810c662db36f2e359f87855d" }
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
