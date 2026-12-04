@@ -187,6 +187,34 @@ Still open for Philip: the voice (sheets, about 20 hand edits), the rewrite mode
 Claude, audited against his edits), raters for the blind pairs, deleting the `plainlora` and
 `writing` checkpoints, buying Ultra.
 
+### Writing target (Philip, 2026-12-03 night, after Astra's design review)
+
+- "Personable" means communication, not a voice: the model meets the user at their level and
+  talks like a person, not like an LLM.
+- Target: audience adaptation. The same problem from a newcomer and from an expert; a good
+  answer helps that user act correctly and changes what it explains. Blind human preference
+  ("which answer better helps this particular user act?") decides; correctness rated separately.
+- Deterministic guards: executable tests, exact results, requested constraints (length),
+  truncation, answer completion from a saved correct thinking prefix.
+- Phrase rates (against domain-matched human prose), formatting stats and AI detectors are
+  descriptive only, never targets. Detectors once, at the end, with coverage and version
+  (Pangram excludes short chat, code and instructions from its main scope). The earlier
+  writing LoRA (formatting gone, HumanEval+ -41) is the test case: a metric that scores it as a
+  win is rejected.
+- Data: permissioned general and coding-harness prompts with follow-ups; verified-correct base
+  answers, half after their real thinking and half without; rewrite the prose only (code,
+  commands, facts, conclusions kept); good answers kept unchanged; reject invented experience,
+  commentary instead of the deliverable, failed tests, contradictions of the trace; split by
+  task before rewriting; identical rows for all four versions. Philip edits about 20 examples
+  for communication; some are held back to audit the rewriter.
+- Final: 200 randomized blind pairs, release candidate against base, 100 fresh prompts in both
+  settings, ties as half, Philip reported separately; success is a prompt-clustered 95%
+  interval above 50% (about 60-64% detectable). Damage margins predeclared, e.g. routed lower
+  bound above -5 points and replay upper bound below -5 at comparable gains, else inconclusive.
+- Replaces the "voice" framing: the voices sheet and the hand edits "in Philip's voice" are
+  retired.
+- GPQA access granted 2026-12-03; adapter not yet built.
+
 ### Stage 1 progress (2026-12-03 evening)
 
 - Packing merged: `--micro-tokens 4096` trains 4B LoRA 28% faster with the same loss (9.8 GB);
