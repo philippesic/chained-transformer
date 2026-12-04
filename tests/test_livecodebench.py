@@ -135,7 +135,7 @@ def test_benchmark_object_matches_protocol() -> None:
     bench: Benchmark = lcb.BENCHMARK
     assert bench.name == "livecodebench"
     assert lcb.BENCHMARK.release == "release_v6"
-    assert (lcb.BENCHMARK.start_date, lcb.BENCHMARK.end_date) == ("2024-10-01", "2025-05-01")
+    assert (lcb.BENCHMARK.start_date, lcb.BENCHMARK.end_date) == ("2024-08-01", "2025-05-01")
     assert lcb.BENCHMARK.timeout_s == 6
     assert lcb.RELEASE_FILES["release_v6"] == (
         "test.jsonl",
@@ -163,7 +163,7 @@ def test_load_limit_takes_ordered_prefix(bench: lcb.LiveCodeBench, data_dir: Pat
 def test_source_metadata(loaded: Loaded, data_dir: Path) -> None:
     source = loaded.source
     assert source["release"] == "release_v6"
-    assert source["window"]["start"] == "2024-10-01" and source["window"]["end"] == "2025-05-01"
+    assert source["window"]["start"] == "2024-08-01" and source["window"]["end"] == "2025-05-01"
     assert source["window"]["start_inclusive"] and not source["window"]["end_inclusive"]
     names = [f["name"] for f in source["files"]]
     assert names == [f"test{n}.jsonl" for n in ("", 2, 3, 4, 5, 6)]

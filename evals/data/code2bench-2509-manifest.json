@@ -1,0 +1,3699 @@
+{
+ "commit": "92fbd3da2eec702184170268fe7cb92fbaab28ec",
+ "tasks": {
+  "sc/1": {
+   "task_id": "sc/1",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "d769bb4b2c8a629646c90bd1ab067eaebe0c0226df725da7b1570e11617cdae3",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/2": {
+   "task_id": "sc/2",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "54618eac96272508083a40e90eceffc1203f6ddf7771cc4aa6f408b084380b0c",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/3": {
+   "task_id": "sc/3",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "2be7ad04e725fc508cbdfc68e5965b4eec0098da9e0ab6a5ae1807111772bcef",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/4": {
+   "task_id": "sc/4",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "3e00603d20c0dcd4edfe8a4cbdc63cc4aee2d2d94274707be1ec1e7bcea70d70",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/5": {
+   "task_id": "sc/5",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "c03c2ff8ca5d23bf1bf483a98fe1fdc9401367d94f6cc7b7040ca6ab6153d57d",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/6": {
+   "task_id": "sc/6",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "82235012cd89e4dffd81b2d05cb8bfd06ba0deb0c0e8a5776493a37bf1c06703",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/7": {
+   "task_id": "sc/7",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "2cd29b69e0f4e7bc38b80eae643fa92a1b4ffbacadebe82f068099cd00a0387a",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/8": {
+   "task_id": "sc/8",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "c99b62196bd589f6d0102964c4c27deb827af7b3e0ded07cafd19633ed7febab",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/9": {
+   "task_id": "sc/9",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "325d2f14eff9ba6d3c12d8d2f7c47017d99b8b54e891ca3204656a008ea15a6f",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/10": {
+   "task_id": "sc/10",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "7a108e22c8379df9420358388c5775fec12d023b0bebc288c5c8a110d63c3f2a",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/11": {
+   "task_id": "sc/11",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "20022881733a810b6d9a42ed15a7c7a97a14c7d68a374ef048c27f59eff8354e",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/12": {
+   "task_id": "sc/12",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "b6da7205d8304d9fdc515fb866e45f5f69a0797e723aed0d814c23607d0fde6c",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/13": {
+   "task_id": "sc/13",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "44a253f5d909aebcd3de013422ce63c0b88f70489a7776281f049a87f0d39f4c",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/14": {
+   "task_id": "sc/14",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "fe1db30e1c2a970f5b388dfe2602755bf8cd0dace426b9192463f55887d10899",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/15": {
+   "task_id": "sc/15",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "570e3ede84539f75841e622aa4f734d44b2be966d41a02aa229a45d2cd68d151",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/16": {
+   "task_id": "sc/16",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "438c688a54878bfa664742234da5a75a75256d39b640367b43f4cca91e866006",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/17": {
+   "task_id": "sc/17",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "84a0edb1546585285b536e5354b19374c515e4561fd0c77370a24d2d54742526",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/18": {
+   "task_id": "sc/18",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "b092bec33e6945fb4a3d8a143d5055cb7ca7f9ad7607be26615f3b2091950802",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/19": {
+   "task_id": "sc/19",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "fbecc731f42f152022a626c7eeefcd9e86de39b5fa3fd265dc0ce976cff39c62",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/20": {
+   "task_id": "sc/20",
+   "status": "frozen",
+   "cases": 8,
+   "sha256": "9e70aeb4552aa437d096b81def3cdd560d3d884d2ee2881df44515e2367f8122",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/21": {
+   "task_id": "sc/21",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "866f88860dc0e2a8fdb2b37d3e5bf43f3d38673bdafd957b5b71e0fac2a55d93",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/22": {
+   "task_id": "sc/22",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "b910df3da2bf0a9e85e20cb433c4dacb1cfaf8ba357e14f0a4a3b04c6ebdce24",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/23": {
+   "task_id": "sc/23",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "a98160f7542b0f1f38fcfefee364bb6f0530afc4e0bca8e17ebd8186736bcb02",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/24": {
+   "task_id": "sc/24",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "01bff28afabf6096eb6ce56c05fb6631b8dec544510703f90f341009c70aab39",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/25": {
+   "task_id": "sc/25",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "759501c14d8eecdaa23c97c8b957e4370aedd4f852e6491a9d3aa0530ff1830a",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/26": {
+   "task_id": "sc/26",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "94a0c74f4492333c2bdaed034f297aca5b19de747075ea089973b0a2607ddb28",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/27": {
+   "task_id": "sc/27",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "49f4ef33f0c6b310d49143acfbf78e43337df8182f11e7509c47351ccc84ca59",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/28": {
+   "task_id": "sc/28",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "2c8337f1bd7d4f01a3ef84100b0d293e77ba83f4dc410a7fd0aa1ed374989f91",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/29": {
+   "task_id": "sc/29",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "8239ab8738e43b88077592c355f0193b33527b35025f270956639c9b1f0c5c52",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/30": {
+   "task_id": "sc/30",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "ea5cf8ac139094cb5cc1729d974f22ed8c8342b577b101e13714b92f87423a12",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/31": {
+   "task_id": "sc/31",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "a0118249f7cc080bfa5cfef90d8e57c4ab12b156d2e11d756eadf5a7a21ccfcb",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/32": {
+   "task_id": "sc/32",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "e3edebfce3130a8ed5ffc497357da6b5a8f68d17b1bf402f53e84a7b763abebf",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/33": {
+   "task_id": "sc/33",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "a91df90be3086a083ad489ad89acd792999f7fd8c78162494e39ec12db3da7dd",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/34": {
+   "task_id": "sc/34",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "a01664fa471fd1ae2e51fdc793a2abb6186152fb2306b9e3fca8e4454254d04c",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/35": {
+   "task_id": "sc/35",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "d677cf2ade7e290d9da3ffaeaca71c6340b425f666704658f43b96afa6a49e25",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/36": {
+   "task_id": "sc/36",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "6dc1c956caa32a6fd7c047027f19cc3ce79f3e69a3aac3f2a15cc317e0da4b6b",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/37": {
+   "task_id": "sc/37",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "93fac83dfa91a9a0cac4b3de54697a78c35f6f4eb34d1b539c6a8f2747e3188b",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/38": {
+   "task_id": "sc/38",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "b62e8de9fca6a05cf64aa625305131824eaa9e7545e7aa178328306336d733db",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/39": {
+   "task_id": "sc/39",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "fd49ce8b52c4041e793e61158ca9ecd3dcbe726339d4d304463ca8929a822263",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/40": {
+   "task_id": "sc/40",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "c7f6144c31532a7a368e0b71ba41c23568cf85e11bbfdfb2b7db5b11d1934097",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/41": {
+   "task_id": "sc/41",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "7d6fffac2097b6bb87c54ad9a26f8e4c8c274a4df664e08760d97ea86e3bede7",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/42": {
+   "task_id": "sc/42",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "c1ab0354b6d00c0e5ac1b59cc669f48b3e962a01d054469915ecb6ede297f920",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/43": {
+   "task_id": "sc/43",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "16a94514f5cbe2fe27b34ed35752055c2ec3c128653f31c7c3a74f18804baa95",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/44": {
+   "task_id": "sc/44",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "f25cb4be9366cf392b59163261e981c5408a91847a77abeab798fe5e4f0b652b",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/45": {
+   "task_id": "sc/45",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "d152816c2db153a04c2a243f3a345691d52df31f92d05bd4b681018d3e76f51c",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/46": {
+   "task_id": "sc/46",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "b83683cda21627631a32a52258c5cc15c918527c85c0e0d093c6ef73bd271a0b",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/47": {
+   "task_id": "sc/47",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "80f131e80604924a7843d9117c01ef9984e11fbe05e67edff617ffa5a53be3c1",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/48": {
+   "task_id": "sc/48",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "b97ec301f0e72432b004c33f84067e77be28cb725c298268ccfcf3436cb5540d",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/49": {
+   "task_id": "sc/49",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "2ffbd34e465b51f6405e3aedefb4f12eaab38d05c2922565826bce831c0df4a0",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/50": {
+   "task_id": "sc/50",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "24090e50ce321c0d218c303c01d6949f122e385ccca645045a35a208b393ce6c",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/51": {
+   "task_id": "sc/51",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "f77bca68b551b8bb4514a28350ce15a72e591dc84372152e84e536e779b823dc",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/52": {
+   "task_id": "sc/52",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "ef7fba76b01247400eb42b0b0720458e643a42a43e7ffbabc55b7af5c87542e1",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/53": {
+   "task_id": "sc/53",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "5e6a64f2df94e88aee667dc3a7e5d8d5c064cdaa171de37cb643f0b190dec3d2",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/54": {
+   "task_id": "sc/54",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "6b36a3ae170afca8da249171aea3b40cdb4ca5c0a2697f9ebe82a9d81f6cdcd2",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/55": {
+   "task_id": "sc/55",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "c546719947941711a850ce45ef0dc8935debdf8ceb56ea649892fde942adfe75",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/56": {
+   "task_id": "sc/56",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "3368a10bb8cee8288dacd68ed8bae4fe7648c95237c21ad1c6e5c36a816edbb9",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/57": {
+   "task_id": "sc/57",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "a69aa8143689995beafe12881e2858acfe118f6af0e9d9cd660a7074bec1a352",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/58": {
+   "task_id": "sc/58",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "e3ed919186f677ada83ad473b8fac819d913dd859affe7ee0723ad5829052fd5",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/59": {
+   "task_id": "sc/59",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "e422ce918e7f2ee364090e78a30a3045ef3ddf6f0846b93895050be868df6857",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/60": {
+   "task_id": "sc/60",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "393be79578cb61f37da3e0bf521e4659d95a189e38a36e840db6ee19878a4d90",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/61": {
+   "task_id": "sc/61",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "03f0a54aa9c6997c856abb030f4e60847208d3e1af6f39591fc59f8a205656b1",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/62": {
+   "task_id": "sc/62",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "6b2a02cdf0a24228a57f5868001658b72601e58bdea0b261b0bb9720d4731c55",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/63": {
+   "task_id": "sc/63",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "437e0dbe718e4be901cb6116cc252f00443beec1b2972d9fa64a773d878a2b52",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/64": {
+   "task_id": "sc/64",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "1401801ad007a158dd053589f61c1a02301128be2fcdae92899a69e43bb33f14",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/65": {
+   "task_id": "sc/65",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "2bec81a27c435031c2256957038f4ae1695b8c2d76fad0c8980a86b653b27d0d",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/66": {
+   "task_id": "sc/66",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "6754a555aa831e8ac2b63effd04e063ff51321d9d570ba9d388d89e47f088f84",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/67": {
+   "task_id": "sc/67",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "c00bd7bee218c053cbd81aa98398073a0a4819d8590dda90a5226aaf6a33363d",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/68": {
+   "task_id": "sc/68",
+   "status": "frozen",
+   "cases": 4,
+   "sha256": "6a7682ada91b121a93c36c61af96e25952717ecf9d89177c1039df0b8ce38d31",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/69": {
+   "task_id": "sc/69",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "5a88e657ff16aaa0eddc62bf200439e2b1f7083cee09017d7074b36a62f5eec4",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/70": {
+   "task_id": "sc/70",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "76b205986e105caf6eac2e664955736e1091a7d624ab853ce7ac08d498a22dc7",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/71": {
+   "task_id": "sc/71",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "fb8cb1402cf07adfc98e3bd1b4f5937a453fd09e56f43ccc65c23b3529f5b783",
+   "usable": false,
+   "reference_passed": false,
+   "stub_passed": false
+  },
+  "sc/72": {
+   "task_id": "sc/72",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "2440a260ac4ef44d90f7fbb50e790710799f6da11fd00dc929173a6854134185",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/73": {
+   "task_id": "sc/73",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "0e0db16499a1ffc154a94e71c89df135d4a1b98a2f8b45af62a0baeaef267c03",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/74": {
+   "task_id": "sc/74",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "0e3f4faa40986cc854a085e932a9d822cd9103d2cd6ae0bf9e031f1087c279b0",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/75": {
+   "task_id": "sc/75",
+   "status": "frozen",
+   "cases": 51,
+   "sha256": "59f96e8cde0d7e56fcf1fea5ee7f09296e42c80255335a24a52fbf37c142cfb5",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/76": {
+   "task_id": "sc/76",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "277e99347cac07118c805a07c4905ae3d39e9d626552df160b678fe570adc481",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/77": {
+   "task_id": "sc/77",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "31b8ccfb4ea0aa1b25bfec0c60325151e5c5978921a3a3f0c0c5aab6241f57fd",
+   "usable": false,
+   "reference_passed": false,
+   "stub_passed": false
+  },
+  "sc/78": {
+   "task_id": "sc/78",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "d5213f2a2796aa942aee25cdf743f265894ec475a0dfecdb5d63173af44c5de4",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/79": {
+   "task_id": "sc/79",
+   "status": "frozen",
+   "cases": 24,
+   "sha256": "e96476fc40185105f006d1457ff2d90b2aff24c291d864ecfe77230fc260bfd0",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/80": {
+   "task_id": "sc/80",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "991de7120e27362e2044ddd58420b7b904311b775fdd09f5c8495a80e4ad6457",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/81": {
+   "task_id": "sc/81",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "4e9a0dcf131709b898f60a6381de8ab89220b722f5279a076ad367373edf1f7e",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/82": {
+   "task_id": "sc/82",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "f48c6ab4ca02bc45956ddb2dd90787cd210015050d6380356c121133f74329fe",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/83": {
+   "task_id": "sc/83",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "da681552f194e6ceff7012ed8240cddba3c853681555b9e03399d3651f00844c",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/84": {
+   "task_id": "sc/84",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "aa3da014a72301cad5819cad222aa32ca1337065f48e91be9aba44af72d2dce8",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/85": {
+   "task_id": "sc/85",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "89f135ff187c32f1ba62eea672687cca61d6a98dc42768e8b7c07c14e82afd7e",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/86": {
+   "task_id": "sc/86",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "6935a9d6421c0b85eb5404b81d57ae6e82410d72de749fbf810e3bd87010d93f",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/87": {
+   "task_id": "sc/87",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "53024386fc74e1adde24f7de6d8fd9d3e4b279e300ea455235cf03ec4f0aca76",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/88": {
+   "task_id": "sc/88",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "88847be466cd6ab31d7e05ae4699e1a0f78f5965170ff1f6b37171f6d6ce0120",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/89": {
+   "task_id": "sc/89",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "84b7bfa2acd917985841de5a4eb35ee49c9c709a903be0b9724dd19b67fed37a",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/90": {
+   "task_id": "sc/90",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "4a59e28f9dab4790be184f40ea008e0aa30489696b9809f7ae9fcdd34d9e9336",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/91": {
+   "task_id": "sc/91",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "6aa88aa4e1bee4f88bdb21ace6344e59779dae4cabe84a6201bdf44dbb721950",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/92": {
+   "task_id": "sc/92",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "bc263e0f771731efed897acd62911c8b6e64f3ae91e4327b727db1919b5f2c7c",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/93": {
+   "task_id": "sc/93",
+   "status": "frozen",
+   "cases": 214,
+   "sha256": "90f126b49189822e806022a5c7d3750355f69686d0c8697f7b8bf10593223329",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/94": {
+   "task_id": "sc/94",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "cdb833e2e3b94413550c8742ed048febb460e1a57ffdee6a2c85660e7f3e37a7",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/95": {
+   "task_id": "sc/95",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "7360160d8c775974aaf42c649b4c1c9c067a26d5ff9a3e6ff780f9d8dcd658d8",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/96": {
+   "task_id": "sc/96",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "21402d368403afd70b3321d2788ec6e4f160c5be4548db3a2c290efaec7a207b",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/97": {
+   "task_id": "sc/97",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "6f3f0c6e60e7b0736e406167b84e656b799fb8603f8c5c80d7ab5f32c8ad8828",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/98": {
+   "task_id": "sc/98",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "14c74613a2e9db6f6d854c62a7c453b291ba7fa458a087540f39839a73641c61",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/99": {
+   "task_id": "sc/99",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "47175b4cfb80978853dfa0a036de7cdfaebb69510f7d2a7dd15a8a6f28c80762",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/100": {
+   "task_id": "sc/100",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "eb261f5d2799fed5caccabeafbb9250b89ef977ec896adb0eecfa20de6dcfda2",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/101": {
+   "task_id": "sc/101",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "1f574bcbfc335de82631aa4b123f5afab84331e318c9d8eadc9157faf01dac97",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/102": {
+   "task_id": "sc/102",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "c394170013e2b2a9b14bfb4f94809f8c658381d59d3f8eee35eff44d92a2ae97",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/103": {
+   "task_id": "sc/103",
+   "status": "frozen",
+   "cases": 5,
+   "sha256": "f0c2ffbd4399203490c5892517c91d8afc746910e37b4c75a1bc51d1842f084d",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/104": {
+   "task_id": "sc/104",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "d8586f41eeb10fe9768df1ed86e085c0cbb1742050bbff8211015144de6d51b4",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/105": {
+   "task_id": "sc/105",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "09cb9621d7246fc69a2fd05ef9a7f3c9ba1a6c2b68e9a00af9ece91abb6fcb79",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/106": {
+   "task_id": "sc/106",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "9815bbb46709ff2b5c3805f1f458131280b5f44bae0bd5f267b223c2552bfa2b",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/107": {
+   "task_id": "sc/107",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "f914d41a1bbf4a6e9062d7b3d33bfcb3ed3c0ec70f88eedc054bd3616b5df693",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/108": {
+   "task_id": "sc/108",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "fb0ec812b77fe36d4fd5a78ad253b3ddf3cae6bdd878f8344cdeef2192429082",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/109": {
+   "task_id": "sc/109",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "f1edce24ad4e940ec700063f831a2ecc6fcaf4c7cdc37ceeca2c4a0e3463f91a",
+   "usable": false,
+   "reference_passed": false,
+   "stub_passed": false
+  },
+  "sc/110": {
+   "task_id": "sc/110",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "5a3cca721bc8e82a8c5148e8da48bd94f871d3e6c5c7b729c9b219a241c17809",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/111": {
+   "task_id": "sc/111",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "ff58dd515ed2945578c6e32188bc6097520644625f30e6ae231c0c421e064870",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/112": {
+   "task_id": "sc/112",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "096d5f7939e8b55a692fdc5e17ae1e5a9f6ad75efbe10b0927574891df00214c",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/113": {
+   "task_id": "sc/113",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "851af55474bd13c3c837d119091ad07d24f761a74913548296eb7af4ec6464f9",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/114": {
+   "task_id": "sc/114",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "dc8bf7552fc6a3db160065cd8332073f1c1eb41b70c4d910453af1f1bbdfea5b",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/115": {
+   "task_id": "sc/115",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "f0edb07e24252f08ff27dc8fd90117eae25a0800e1c4e5c381ccce531b53a55f",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/116": {
+   "task_id": "sc/116",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "7c909e08bedd077454f5ac7b3f207dd254633422a2bb2ddd01e4d1610ec6a076",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/117": {
+   "task_id": "sc/117",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "2ad92ab7075f3296447f4e3363ad5d335c09b6cf4b50fddd24c0336d55860e8c",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/118": {
+   "task_id": "sc/118",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "1a7cf2a18bfe81d23f21f286c0f387776485b6299eb96b78c77e32347eb615af",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/119": {
+   "task_id": "sc/119",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "a5728e01021418022b0575841b3d0a8cd43133fe1172c54ffd46ebe33ddbdde8",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/120": {
+   "task_id": "sc/120",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "5f5cb6ee930a1ec2e791e3b4ed22ca0b0f41d0408affeeaa68ddf403535561a4",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/121": {
+   "task_id": "sc/121",
+   "status": "frozen",
+   "cases": 23,
+   "sha256": "821dfaf4b63130d85a8db37458bd05727b033d53e053396b33079e79f36d9db3",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/122": {
+   "task_id": "sc/122",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "4c6eb88b87ba282fcc49cbadd4fb29ab4ef00f0a314a7db079c411752c27b5b7",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/123": {
+   "task_id": "sc/123",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "81add4c464ed57ac49dd335ee709c3e16f5120e3231cb31a01114aa4f6ea4c34",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/124": {
+   "task_id": "sc/124",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "96bfa819b3713c234bc8f0809845cdcf7e99fe2d62d6d10febe244e2088664d5",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/125": {
+   "task_id": "sc/125",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "a31bffa847fd80f0f1604e042eb7cb0b90a23e1c6cede0ec93510697f4c51336",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/126": {
+   "task_id": "sc/126",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "0c94b31de794608849ee5f0bb3f5e99aec78ac07ff876407d79011933578f2b2",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/127": {
+   "task_id": "sc/127",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "ac9f6a3658c00a2533ce7b3673838734d5fcb6a92b2de69d7f1c026184518173",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/128": {
+   "task_id": "sc/128",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "0b2f84cee903460368222f9e292a891b518da2dc6dfae786634c6428d013c841",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/129": {
+   "task_id": "sc/129",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "73e9dfe4737c662ab6eb39c04d1218c9045d5785dc3b17c84b0c9dad4f288681",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/130": {
+   "task_id": "sc/130",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "2179fcb176da24f7b5e2b569dd6cc9e96f87376690cae2c7042d161f2acece5c",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/131": {
+   "task_id": "sc/131",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "9a53a41f0f1a9f036bc9da1eff692c4dd384a4dae4cef38e0e04dc39a6dcd41d",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/132": {
+   "task_id": "sc/132",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "3ec671748b02a21713136fbd26b31255fec51fa0a88773e31cd06d090989294d",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/133": {
+   "task_id": "sc/133",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "3e919a154248dfa1ff95e91ceb82326b3dbfeb80d8ac3bb7d5813b320d617511",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/134": {
+   "task_id": "sc/134",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "8804c379e15dcc455b6dad0623c5a699641363a3600ddd6d2b0d316c5c025987",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/135": {
+   "task_id": "sc/135",
+   "status": "frozen",
+   "cases": 268,
+   "sha256": "7693750a6024f2f258abbed9afec4ba85c030e0f2e5222ec8ec598605d1198aa",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/136": {
+   "task_id": "sc/136",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "4978ae0f08e7716960d4439f2ec274671e73d7302d057a53b97f9f848fd0fc66",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/137": {
+   "task_id": "sc/137",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "a4fa514bdb2bb98315d9f1b87454df1b051c8c79195aac4062b3bea6b7afb7c4",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/138": {
+   "task_id": "sc/138",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "7f29779be4c6a4a7eeb78ba51aa6571be4b0a617bdba80fca970c208048aa80f",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/139": {
+   "task_id": "sc/139",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "2e157334de3336e8e4ebf9dafe155e5a67c99fa6522177f56daa686f8aa38eed",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/140": {
+   "task_id": "sc/140",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "19996e2624a67ca9494ac6165c6622efbb2f43af7c864bba87fcbefb597360b4",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/141": {
+   "task_id": "sc/141",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "272bf3dbbf2a4e94de321204fc74ade2fa036e9d96f14989555d55cbd273e6df",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/142": {
+   "task_id": "sc/142",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "b6c1027c0c564637b9bb78cfdf4432e4c4bdbe61a26f8dc935c92480189f68a3",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/143": {
+   "task_id": "sc/143",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "5fabe65eb3a078f918e68a2adc3e82d0829dea1747094e1b5b250f7fd917306a",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/144": {
+   "task_id": "sc/144",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "705c90748490e6f2b57195112dd1f0f9984931083cf6582f474fa56c4820617e",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/145": {
+   "task_id": "sc/145",
+   "status": "frozen",
+   "cases": 244,
+   "sha256": "777c389562d0cad2f07ed74f4e26d60b29afe4866d20b93680ce20e2fda5ba03",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/146": {
+   "task_id": "sc/146",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "2005918f0a2f074e18213f1c1e404a31e03e9fb9b81174fcce4b44f8c4e56729",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/147": {
+   "task_id": "sc/147",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "25dfcec4fca0f2ca284d81b917b397591507fd7f96d27ece14ed8b2d44e069e1",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/148": {
+   "task_id": "sc/148",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "a401fcda8a757382106b292e6fe5f3e5020e1185e174d409a778f510a7a6bbc3",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/149": {
+   "task_id": "sc/149",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "5b9ba783003334c7465e7c6c83d49fddf4c35771b1da142ee5415d3d1b291b01",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/150": {
+   "task_id": "sc/150",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "2d180fdbf1967a7e960b80449713826c28bf276092101e506b6c14a267550777",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/151": {
+   "task_id": "sc/151",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "9b39b0e07958579dbd879802117bdccd4ddee604b957c9d3eabfeca96c845826",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/152": {
+   "task_id": "sc/152",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "3646adc6fd83958e1b71293070e07dff42a42ed6d884a4d8765618786bcbce39",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/153": {
+   "task_id": "sc/153",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "4529609f56c33180f2fc207eba0cbdd465e7a60d1a0cc41e9c835a027453f8d8",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/154": {
+   "task_id": "sc/154",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "635b9a5d4d224d8c02fe9648f56ec4684bc44f12145d063a358f54ed77bb4761",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/155": {
+   "task_id": "sc/155",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "73d17e19fb69c083b1e2d627b3baa3b9845d6c8c8b9dd429135da1e18c82c192",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/156": {
+   "task_id": "sc/156",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "abfbabce418adbbfa1f3c02e3fc0627055cc091815067f68d6548d27341174eb",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/157": {
+   "task_id": "sc/157",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "8c8e5ad3f7d1732545a303838251c3de7966b250318b73ee444edcdabe9adfd8",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/158": {
+   "task_id": "sc/158",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "6ee4f214a79a9fb342a591e0dd12cdf91e2c57834b7b0133f2a447b03c4ec585",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/159": {
+   "task_id": "sc/159",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "f44fcbc4f8915acdcfcdd1afdcdea43db427b9844bcbe00b2828c06ad15a41e3",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/160": {
+   "task_id": "sc/160",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "f64e199c3558c1b45c7354bb20479ac89c8182ee5f3dc5835783f0de4f502a53",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/161": {
+   "task_id": "sc/161",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "bfa7bb3b1225f07cd334c80ea890cf9c5bd04ace96265d51e575a777473d921f",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/162": {
+   "task_id": "sc/162",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "6798c1fe1cc86dca19fd5a46a6c8e5bf79e3cc0770eb426db50ded3f6f7e6048",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/163": {
+   "task_id": "sc/163",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "a1d1b23ed0581ba85cf7bac6a163cd2dad5857310f1de3df7df74b12910b2a91",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/164": {
+   "task_id": "sc/164",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "ee07716ebd3293018fbac6062ee4aa71aaa0fa5418be5bcc41b48efd05889d1e",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/165": {
+   "task_id": "sc/165",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "9923fc0a26c8be0ecdb0c6fdc6578a5d7282c956b6602e40c1b54e46c2d4fd67",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/166": {
+   "task_id": "sc/166",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "adafb1e77292a2fa0e4769db3789748d42e96b65dbcfbbec86337f380f8824ce",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/167": {
+   "task_id": "sc/167",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "92ed9809f48146f08b44a5a4250e580629a61f188e44460572c038def639fb85",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/168": {
+   "task_id": "sc/168",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "8074a4cf5317dd333b6596ba1f8cadb237ccf9ca813c0740f009b74a61477cb2",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/169": {
+   "task_id": "sc/169",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "98114492ca237c53e5546713246476f2c5a038a5159fde03346bf8148d5f2e22",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/170": {
+   "task_id": "sc/170",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "47482d53b454c793435759ee31761145d3ba576bcfbc19ee07ba4331d5846719",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/171": {
+   "task_id": "sc/171",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "f23c65061d3c68a0a2380023a6645dec30672e31d7cccb07ea13fb4cbcf6a5ef",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/172": {
+   "task_id": "sc/172",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "28b36264528568cd0efd689fd2d6cf8e9908365fb84144e8492444650c74603a",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/173": {
+   "task_id": "sc/173",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "354de1f1ca73e6cf23ed6d8384d47a78e69d872b1917176b62bfe6ea479a5e59",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/174": {
+   "task_id": "sc/174",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "261203b964f04455a392215f0cb30d98c3f123edcd87a8a62578e3a7b3b119bd",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/175": {
+   "task_id": "sc/175",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "c857cccfbb09959f3fbd775faf58986c22653b154c1f5827520f03cc8496215e",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/176": {
+   "task_id": "sc/176",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "f0fcef728b423f9ee5700b93729e3f48e3b0420dfc99ddb2aa8d42b7e06d5a97",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/177": {
+   "task_id": "sc/177",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "43df8d3eb7fac5521929658e14b9700367b2f5cde990068ff5277a5af237b4a8",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/178": {
+   "task_id": "sc/178",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "61e48f1681ead4df4d77e5621e23cc899d6f9eb7e1da311f45b4c3232b46a7c4",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/179": {
+   "task_id": "sc/179",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "47897f72b4c20f021f695ee6dc18f0b7ea2b178193fcb1525202dfb1eb950270",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/180": {
+   "task_id": "sc/180",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "de6b277c3c4564d35e38b385225ddcf2c234cee4f08cb65aab9791a8e1b37689",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/181": {
+   "task_id": "sc/181",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "8de2a7c9b31e222ab86626dbdc20032708ad7186bd12c08886ede1988fbaad99",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/182": {
+   "task_id": "sc/182",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "3c3e48dc34f582fdec227ded8eda4b231e2c5433a085ce119342c406bbf15ed9",
+   "usable": false,
+   "reference_passed": false,
+   "stub_passed": false
+  },
+  "sc/183": {
+   "task_id": "sc/183",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "029163404fcfe50bff0c34afe11f4e350e4e52ad2c699efd3cccad19980a8feb",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/184": {
+   "task_id": "sc/184",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "e040e6ecffdcbd268583aeb0877c56c27c560e9a163b9dc6c39a3938ac2684db",
+   "usable": false,
+   "reference_passed": false,
+   "stub_passed": false
+  },
+  "sc/185": {
+   "task_id": "sc/185",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "fa3c7f4ce3cba209f8399e822845617f1f4a59ce16313a08e08e80a448287890",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/186": {
+   "task_id": "sc/186",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "1380186f52bb624f7ed09e5ee14e2d16325da41cb9e48b1e127ac6a4a8415d77",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/187": {
+   "task_id": "sc/187",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "da4edd05c468c4f2d5e7e2b2ab5c5c24db0e4023629f4730b68c78872287e835",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/188": {
+   "task_id": "sc/188",
+   "status": "frozen",
+   "cases": 101,
+   "sha256": "fb93e835bfce08f6a0ecee142ef675acf41cdfc071bd29434fb747fe47b0740b",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/189": {
+   "task_id": "sc/189",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "6d969f4f26d49a020cac7d8f6f03d31a7caa59ae1d809e67cb1c9ba4028e5fdb",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/190": {
+   "task_id": "sc/190",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "e488281023232c293fdfa7f54992875f51de1f3c5d3a29c5f11ce202e756f62a",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/191": {
+   "task_id": "sc/191",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "d8d6fbcbd813cff92102260428cc049bf6c0b152a6eee242df808109483c61a5",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/192": {
+   "task_id": "sc/192",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "c0bea0a53c06f30de958dc057a29efa0e0b656b06b9d2564f3ca2b8255729147",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/193": {
+   "task_id": "sc/193",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "053de0b9f7834b85f639a133051aebe08bbaab3a52d0c59c9552c58f770c493a",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/194": {
+   "task_id": "sc/194",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "d06d0db38ff962927e730147187037ee90df7341af8b6f4f27f8710a3e8b8c47",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/195": {
+   "task_id": "sc/195",
+   "status": "frozen",
+   "cases": 171,
+   "sha256": "b466ddb59ee223e53d9d94f4e7ddb532fb05660b4de527dcf48d2f3759064622",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/196": {
+   "task_id": "sc/196",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "06c913986f06c8150bd29324bc69511ce732e2f4affa84bc684678257453b414",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/197": {
+   "task_id": "sc/197",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "b35df13fd88fb1b2cd49b623f8e8fae4982d83eee5b3b012d0386138f0db80c7",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/198": {
+   "task_id": "sc/198",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "446fd1806bb2b7c8566873b41d2535232df925e6565f2a6660aadd4c68f00544",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/199": {
+   "task_id": "sc/199",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "4204c41a395b451b49965284db5993bc2a5d8414f689567cadae4e1b2983ec2a",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/200": {
+   "task_id": "sc/200",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "faf92dfbeabcfbfeb649bda174c65245fbbbd14e7fadc9c9d4cefba124e54406",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/201": {
+   "task_id": "sc/201",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "db306a7603da661d82393483521e7e42396503b9702d118ab1b602c2876950e1",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/202": {
+   "task_id": "sc/202",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "90257f7be69866221bed34b607afab507dd8e2ed62e5f33ee077dbff94c1a92a",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/203": {
+   "task_id": "sc/203",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "0d743c37b8fd2f1b4b28bd06b0c69df0470ed19c3635c3ba94d63e58a74ccfb9",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/204": {
+   "task_id": "sc/204",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "a10abc95ef261006e0651a31dcc592194c5a68fd1d511fa4de11513954676db2",
+   "usable": false,
+   "reference_passed": false,
+   "stub_passed": false
+  },
+  "sc/205": {
+   "task_id": "sc/205",
+   "status": "frozen",
+   "cases": 9,
+   "sha256": "1dc644b7b9ecba69ac01b515298eaad9a65e4032dcb42e47980c5f7618eb1391",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/206": {
+   "task_id": "sc/206",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "50e005cb67cf2d229555d15bd91c50c4afc98a921b8e8b3d96082e0926912486",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/207": {
+   "task_id": "sc/207",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "f0b41f5a308565f949d4c5f0a34afc998c8d47ec0ce3025ba6fb9dbb7314c9f5",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/208": {
+   "task_id": "sc/208",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "f2e3970fd7bc7695f5f9010947bc36765a1d500ec65ca79a54affd1b078ad3c5",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/209": {
+   "task_id": "sc/209",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "cea77d4e2a47018441b413f6d088d516716afe90ccd80acc8ecd7a050188c384",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/210": {
+   "task_id": "sc/210",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "887b16bc94224a3caa3311bdf1593e16c4c36a22ed29fbd4065c121725b12f54",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/211": {
+   "task_id": "sc/211",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "5dfa8f3e18b0fa5ad7ad7a5b939917fdf39eedcbd182bab50f0a63d029d46922",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/212": {
+   "task_id": "sc/212",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "ce2e4c6aa4f172d25e47d4ef126c2c77953d36a12bd4bce507e97e907a56abda",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/213": {
+   "task_id": "sc/213",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "b0c74a48aba0273c6b6657f17494754952044615224cb8367d02c5858fdba937",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/214": {
+   "task_id": "sc/214",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "8833edd4c65d095017456a64b7e5130668a1a1e103537b326c83910565176452",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/215": {
+   "task_id": "sc/215",
+   "status": "frozen",
+   "cases": 5,
+   "sha256": "df2a8d66d7c1a14e6c6de505fcf18093aeb2f42199488d3de7c291529653d975",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/216": {
+   "task_id": "sc/216",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "a65915dd22046780c79898da2f4c05bb1f743f10d95fe5bd9a7ef57913692f50",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "sc/217": {
+   "task_id": "sc/217",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "89d9c1ea86642773bdd97ee26501ee0eb6c8469b4726ddd2e6db724af8257c42",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/2": {
+   "task_id": "wsc/2",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "350de4069e3869372a1dec034b15e4630df365c047113bc3571892cfe8038c81",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/3": {
+   "task_id": "wsc/3",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "b51d42e4cc42de5788588839935d7d21cb3747708001b91b9caf3ad8abe1ef0d",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/4": {
+   "task_id": "wsc/4",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "612e8b2b180da0640cf6fc68006dec38432d46f3bb49666f693fcdce01731b03",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/5": {
+   "task_id": "wsc/5",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "e55024d38784ef793f947004a66404c79e3839a29ee8b51637b4fecb2b0a35db",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/7": {
+   "task_id": "wsc/7",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "b232c1a2421ba48b25feed36bdd86186f9089488d828d732f751d8c3485a1577",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/8": {
+   "task_id": "wsc/8",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "5ffd2f0f4ca36e1b05a53382e3c68c6aa7fefd2903bbdde15ef9796bd1f608dd",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/9": {
+   "task_id": "wsc/9",
+   "status": "frozen",
+   "cases": 40,
+   "sha256": "974acb461d5695bbe162133846863cdd00c2d33721e8d2071edf482efd149c5f",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/10": {
+   "task_id": "wsc/10",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "be0f287ed245f81e02095eb57375a7edfc57352f328a0d8315008f93e13aa204",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/11": {
+   "task_id": "wsc/11",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "58669d8c2ca1b87f15af0e3c3665d85e966bf57c5af7de3eba0c4df2d38a77cd",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/12": {
+   "task_id": "wsc/12",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "7dca454607f5f90f3b31ecf9c6dbd53d64697a08a63dab7ac6a87babd41a2f45",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/13": {
+   "task_id": "wsc/13",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "c4094e858a5f066aae83fde9e5481eb665971f4e4f4392e09cfb3c508ecff3c7",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/14": {
+   "task_id": "wsc/14",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "683fc04f14f740c7cfad0661a8ef354ae3110e4df3d92d6584e89009bc0a3647",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/15": {
+   "task_id": "wsc/15",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "d315f2bfd7b8207dd64c63774b52b4ac86b2fdf3cc1c842ec3f4d6e493bbc85f",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/16": {
+   "task_id": "wsc/16",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "c43d7266e79efc9fed0aac4173ed85c56cd347e101da46bd25d799b63efdf889",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/17": {
+   "task_id": "wsc/17",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "2e9a65eb121b1f963f6c380c0138de229e8a58de555b41589f72ffa5bd73acd6",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/18": {
+   "task_id": "wsc/18",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "468e49e26b3ac6df53922aa8f8e46e3c601b8959c37a73e3bdf63aed8d3160c5",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/19": {
+   "task_id": "wsc/19",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "6c90113d7c2a000171a959dd306e6329b349443b5ad2a1bf5af69b00696b6d0f",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/20": {
+   "task_id": "wsc/20",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "4116bfe4b6c446ecc294140b585e16afac4805c74268e16bbb77395bb4ed4ae5",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/21": {
+   "task_id": "wsc/21",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "0a6493c70fc4b9f818a94e5ba372be0c0cc203175bac599bbcd68f5732f7cdbb",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/22": {
+   "task_id": "wsc/22",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "777a5bcb93f0ec2d912ee7b3f9263cf05f830a55c09dec7eb03d6f6f150ba83c",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/23": {
+   "task_id": "wsc/23",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "0f3b26a6ad06f8c8b74c11c6327ef95133d9738018a327a9792bdb0c8fc60fc9",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/25": {
+   "task_id": "wsc/25",
+   "status": "frozen",
+   "cases": 7,
+   "sha256": "450980994d57969e360134b2f24d629c2de74d4800908af6a2e0f326b01d24c0",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/26": {
+   "task_id": "wsc/26",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "95cb78686dbaee00b22275e35a437c7b0246e9f4fe6b30ea07dd37738cd6a367",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/27": {
+   "task_id": "wsc/27",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "db80cb655121858b3d7a70c0c26eed9ef39f94d93506885caf21312f76ad909b",
+   "usable": false,
+   "reference_passed": false,
+   "stub_passed": false
+  },
+  "wsc/28": {
+   "task_id": "wsc/28",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "175b0e675bf33892463cb5fc0462d3b981c3991d746f4f3960ed89d76d51753e",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/29": {
+   "task_id": "wsc/29",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "7fe6decfd33e0fd97b4d6687d1a2005a2c9c7c60f97d7bd87d8239763426ccdc",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/30": {
+   "task_id": "wsc/30",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "18a4ac3917eb345a4c99e55dfdb8a2311c9a1aed4c88a11b08e78432a2c0f694",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/32": {
+   "task_id": "wsc/32",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "67bcbea64d7120c4f054c7e49876c0bf39f49dc03df09c7a6e219bd263a91e62",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/33": {
+   "task_id": "wsc/33",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "f6d1b102d228dd3e8d20109f8658d4d436b414a3b077cc7a108cc154c5184d33",
+   "usable": false,
+   "reference_passed": false,
+   "stub_passed": false
+  },
+  "wsc/34": {
+   "task_id": "wsc/34",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "124a1a916dfba1afe80097cae176668620a00d2525cf3d24b3d62c8baad07f85",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/35": {
+   "task_id": "wsc/35",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "a1cc0d1755a2c692d99009e0a7d4494c479e837769c5732e9671e4f8423e0773",
+   "usable": false,
+   "reference_passed": false,
+   "stub_passed": false
+  },
+  "wsc/36": {
+   "task_id": "wsc/36",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "b4f9585de23b2665114a7b996b44acf5f996733ab3eacb4e47af1a1b8f794d4b",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/37": {
+   "task_id": "wsc/37",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "13afc707fad45b55276f6aa2f1b5932633a529ee407678e3ff53c3befaf36639",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/38": {
+   "task_id": "wsc/38",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "4a8ce1f33f5ae9ff26a173184d83caecd5c1595562755086ea1ecc193cab1bc4",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/39": {
+   "task_id": "wsc/39",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "294bc6a4d30d05b4353b050dfae2af48a108da1bdb6c83c0c26f4be304ed0226",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/40": {
+   "task_id": "wsc/40",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "788ec8f0e0ae041a646f8c2bd53eeb40dd5d905ef89438359dd4a5a05fb730c5",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/41": {
+   "task_id": "wsc/41",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "70ae6a639e32bd7296fc2b249fae8739af94e03bc41b1240dd5b4434a00d9523",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/42": {
+   "task_id": "wsc/42",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "0bb2a0d65e08ee6054db2f31a6acca67da819a6c43b5c7bbbe7b5fab8ccc2dae",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/43": {
+   "task_id": "wsc/43",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "e9440d66f22f5ee4badaa7f2569e84f2e48a40d7a242f475b48b7b71fb646024",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/44": {
+   "task_id": "wsc/44",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "1005503dd0849c4a7018ca8fb222fdd9c3aba48bf6b0146e51f40f96c80c77eb",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/45": {
+   "task_id": "wsc/45",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "2667344208a56e036b9adc7cc3d87da597683edf1a8179cb7ef81a4588e4ae56",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/46": {
+   "task_id": "wsc/46",
+   "status": "frozen",
+   "cases": 3,
+   "sha256": "ba7a4e3ff1203e1724867927cda1f6209f40a8867f61ce80442a5cf4ebb64878",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/47": {
+   "task_id": "wsc/47",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "788c0fafd31011bd08a67775dd82a05ab719ad16a2f9dba87100db544e4b3945",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/48": {
+   "task_id": "wsc/48",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "993fd0cac9d0358849a1800470bf99b98f49e259ee266e1f5a47c45ab2ed7066",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/49": {
+   "task_id": "wsc/49",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "bdd15dc9e3c72e91b61ace841cbf76c5d8e6e767c1f3babec30c2d27a3d8af19",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/50": {
+   "task_id": "wsc/50",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "bc48ed6b7b9541ddc5e2c5b8b56bab5027ae097d69dcf173dacdc9931f632c68",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/51": {
+   "task_id": "wsc/51",
+   "status": "frozen",
+   "cases": 0,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "usable": false
+  },
+  "wsc/52": {
+   "task_id": "wsc/52",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "922febddc7a31327add05cac8f2d2dc41a08ea088244ca11a16e289a797834f0",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/53": {
+   "task_id": "wsc/53",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "6014d86bfcb69e1efd1d4a72f95983ba7499ba5fa058c9b9d6c4f3773e013fc5",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/54": {
+   "task_id": "wsc/54",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "5c3a917b520b1cf7ccd96fd9723a05804dd34525e30a609af8a4de3041fe4d2d",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/55": {
+   "task_id": "wsc/55",
+   "status": "frozen",
+   "cases": 0,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "usable": false
+  },
+  "wsc/56": {
+   "task_id": "wsc/56",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "a943cc0cd2fddd53f24c5e12ab466827738ff166340f3ff9d0e5734313e529f6",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/57": {
+   "task_id": "wsc/57",
+   "status": "exit 2, no readable cases",
+   "cases": 0,
+   "sha256": null,
+   "usable": false
+  },
+  "wsc/58": {
+   "task_id": "wsc/58",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "a3f1fbed34b7c6802794f99b464c0e1abf9cbeacce54986bc5ac2d78813f7720",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/59": {
+   "task_id": "wsc/59",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "889c36f3f5a450eaca60b50de150fd6a2732afc652b6a89967cb8bb8cc4fc039",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/60": {
+   "task_id": "wsc/60",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "a884590cf51077b7cee4be33b3b571f69392ea8797473d53a27106f85c502207",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/61": {
+   "task_id": "wsc/61",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "eca4523dc55bb66a9dea04aaa533d36bc96473ee94a13fe9159d6a9d21395817",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/62": {
+   "task_id": "wsc/62",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "753d64c25fe0d65745cc0939c5521a21e26cd3eb0db194df6d1cd68b370ff9ed",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/63": {
+   "task_id": "wsc/63",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "87e3175357f0b069785b38f6d437edd9c7f66b58239fb2304d6334e7eae5cc41",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/64": {
+   "task_id": "wsc/64",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "68036cd4363c5481b16d8b4c142bd51e2f5accf6c27337c3717f838bcaeb8603",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/65": {
+   "task_id": "wsc/65",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "b3062d8345f0f9031518e97ebe3609486d575f731fe729db0854eef526bc3b20",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/66": {
+   "task_id": "wsc/66",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "81c2843245a6376c0de800bd68730587d509b59aa09e904b0d96eb40a20bb9c0",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/67": {
+   "task_id": "wsc/67",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "2b07d31c0511b3062c2029a044c97f1a5fa3012fd0609a754340a3607d939260",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/68": {
+   "task_id": "wsc/68",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "081ffbe79e920a584b9dc4c263eca1ddff891179e48ee22b27c18323ca6152a1",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/69": {
+   "task_id": "wsc/69",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "ff82f02ecf4612cd5ca873dcd4a0794b7aee283e8f7ca7dd3917bf4081813f63",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/70": {
+   "task_id": "wsc/70",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "6c2ef7e1eba67d3af1df46e5fa945b9555cb749f719593abaf8445ae96e1db29",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/71": {
+   "task_id": "wsc/71",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "c5190c857d358f8031261c2e6295e6147206553cc4e542f28f94733bdf48ffcd",
+   "usable": false,
+   "reference_passed": false,
+   "stub_passed": false
+  },
+  "wsc/72": {
+   "task_id": "wsc/72",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "721730e85be37f243be2056de7c20687a7d453491ab7ca8d1d6c1a5d41ab61ec",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/73": {
+   "task_id": "wsc/73",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "cf6a9f1f7eeb0177d7f02d778526d32a689217e5273f305cd3fc2cf586fcb91a",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/74": {
+   "task_id": "wsc/74",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "c822dd3730ec184636bfe8b995a35ee0e5c813c0751a51f4eb3416257eed42e3",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/75": {
+   "task_id": "wsc/75",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "136e1a6a6201667f9db4334812ae868e7fe041ee16f090d2f96a44c60623b2a6",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/76": {
+   "task_id": "wsc/76",
+   "status": "frozen",
+   "cases": 0,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "usable": false
+  },
+  "wsc/77": {
+   "task_id": "wsc/77",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "86a37221f47b0d0262fe6798dd51ea62a5b48ba36d8c49e88d7c04d934879d18",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/78": {
+   "task_id": "wsc/78",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "bd461a5fe244a225a711b33695a518317fda57d79573205f57cb2809a5a12ea5",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/79": {
+   "task_id": "wsc/79",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "a2209811febb67e9ca2c50507a44e01d96dd08936b7356be391df6ead942584c",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/80": {
+   "task_id": "wsc/80",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "4cd5404025b221b4208ef0cca8121269ec96479819ec44bc1cbc3b96d5e8648f",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/81": {
+   "task_id": "wsc/81",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "3d25110a05466682e2e99d6e53c8449ff9c7ca1d94ca6358b63b55a9306263db",
+   "usable": false,
+   "reference_passed": false,
+   "stub_passed": false
+  },
+  "wsc/82": {
+   "task_id": "wsc/82",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "8790407b640342c4f397f45b325321a7cbaaba71d934c0438381480439674723",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/83": {
+   "task_id": "wsc/83",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "1a488c90f4ce63ab56cc9b1a68169c026d79f927016de8d3b6237d14b4e70415",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/84": {
+   "task_id": "wsc/84",
+   "status": "frozen",
+   "cases": 0,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "usable": false
+  },
+  "wsc/86": {
+   "task_id": "wsc/86",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "1ef43f8d8a38bc906d0967bac785da67083df80fe446ae8a030fc547fcf8d3e0",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/87": {
+   "task_id": "wsc/87",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "7e01626a311ed94b6df858ef095a61fe557bb9b4691be30bd0f1d0ab0c2e2df8",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/88": {
+   "task_id": "wsc/88",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "81387fb47f46d1636fc98fcba2c0b5b932d8897d37979a6d95391a3e104cf4dc",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/89": {
+   "task_id": "wsc/89",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "74238b5cd5fc858b5ac94e7f6f8faf31329db40730e96dd7e3bf278eabc9688e",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/90": {
+   "task_id": "wsc/90",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "a099f96105e6457bb27afa12ad036273b2945be3e165bb4129a44c2363e47653",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/91": {
+   "task_id": "wsc/91",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "22ed83284797dd86f275b14a014a8df8ba4f288dbe54687cb09714fd4bc61cda",
+   "usable": false,
+   "reference_passed": false,
+   "stub_passed": false
+  },
+  "wsc/92": {
+   "task_id": "wsc/92",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "2ddc3d6d848012b79ef48f43c0d6004f1a2b5cbac060b60ebcfa87b97ecaa72e",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/93": {
+   "task_id": "wsc/93",
+   "status": "frozen",
+   "cases": 3,
+   "sha256": "7497b90eebdf3b325bbb71d8e883d2759cc04de972b35e12fb938bdabe59d1e9",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/94": {
+   "task_id": "wsc/94",
+   "status": "exit 0, no readable cases",
+   "cases": 0,
+   "sha256": null,
+   "usable": false
+  },
+  "wsc/95": {
+   "task_id": "wsc/95",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "507d4394d5829c5568b7b655c8e221ade335e86fe1afd249c3247809c34cdb0e",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/96": {
+   "task_id": "wsc/96",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "3d2fd3834b0a50b712b8a0966b319b9ba7965d09ee3fe98a9a88e598e79b7c22",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/97": {
+   "task_id": "wsc/97",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "e61c6e4b414bc021aa50f89d44c75b44b8e79a2f3a407e9d604159829dfc835d",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/98": {
+   "task_id": "wsc/98",
+   "status": "frozen",
+   "cases": 8,
+   "sha256": "2a85d2bad2e026cb8d0c18fea69c84be01e3fded90bea134d008d9fa94392e31",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/99": {
+   "task_id": "wsc/99",
+   "status": "frozen",
+   "cases": 228,
+   "sha256": "5f52bb76ea893ba2859e9604ff29b4eafe3402262fb89f8653dec0ccc69a56ed",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/100": {
+   "task_id": "wsc/100",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "c38114d904702d281cb59ff5a5a9b77a6ad31561971aa64843000cd35862371f",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/102": {
+   "task_id": "wsc/102",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "21c0ad3fc6d3b547013bba1af9f2512cbfc8c0056d6e0fec88185c57f95ed15f",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/103": {
+   "task_id": "wsc/103",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "6e00be7749d7d6f4a49135a23d09000397307e71487126f664301ac569a4c6cf",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/104": {
+   "task_id": "wsc/104",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "fb8471e36b72a957b3ee0f7dbdeca0606e7d76c59c0b6331e39f4dbe9935f8be",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/105": {
+   "task_id": "wsc/105",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "8953cac81970d1832eafe1d092a310de5f97bab31abcd462a4789c2a747b1424",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/106": {
+   "task_id": "wsc/106",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "bde3e09e274c5cef53d41fd5a2235248f65e214789e4219fc13368f39750f63c",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/107": {
+   "task_id": "wsc/107",
+   "status": "frozen",
+   "cases": 0,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "usable": false
+  },
+  "wsc/108": {
+   "task_id": "wsc/108",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "f7143a129fe3969a5c8f98b703f14f74097598240d707cae93f54f643fed353a",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/109": {
+   "task_id": "wsc/109",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "960fb9ec6231dfd3a91fad51c577c9d5a7b19687facc663f3827a58dbd103e2d",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/110": {
+   "task_id": "wsc/110",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "415415fce467dd614fc74255e96966eaf7422fed6f1925e4c9973fa0a98f7e26",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/111": {
+   "task_id": "wsc/111",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "f35d2ef7c1a2d851f85c7c9f87a0d80cdb971e6a25e9503555f15f7b3e1b920c",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/112": {
+   "task_id": "wsc/112",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "9cef016284524e8942fe7e63849cdd7467300e7553c5f08800ff03d466413e7d",
+   "usable": false,
+   "reference_passed": false,
+   "stub_passed": false
+  },
+  "wsc/113": {
+   "task_id": "wsc/113",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "91fea11caef6b45cde7b85ae3886d0a0e3804445586215ed062a976d213311bb",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/114": {
+   "task_id": "wsc/114",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "f0790dd7b906df82a4de1cf076ce210390e89b2632d9d639060ec465473b1367",
+   "usable": false,
+   "reference_passed": false,
+   "stub_passed": false
+  },
+  "wsc/115": {
+   "task_id": "wsc/115",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "2937953afef284f7a29562cbcea4456e5fc991f9bffb497193b5f56fe1ba8627",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/116": {
+   "task_id": "wsc/116",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "92ad3647cbcc351b5edb6471a13a087954ccbf081f95abef4a3b98a21b1ae1fd",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/117": {
+   "task_id": "wsc/117",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "cc558b10b5c723d2ac18de88f2e8e41348b358d5d27f490d13f49f5e126d44bd",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/118": {
+   "task_id": "wsc/118",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "a91b012692f0a64fd4e99126c404648186da620078cc5e4b1d7a59ba3309fe95",
+   "usable": false,
+   "reference_passed": false,
+   "stub_passed": false
+  },
+  "wsc/119": {
+   "task_id": "wsc/119",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "aff546bd5807e3773c11acc97bc73de62508204aba1cce0dcc0d300ea5e2db2f",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/120": {
+   "task_id": "wsc/120",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "4df15572df026ca5be524789f3228780141af57ba5cc806a535bc60714297511",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/121": {
+   "task_id": "wsc/121",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "c94c884d569f572566f6b301f4a2114a65468056ed29efbdc1049916560b6ce3",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/122": {
+   "task_id": "wsc/122",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "3c6431f8c6be271edabde2660754c730808b06b4eca71eb5ea26777b01d14fea",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/123": {
+   "task_id": "wsc/123",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "d69609124f2563139359823564e506742a911083eea2f6b8ad476ca266dd15c8",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/124": {
+   "task_id": "wsc/124",
+   "status": "exit 0, no readable cases",
+   "cases": 0,
+   "sha256": null,
+   "usable": false
+  },
+  "wsc/125": {
+   "task_id": "wsc/125",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "716f61e3a9fc64b92aa6b90eeb1ae7f117cafe2714f1a6dfa80b269d0be2578c",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/126": {
+   "task_id": "wsc/126",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "7cedf66d5032297da87e743e28d3a279730b0a7adbccf1de525a1d5c90a2c7a5",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/127": {
+   "task_id": "wsc/127",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "a8e03d0b354d6a0aa44f8bf143cdf3b6e2f6144b88d55ccc19599b4e803245fb",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/128": {
+   "task_id": "wsc/128",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "af32626dccc6c39d43fe48223b915cbffc9cbce797928cda3b35d15354e81044",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/129": {
+   "task_id": "wsc/129",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "bf9ee89da3b9b36b58419ba354f9936d44a0e6c554bf7f01549fcd8be958eb72",
+   "usable": false,
+   "reference_passed": false,
+   "stub_passed": false
+  },
+  "wsc/130": {
+   "task_id": "wsc/130",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "95f8fd33dac51ad2bc1c7f714afc54e154a4bbe36a50f94a0b50e1bb1f7d75c6",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/131": {
+   "task_id": "wsc/131",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "acddc3b5aaae3c36dc1d0c97283563d8167bc8aedd479039fd2c6b7d70c67368",
+   "usable": false,
+   "reference_passed": false,
+   "stub_passed": false
+  },
+  "wsc/132": {
+   "task_id": "wsc/132",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "0b558e4ea32f0c3dfe2b878a94d07d07bbc5de6e17ff1dd095b0fb580d532b70",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/133": {
+   "task_id": "wsc/133",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "6f2b1cc4373e358a391c4f0f458bfa1ef5eeb28378ccce0430feecc797ec2e0e",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/134": {
+   "task_id": "wsc/134",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "982cd808f6bd91bc7c088e12562b9320a446cd44c53f8d877b788952312747db",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/135": {
+   "task_id": "wsc/135",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "64e5057215529bf92ad7acc3277eff81365aeb0a7dbabdac29c43647ae42834b",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/136": {
+   "task_id": "wsc/136",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "0709d48c2a8314066338d21e5a93f3a73c7f92830fa0e7fb381ccf00e566ef21",
+   "usable": false,
+   "reference_passed": false,
+   "stub_passed": false
+  },
+  "wsc/137": {
+   "task_id": "wsc/137",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "db0cb1b977da4d6b1f3a3e79c36d97f12b2c44dd52b8a2c253ee527b3988dc94",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/138": {
+   "task_id": "wsc/138",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "cdb92be1bcb5e8b95552376c0eb2491a5819f346dfe3bdc7c8fb6a27d2b83cab",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/139": {
+   "task_id": "wsc/139",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "ac9b59f8c3204660ace5a79dcbcbbb4c2b225c5b03f95107ea9458d97d164a47",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/140": {
+   "task_id": "wsc/140",
+   "status": "frozen",
+   "cases": 55,
+   "sha256": "50078e366701fd1639f15c676a86c7a3abb95a3d8ef04fdde71c482a06847503",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/141": {
+   "task_id": "wsc/141",
+   "status": "frozen",
+   "cases": 3,
+   "sha256": "fdc94b0bdb39cb0fd5796dec78993fb652a932275a0ec9a1674650f90e6587f0",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/142": {
+   "task_id": "wsc/142",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "abce0914416317d16d9e88261f9fd23ef9133e17bee3dc0140d766edb72d7416",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/143": {
+   "task_id": "wsc/143",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "aed221e8b0c5abca3b635b0df2c63eba509940929c827936d9a4c27d019f8565",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/144": {
+   "task_id": "wsc/144",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "8eb08787c892c7c2a6fb87883500c46c81162c5ef31ee3a9e9659995f7f7c492",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/145": {
+   "task_id": "wsc/145",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "acd13696000493b4eb3310f40d7ac63950d9a9ba5e4ed775056e93db7c7721f0",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/146": {
+   "task_id": "wsc/146",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "1afb971d435174b3a1e95ee251b62876d7fec524bc9e0db0c08bb3bdd3541a31",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/147": {
+   "task_id": "wsc/147",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "df4ca9fe6e03eb379c5a9a92607e59410ee95d13453e4cf1e871ff77830738b5",
+   "usable": false,
+   "reference_passed": false,
+   "stub_passed": false
+  },
+  "wsc/148": {
+   "task_id": "wsc/148",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "41378fb314e3d5a308ab5b693086db144a6265fe3deed33e8c21845d36b26477",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/149": {
+   "task_id": "wsc/149",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "ab9211acf5481859c4e4f7691df0e7da6a818e6184406d3c7e737746795b42c5",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/150": {
+   "task_id": "wsc/150",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "40b5b7b311403b06ff6cc20aa9c372ddb13772063bb83b9589647b95afe76d62",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/152": {
+   "task_id": "wsc/152",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "04a94c4f41a09daa39b9437f32127d5e721c007a351b19c6172eb529c195cb73",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/153": {
+   "task_id": "wsc/153",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "b619887627740d57ddff45744d211cb0c92fdff700a4c0b5c7c03147c0b9193a",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/154": {
+   "task_id": "wsc/154",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "fa73a6e0b131669a6ff28102077ff61d08973881d6c3d97b7b50cce02a8915df",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/155": {
+   "task_id": "wsc/155",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "d939c09bf7e23b3ad1a11a28e6cfe08d0ab9de51b09ab3bcb3aaf1dd386d2f4c",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/156": {
+   "task_id": "wsc/156",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "12d20b2a51343d3158273b16bae33065448549c2e6856e16666dec19dc43f8e2",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/157": {
+   "task_id": "wsc/157",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "0547af3deac069c3d27fd3114f7ffeb3e2bf0ab3a414876353fa83bd23006ba0",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/158": {
+   "task_id": "wsc/158",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "2895bbd3199561ba0020d2c06766fc806f9b52f3b31253ec096e900cbf6b79bf",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/160": {
+   "task_id": "wsc/160",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "7b83bbc41737d5faa701c3574ca34b3135344d11a0997a668c4aba5edef015cf",
+   "usable": false,
+   "reference_passed": false,
+   "stub_passed": false
+  },
+  "wsc/161": {
+   "task_id": "wsc/161",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "c8829dc560a8dd5ed868eebbc5e246bfd745e4c0d4739ee3451c5c0910e1aad0",
+   "usable": false,
+   "reference_passed": false,
+   "stub_passed": false
+  },
+  "wsc/162": {
+   "task_id": "wsc/162",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "966cb9da78c8b7d467d7a11422141df58c00afce3b6ead0c736584fd6fc89ccd",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/163": {
+   "task_id": "wsc/163",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "535fa1e880553e6c375e843caf3d73243ba03395786397b5571ca4e103911fea",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/164": {
+   "task_id": "wsc/164",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "3bf01df0eda33d9fccce7047d6abe7d530aaf52fb711c9634566bad431f6ba7b",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/165": {
+   "task_id": "wsc/165",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "6fb291373b95a9e324a25d85165e589c9c1a07ef61f6f1eb674149bcce327838",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/166": {
+   "task_id": "wsc/166",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "b4a89d6eabf715d7103edc43be3bc9458cfeab1e79fb2337a02ace75930c9298",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/167": {
+   "task_id": "wsc/167",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "ea798dbb5a28350ced6c9086573c76bd6ff484a114d13691fab28657ad5fa2ad",
+   "usable": false,
+   "reference_passed": false,
+   "stub_passed": false
+  },
+  "wsc/168": {
+   "task_id": "wsc/168",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "2ccb94f5500f4dca36c46e9058454034c1f7b05ec73edf49095cd6897d9cf515",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/169": {
+   "task_id": "wsc/169",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "9108edf4da9aed360a709d1a401e9dad4c58821527c565b5a45a9d35742b36a3",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/170": {
+   "task_id": "wsc/170",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "4bac4a5eba3a8965de76cef62c1ae0fb2f6262a03a80180e70d10f1d3f31ae36",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/171": {
+   "task_id": "wsc/171",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "211c4ac3de4284617f770544c68a8f196e883c5a9ff5751cad82732678b2f6e3",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/172": {
+   "task_id": "wsc/172",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "684e823d7ede3e696b345af8fa5f276a2f5ffcdf2edce05da6e36e2ca23f8bfe",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/173": {
+   "task_id": "wsc/173",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "54cc1e236ad9b6c0da15b25b6995d61ae3f4954dd886b3052497abf162515be5",
+   "usable": false,
+   "reference_passed": false,
+   "stub_passed": false
+  },
+  "wsc/174": {
+   "task_id": "wsc/174",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "9ba365608bd9aaa26664e62c62b3752b2a8c2be77cf4bc6efc8981e5e39ee3b6",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/175": {
+   "task_id": "wsc/175",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "05e7ff36fff142833ace28bc0ea351de0e7f9cffaa13ca2391198770b2fc064a",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/176": {
+   "task_id": "wsc/176",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "b24d0fc868526f443e43c418488c2fcd2f911e3b8087868386d3a1ce6d9f3b6d",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/177": {
+   "task_id": "wsc/177",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "7844368e26209c2ff069c5759c3e7d4df051a43a00cbbdd89f9ea6b16ba46841",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/178": {
+   "task_id": "wsc/178",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "6f505d46881bf0ddb65204671639356e9fdbf25f84578671ac72019208117996",
+   "usable": false,
+   "reference_passed": false,
+   "stub_passed": false
+  },
+  "wsc/179": {
+   "task_id": "wsc/179",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "ae3c46c7e201362107af15f340e414e22bf7aede031e45018549b3d9e1660a71",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/180": {
+   "task_id": "wsc/180",
+   "status": "exit 1, no readable cases",
+   "cases": 0,
+   "sha256": null,
+   "usable": false
+  },
+  "wsc/181": {
+   "task_id": "wsc/181",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "dfe6fa9af0e777c3f62c160a0983f48c5ad35cf46b1ea7cc4dc82735d0900845",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/182": {
+   "task_id": "wsc/182",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "a1229d3b69530eab18247894cbc656ef4536d2ed78d15630eae401b8b500c4ed",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/183": {
+   "task_id": "wsc/183",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "3fd21632a2542ba5bf09d23c281d12ea495aa4252b12981267544c1ae31e4402",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/184": {
+   "task_id": "wsc/184",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "b007f06be8cac11b2a6b553f9cd736f988a02d7a02309a5cb6a9c750237fe100",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/185": {
+   "task_id": "wsc/185",
+   "status": "frozen",
+   "cases": 3,
+   "sha256": "6bc1fc5c85d9b8b1b707744cbc93f8e76bd411e593a299d570c7e42c524e3fc9",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/186": {
+   "task_id": "wsc/186",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "083312ec9a0824d76ad2b321e0679c0567fb6088d30240faafd23280136e23c7",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/187": {
+   "task_id": "wsc/187",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "347817097575b7e89d838f3293941f2c4ad319b9d6abd11c620368d09a31653f",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/188": {
+   "task_id": "wsc/188",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "22cb46d89c1c082bf0e2cf990da28afd86a322db3016bb16df9c869a13accd15",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/189": {
+   "task_id": "wsc/189",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "68e50c25ed48f9ab01a4371f49802fe1f62d2ceab793574421bccf98eab4263c",
+   "usable": false,
+   "reference_passed": false,
+   "stub_passed": false
+  },
+  "wsc/190": {
+   "task_id": "wsc/190",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "c6de13e704a70644c7086768a79e5effc490eab7db046ecfe5107b5dfb37b037",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/191": {
+   "task_id": "wsc/191",
+   "status": "exit 2, no readable cases",
+   "cases": 0,
+   "sha256": null,
+   "usable": false
+  },
+  "wsc/192": {
+   "task_id": "wsc/192",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "735225f72442fee20fe794ecd56995f23a003af6177d778905d8c4ce72a64afb",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/193": {
+   "task_id": "wsc/193",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "9a7b957aaed5dc6e2cc0e490d2c37819fc623bd024631e5cec991165fe976de7",
+   "usable": false,
+   "reference_passed": false,
+   "stub_passed": false
+  },
+  "wsc/194": {
+   "task_id": "wsc/194",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "a08b2941e09ecf1fe25f8a7777fd877777a9e10b37cecd03e5cf7e4cb9cd533d",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/195": {
+   "task_id": "wsc/195",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "0b139e76c36d21336a34779f6000862e7d35146b3c911b2ba1e4ac01bc6ec604",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/196": {
+   "task_id": "wsc/196",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "8ba433d62390c89a5333fc28a2c18d73c337919f835f8ad632a0b2164283fbda",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/197": {
+   "task_id": "wsc/197",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "9a7b957aaed5dc6e2cc0e490d2c37819fc623bd024631e5cec991165fe976de7",
+   "usable": false,
+   "reference_passed": false,
+   "stub_passed": false
+  },
+  "wsc/198": {
+   "task_id": "wsc/198",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "4ecb2309e046515abaee05c7ade290581374a8e86672cd25e5fe4916ff8678ec",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/199": {
+   "task_id": "wsc/199",
+   "status": "frozen",
+   "cases": 4,
+   "sha256": "dce4e2e4fdfe1abd196ab488e71d4aad640e3b9d78d97075187522cf045f231d",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/200": {
+   "task_id": "wsc/200",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "a5c2a3360a71d2303d4e466e75937b5411398eb9d0ce18cb8dee13bf829559e8",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/201": {
+   "task_id": "wsc/201",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "ce4066d1cfa52e37c8a666a6ce4a81f568658d09cf1a91fb2434d1792c88d67b",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  },
+  "wsc/202": {
+   "task_id": "wsc/202",
+   "status": "frozen",
+   "cases": 500,
+   "sha256": "dcc9fae0332737d47ad6712bdba355d4239cdf84fda5fbf943bfbd060c8ee5da",
+   "usable": true,
+   "reference_passed": true,
+   "stub_passed": false
+  }
+ },
+ "runtime": [
+  "hypothesis==6.170.28",
+  "numpy==2.4.6",
+  "scipy==1.17.1",
+  "pandas==3.1.2",
+  "scikit-learn==1.9.1",
+  "python-dateutil==4.0.0",
+  "regex==2026.12.2",
+  "pytest==9.2.0"
+ ],
+ "usable": {
+  "sc": 211,
+  "wsc": 163
+ },
+ "task_count": 411
+}

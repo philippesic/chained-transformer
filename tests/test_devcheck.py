@@ -82,3 +82,25 @@ def test_writing_stats_count_model_habits() -> None:
     assert stats["stock_opener_rate"] == 1.0
     plain = devcheck.writing_stats(["Yes, that works. Just keep the key safe."])
     assert plain["bold_per_1k_words"] == plain["em_dash_per_1k_words"] == 0.0
+
+
+def test_rotation_takes_every_nth_item_of_each_kind() -> None:
+    from chained_transformer.devcheck import DevItem, rotation
+
+    items = [DevItem("math", f"m{i}", "p") for i in range(5)]
+    items += [DevItem("chat", f"c{i}", "p") for i in range(3)]
+    first = [i.task_id for i in rotation(items, 2, 0)]
+    second = [i.task_id for i in rotation(items, 2, 1)]
+    assert first == ["m0", "m2", "m4", "c0", "c2"] and second == ["m1", "m3", "c1"]
+    assert len(rotation(items, 1, 0)) == len(items)
+
+
+def test_phrase_rate_counts_profile_phrases_per_thousand_words() -> None:
+    from tools.phrase_profile import overused, phrase_rate
+
+    model = ["Here's a breakdown of the plan. Let me know if you'd like help."] * 20
+    human = ["The plan works, but test it first."] * 20
+    found = {r["phrase"] for r in overused(model, human, min_count=5, min_ratio=5.0)}
+    assert "here's a breakdown" in found
+    assert phrase_rate(["here's a breakdown of it"], ["here's a breakdown"]) == 200.0
+    assert phrase_rate(["nothing to see"], ["here's a breakdown"]) == 0.0

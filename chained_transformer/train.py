@@ -343,6 +343,17 @@ def main(
     parser.add_argument("--dev", type=Path, help="set built by chained_transformer.devcheck")
     parser.add_argument("--dev-every", type=int, default=0, help="steps between dev checks")
     parser.add_argument("--dev-tokens", type=int, default=1024)
+    parser.add_argument(
+        "--dev-phrases",
+        type=Path,
+        help="tools.phrase_profile output; chat checks report its phrases per 1,000 words",
+    )
+    parser.add_argument(
+        "--dev-rotate",
+        type=int,
+        default=1,
+        help="split each dev kind into N slices, one per check in turn; the last check uses all",
+    )
     parser.add_argument("--dev-batch", type=int, default=0, help="0 picks the largest that fits")
     parser.add_argument("--dev-loss", type=Path, help="held-out rows scored at every dev check")
     parser.add_argument("--dev-loss-rows", type=int, default=200)
@@ -414,7 +425,14 @@ def main(
             (args.out / name).write_text("")
     log = (args.out / "train.jsonl").open("a")
     tokenizer = load_tokenizer(args.base) if dev_items else None
-    dev_settings = devcheck.DevSettings(answer_tokens=args.dev_tokens, batch_size=args.dev_batch)
+    profile = (
+        tuple(r["phrase"] for r in json.loads(args.dev_phrases.read_text())["phrases"])
+        if args.dev_phrases
+        else ()
+    )
+    dev_settings = devcheck.DevSettings(
+        answer_tokens=args.dev_tokens, batch_size=args.dev_batch, phrases=profile
+    )
 
     held_rows = load_from_disk(str(args.dev_loss)) if args.dev_loss else None
 
@@ -450,9 +468,13 @@ def main(
             built.routing.clear()
         sync(device)
         begin = time.perf_counter()
+        parts = 1 if at == args.steps else args.dev_rotate
+        part = (at // args.dev_every) % parts
+        chosen = devcheck.rotation(dev_items, parts, part)
         result = devcheck.run(
-            model, built.routing, tokenizer, dev_items, args.out / "dev-work", dev_settings
+            model, built.routing, tokenizer, chosen, args.out / "dev-work", dev_settings
         )
+        result["slice"] = {"part": part, "of": parts}
         if held_rows is not None:
             result["heldout_loss"] = held_out_loss()
         record = {"step": at, **result, "seconds": round(time.perf_counter() - begin, 1)}

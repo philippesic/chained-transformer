@@ -57,6 +57,7 @@ class DevSettings:
     workers: int = 8
     test_timeout_s: float = 10.0
     decode: str = "auto"
+    phrases: tuple[str, ...] = ()
 
 
 def content_hash(items: Sequence[DevItem]) -> str:
@@ -158,6 +159,14 @@ def extend(base: Path, chat: Path, out: Path) -> dict[str, Any]:
     source["chat"] = str(chat)
     save(items, out, source)
     return json.loads((out / "source.json").read_text())
+
+
+def rotation(items: Sequence[DevItem], parts: int, part: int) -> list[DevItem]:
+    out: list[DevItem] = []
+    for kind in KINDS:
+        of_kind = [i for i in items if i.kind == kind]
+        out += of_kind[part::parts]
+    return out
 
 
 def as_turn(text: str, thinking: bool) -> str:
@@ -278,6 +287,11 @@ def run(
                 stats["pass_rate"] = _mean([float(p) for p in passed])
             elif kind == "chat":
                 stats.update(writing_stats([g.text for g in ordered]))
+                if cfg.phrases:
+                    from tools.phrase_profile import phrase_rate
+
+                    texts = [g.text for g in ordered]
+                    stats["profile_phrases_per_1k_words"] = phrase_rate(texts, cfg.phrases)
             else:
                 think = [g.tokens_by_mode.get("think", 0) for g in ordered]
                 stats["think_rate"] = _mean([float(t >= cfg.think_min) for t in think])

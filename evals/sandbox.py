@@ -257,6 +257,7 @@ def run_python(
     output_limit: int = STDOUT_LIMIT,
     collect: Sequence[str] = (),
     tmp_parent: Path | None = None,
+    python: Path | None = None,
 ) -> RunResult:
     data = stdin.encode("utf-8") if isinstance(stdin, str) else stdin
     if tmp_parent is not None:
@@ -267,7 +268,7 @@ def run_python(
         start = time.monotonic()
         deadline = start + timeout_s
         proc = subprocess.Popen(
-            [sys.executable, "-I", SCRIPT_NAME],
+            [str(python or sys.executable), "-I", SCRIPT_NAME],
             cwd=workdir,
             env=sandbox_env(workdir),
             stdin=subprocess.PIPE,

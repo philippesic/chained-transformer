@@ -21,22 +21,16 @@ def ngrams(text: str, n: int) -> Iterator[tuple[str, ...]]:
 
 
 def benchmark_texts(names: Iterable[str]) -> dict[str, dict[str, str]]:
+    from evals.run import BENCHMARKS
+
     out: dict[str, dict[str, str]] = {}
     for name in names:
-        if name == "humanevalplus":
-            from evalplus.data import get_human_eval_plus
-
-            out[name] = {
-                tid: p["prompt"] + "\n" + p["canonical_solution"]
-                for tid, p in get_human_eval_plus().items()
-            }
-        elif name == "math500":
-            from datasets import load_dataset
-
-            rows = load_dataset("HuggingFaceH4/MATH-500", split="test")
-            out[name] = {str(r["unique_id"]): r["problem"] + "\n" + r["solution"] for r in rows}
-        else:
-            raise ValueError(f"unknown benchmark {name}")
+        bench = BENCHMARKS[name]
+        texts = {}
+        for p in bench.load(None, None).problems:
+            reference = bench.reference_response(p) or ""
+            texts[p.task_id] = f"{p.prompt}\n{reference}"
+        out[name] = texts
     return out
 
 
@@ -80,7 +74,21 @@ def main(argv: list[str] | None = None) -> None:
         description="Count training rows sharing a word n-gram with benchmark problems"
     )
     parser.add_argument("--data", type=Path, nargs="+", required=True)
-    parser.add_argument("--benchmarks", nargs="+", default=["humanevalplus", "math500"])
+    parser.add_argument(
+        "--benchmarks",
+        nargs="+",
+        default=[
+            "humanevalplus",
+            "mbppplus",
+            "math500",
+            "aime2026",
+            "hmmt_feb2026",
+            "ifeval",
+            "ifbench",
+            "livecodebench",
+            "code2bench",
+        ],
+    )
     parser.add_argument("--ngram", type=int, default=13)
     parser.add_argument("--limit", type=int)
     parser.add_argument("--out", type=Path, required=True)

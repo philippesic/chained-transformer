@@ -41,7 +41,7 @@ RELEASE_SIZES = {
     "release_v6": 1055,
 }
 RELEASE = "release_v6"
-START_DATE = "2024-10-01"
+START_DATE = "2024-08-01"
 END_DATE = "2025-05-01"
 DATE_FORMAT = "%Y-%m-%d"
 TIMEOUT_S = 6

@@ -103,9 +103,10 @@ pueue add -g ct -- uv run --locked --no-sync python -m evals.run --model <checkp
 - LiveCodeBench: mirrors `lcb_runner` at commit `28fef95` (2025-07-15): the `CodeQwenInstruct`
   prompt (the style lcb_runner assigns to Qwen3), last fenced block after thinking, the official
   stdin and functional grading with a 6 s per-test alarm, first-failure stop, and the official
-  overall budget. Default problems: `release_v6`, contest dates 2024-10-01 to 2025-05-01, 341
-  problems. The 166 before 2025-02-01 are the window of the Qwen3 technical report (`release_v5`),
-  too few on their own for the kill rule's sample. Private tests are decoded with a restricted
+  overall budget. Default problems: `release_v6`, contest dates 2024-08-01 to 2025-05-01, 454
+  problems (110 easy, 141 medium, 203 hard; widened from 2024-10-01 on 2026-12-03 for the release
+  prototype). None postdate Qwen3's release (2025-04-29): use it for comparisons between models
+  sharing the base, not for absolute claims. Private tests are decoded with a restricted
   unpickler that refuses every global.
 - Leakage: the existing think-word list ("wait", "hmm", "let me", "alternatively", "actually",
   "double-check", "I think"), per 1,000 answer words, over responses whose thinking closed; plus

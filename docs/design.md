@@ -230,8 +230,11 @@ against their unit tests (only tasks whose prompt names the tested function), 16
 prompts capped at 256 tokens (does the model still think), and optional `chat` prompts added
 with `devcheck extend`, scored only by surface statistics (length, bold, em dashes, headers,
 bullets, stock openers). No AI judge. `--dev-loss DATA` adds held-out loss by segment label on
-the first `--dev-loss-rows` rows. On base Qwen3-4B a check takes about 2.5 minutes on the 5080;
-the code tasks are near its ceiling (84%), so they detect damage, not gains.
+the first `--dev-loss-rows` rows. On base Qwen3-4B a check takes about 2.5 minutes on the 5080
+(5 to 7 with the 48 chat prompts); the code tasks are near its ceiling (84%), so they detect
+damage, not gains. `--dev-rotate K` checks one of K slices of each kind in turn (slice by step)
+and the whole set at the last step, to keep a check near Philip's budget of about 2 minutes
+every 30 to 60 minutes of training; compare checks of the same slice.
 
 `--route-all MODE` (with `--only-mode` set to the same mode) sends every token through that
 mode's weights (`Routing.force`, which also holds during the dev checks' generation and held-out
@@ -251,7 +254,11 @@ code upgrade moves `think` loss through it alone.
 three plain fine-tunes, generates through the mode hook or the separate-models loop, and scores
 MATH500 (math-verify on the answer segment), HumanEval+ (evalplus) and LiveCodeBench (a
 re-implementation of `lcb_runner`'s grading in a subprocess sandbox, `release_v6`, contest dates
-2024-10-01 to 2025-05-01). Every response is split into think, code and answer text by the same
+2024-08-01 to 2025-05-01), MBPP+ (evalplus), AIME and HMMT February 2026 (MathArena, math-verify),
+IFEval (Google's verifier pinned by commit) and IFBench (its package), and Code2Bench-2509
+(Python tasks written after Qwen3's release, run against test cases frozen once with a fixed
+Hypothesis seed and listed by hash in `evals/data/code2bench-2509-manifest.json`; a task counts
+only if its reference passes and a stub fails). Every response is split into think, code and answer text by the same
 `ModeTracker`, which also drives the thinking-leakage metrics. Each run writes `report.json`
 (model, generation settings, git commit, data sources with hashes, scores, leakage, tokens by
 segment label, switches, tokens/s, peak memory) and per-benchmark `responses.jsonl` and
