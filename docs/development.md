@@ -41,7 +41,7 @@ The check lane uses a tiny random Qwen3 and the cached Qwen3-0.6B tokenizer, so 
 tokenizer downloaded once. CPU results are not GPU or performance evidence.
 
 `tools.gpu_smoke` refuses to start while another process holds the GPU and lists the
-processes. The RTX 5080 is reserved for BitDraft and is not used until Philip says so. On the
+processes. The RTX 5080 belongs to this project (Philip, 2026-12-03). On the
 RTX 2080 Ti this project queues in pueue's `ct` group (parallelism 1), as in
 `pueue add -g ct -- uv run --locked --no-sync python -m tools.serving_gpu_checklist`; the `gpu`
 group there belongs to ShaderLOD and is never used. Check `nvidia-smi` and `pueue status` before

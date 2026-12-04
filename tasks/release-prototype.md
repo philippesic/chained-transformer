@@ -17,6 +17,9 @@ fine-tune does damage them.
   sourced human answers. The writing direction is not decided by this. The full-MLP 4B version
   needs a 40 GB or larger GPU and is not run.
 
+- 2026-12-03 afternoon (Philip): BitDraft is done; the 5080 belongs to this project from now
+  on. Remaining issues are taken one at a time before new runs.
+
 ## Done when
 
 - The plan below is settled with Philip and recorded with dates.

@@ -38,7 +38,7 @@ elsewhere without asking.
   generation must use the same tracker.
 - Run `python -m tools.check` before committing (the hook does it). Report CPU-only checks as
   CPU-only.
-- GPU: the 5080 is reserved for BitDraft and is not used until Philip says so. On the 2080 Ti,
+- GPU: the 5080 belongs to this project (Philip, 2026-12-03: BitDraft is done). On the 2080 Ti,
   queue this project's GPU jobs in pueue's `ct` group (`pueue add -g ct -- ...`); the `gpu` group
   there belongs to ShaderLOD and is never used. Inspect `nvidia-smi` and `pueue status` first;
   never stop another project's job. Jobs longer than a few minutes go through jobwatch; runs over
