@@ -310,7 +310,7 @@ Claude, audited against his edits), raters for the blind pairs, deleting the `pl
   `--dev-phrases` (rate of the model's over-used phrases). `tools/phrase_profile.py` found the
   base 4B's top phrases ("here's a breakdown", "final thoughts", "let me know if you'd like
   help", "let's break this down"); profile in `artifacts/writing/phrase-profile-base4b.json`,
-  from only 96 answers: rebuild from more samples before relying on it.
+  from only 96 answers; superseded 2026-12-04 by `phrase-profile-base4b-v2.json` (below).
 - Overlap scan (`tools/overlap.py`, 13-word n-grams, per-problem coverage) of oci-train,
   oci-replay, ot3-slice-4k, ot3-natural-8k and se-writing against every benchmark: no problem has
   more than 38% of its n-grams in any one training row. Matches are idioms (AIME's "m and n are
