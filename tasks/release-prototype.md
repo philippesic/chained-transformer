@@ -339,5 +339,36 @@ Overnight 2026-12-03 (go, owned by the fresh thread "Release prototype: overnigh
    learning rate x data amount on 2 seeds (preflight first).
 4. Not overnight: writing rewrites, the 0.6B four-version comparison, anything at 4B.
 
+### Preflight: 0.6B code-only screening (2026-12-03 night)
+
+1. Question: which learning rate and data amount the 0.6B comparison's code track uses for the
+   LoRA mode version (code mode only; the writing rows do not exist yet).
+2. Decision-changing results: (a) no setting gains at least +6 HumanEval+ points without thinking
+   over base (26.2%) on both seeds, so a 0.6B comparison cannot resolve code gains and the plan
+   moves the code claim to 4B; (b) the smallest data amount is within the seed spread of the
+   largest on held-out code loss and HumanEval+, so later runs use less data; (c) the best
+   learning rate is at the grid edge, so the grid extends before the comparison.
+3. Preconditions: the LoRA code mode moves held-out code loss well beyond seed noise (the full
+   code MLP upgrade went 0.381 to 0.128 and +9.8 points); GSM8K and thinking dev checks stay at
+   base (frozen answer and think modes); a run fits the night.
+4. Cheapest check: a pilot of at most 10 minutes (40 steps of 64 rows, lr 3e-4, rank 64,
+   `--micro-tokens 4096`, dev checks at steps 0 and 40 with held-out loss on 200 OCI rows):
+   held-out code loss must fall clearly, GSM8K and think unchanged, and its step time sizes the
+   grid. Detectability: 164 HumanEval+ problems resolve about 8 points between two settings
+   (SE about 4); held-out loss resolves far smaller differences and ranks settings, HumanEval+
+   checks the end points only.
+5. Grid, sized from the pilot to finish by about 08:00: learning rates around the 4B choice
+   (1e-4, 3e-4, 1e-3), data amounts nested by cosine runs of separate lengths (for example 7.5k
+   and 30k rows), seeds 0 and 1; HumanEval+ without thinking on each end checkpoint, then the
+   checkpoint is deleted. Data `oci-train` (mostly the held OCI `algorithmic` domain; fine for
+   screening, not for release).
+6. Kill criteria: loss not finite or rising after warmup; dev GSM8K or think rate off base by
+   more than the 2-run spread (a routing fault, since those modes are frozen); held-out code loss
+   not below base after 25% of a run.
+7. Ceiling: 0.6B at about 5 GFLOP per trained token with checkpointing gives roughly 10,000 to
+   20,000 tokens/s on the 5080; under a third of that gets profiled first.
+8. Early gate: the first two runs (one learning rate, both seeds) must show the held-out loss gain
+   beyond their spread before the rest of the grid runs.
+
 Waiting on Philip: the about 20 edits (page in the morning), raters, repo licence (proposed
 Apache-2.0), deleting `plainlora` and `writing`, buying Ultra.

@@ -118,19 +118,50 @@ def generate(
     return kept
 
 
+PAGE_FIELDS = (
+    "id",
+    "kind",
+    "repository",
+    "license",
+    "prompt",
+    "thinking",
+    "newcomer",
+    "expert",
+    "newcomer_needs",
+    "expert_needs",
+    "newcomer_answer",
+    "expert_answer",
+)
+TEMPLATE = Path(__file__).with_name("edit_page.html")
+
+
+def build_page(material: Path, out: Path) -> int:
+    rows = [json.loads(line) for line in material.read_text().splitlines() if line.strip()]
+    data = [{k: r[k] for k in PAGE_FIELDS} for r in rows]
+    blob = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
+    out.write_text(TEMPLATE.read_text().replace("/*MATERIAL*/", blob))
+    return len(data)
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(
         description="Newcomer and expert phrasings of licence-clean tasks, answered by base Qwen3"
     )
     parser.add_argument("--candidates", type=Path, required=True)
-    parser.add_argument("--general", type=int, nargs="+", required=True)
-    parser.add_argument("--coding", type=int, nargs="+", required=True)
+    parser.add_argument("--general", type=int, nargs="+", default=[])
+    parser.add_argument("--coding", type=int, nargs="+", default=[])
+    parser.add_argument(
+        "--page", type=Path, help="only build the edit page from OUT/material.jsonl"
+    )
     parser.add_argument("--model", default="Qwen/Qwen3-4B")
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--device", default="cuda")
     parser.add_argument("--caps", type=int, nargs=3, default=[4096, 8192, 4096])
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args(argv)
+    if args.page:
+        print("edit page tasks:", build_page(args.out / "material.jsonl", args.page))
+        return
     rows = [json.loads(line) for line in args.candidates.read_text().splitlines()]
     general = [r for r in rows if not r["coding"]]
     coding = [r for r in rows if r["coding"]]
