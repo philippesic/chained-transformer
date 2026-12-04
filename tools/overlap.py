@@ -34,12 +34,15 @@ def benchmark_texts(names: Iterable[str]) -> dict[str, dict[str, str]]:
     return out
 
 
-def index(texts: dict[str, str], n: int) -> dict[tuple[str, ...], set[str]]:
+def index(
+    texts: dict[str, str], n: int, max_share: float = 0.01
+) -> dict[tuple[str, ...], set[str]]:
     table: dict[tuple[str, ...], set[str]] = {}
     for tid, text in texts.items():
         for gram in ngrams(text, n):
             table.setdefault(gram, set()).add(tid)
-    return table
+    limit = max(2, int(max_share * len(texts)))
+    return {gram: ids for gram, ids in table.items() if len(ids) <= limit}
 
 
 def scan(
@@ -48,22 +51,39 @@ def scan(
     rows = load_from_disk(str(data))
     tokenizer = load_tokenizer(BASE_MODEL)
     tables = {name: index(texts, n) for name, texts in benchmarks.items()}
+    sizes = {
+        name: {tid: max(1, len(set(ngrams(text, n)))) for tid, text in texts.items()}
+        for name, texts in benchmarks.items()
+    }
     hits: dict[str, dict[str, list[int]]] = {name: {} for name in benchmarks}
+    coverage: dict[str, dict[str, float]] = {name: {} for name in benchmarks}
     total = len(rows) if limit is None else min(limit, len(rows))
     for i in range(total):
         text = str(tokenizer.decode(rows[i]["input_ids"], skip_special_tokens=True))
         grams = set(ngrams(text, n))
         for name, table in tables.items():
+            shared: dict[str, int] = {}
             for gram in grams:
                 for tid in table.get(gram, ()):
-                    hits[name].setdefault(tid, []).append(i)
+                    shared[tid] = shared.get(tid, 0) + 1
+            for tid, count in shared.items():
+                hits[name].setdefault(tid, []).append(i)
+                share = count / sizes[name][tid]
+                if share > coverage[name].get(tid, 0.0):
+                    coverage[name][tid] = share
     report: dict[str, Any] = {"data": str(data), "rows_scanned": total, "ngram": n}
     for name, found in hits.items():
         rows_hit = sorted({r for rs in found.values() for r in rs})
+        cov = coverage[name]
         report[name] = {
             "problems": len(benchmarks[name]),
             "problems_with_overlap": len(found),
             "rows_with_overlap": len(rows_hit),
+            "problems_over_half_covered": sorted(t for t, c in cov.items() if c >= 0.5),
+            "max_coverage": round(max(cov.values(), default=0.0), 3),
+            "top_coverage": {
+                t: round(c, 3) for t, c in sorted(cov.items(), key=lambda x: -x[1])[:5]
+            },
             "examples": {tid: sorted(set(rs))[:5] for tid, rs in list(found.items())[:20]},
         }
     return report
@@ -100,7 +120,12 @@ def main(argv: list[str] | None = None) -> None:
         print(
             r["data"],
             {
-                b: (r[b]["problems_with_overlap"], r[b]["rows_with_overlap"])
+                b: (
+                    r[b]["problems_with_overlap"],
+                    r[b]["rows_with_overlap"],
+                    len(r[b]["problems_over_half_covered"]),
+                    r[b]["max_coverage"],
+                )
                 for b in args.benchmarks
             },
         )

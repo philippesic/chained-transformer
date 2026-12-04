@@ -187,6 +187,36 @@ Still open for Philip: the voice (sheets, about 20 hand edits), the rewrite mode
 Claude, audited against his edits), raters for the blind pairs, deleting the `plainlora` and
 `writing` checkpoints, buying Ultra.
 
+### Stage 1 progress (2026-12-03 evening)
+
+- Packing merged: `--micro-tokens 4096` trains 4B LoRA 28% faster with the same loss (9.8 GB);
+  training is then near the 5080's compute limit (the earlier "a third of the ceiling" estimate
+  was wrong). Fixed 16 rows per micro-batch ran out of memory.
+- Benchmarks added and qualified (reference passes, wrong or empty answers fail):
+  - MBPP+ (376 of 378 references pass; Mbpp/255 and Mbpp/630 fail and are left out of splits).
+  - AIME 2026 (30) and HMMT February 2026 (33), MathArena, math-verify.
+  - IFEval with Google's verifier pinned by commit: reproduces GPT-4's published 76.89% prompt
+    and 83.57% instruction strict scores exactly (the `ifbench` package's IFEval copy differs on
+    9 prompts). IFBench (300) via its package: agrees with its published results on 284 of 288.
+  - Code2Bench-2509: test cases frozen once (Hypothesis seed 0, hashes in
+    `evals/data/code2bench-2509-manifest.json`); 374 of 411 tasks usable (211 self-contained,
+    163 library). Fixes to the official harness, applied to every model alike: outputs of
+    self-contained tasks pass through the same JSON round trip as the stored expectations
+    (tuples become lists), and library-task runners get their reference's imports.
+  - GPQA Diamond is gated on Hugging Face: Philip must request access with his account.
+- LiveCodeBench window widened to 2024-08-01 (454 problems; 251 easy or medium).
+- Frozen disjoint dev and final lists (`evals/data/benchmark-splits.json`, `evals.run --split`):
+  HumanEval+ 164 dev; MATH500 125 dev and the 250 never inspected as final; LiveCodeBench
+  easy/medium 32 dev and 16 final; IFEval 32 dev and 100 final; IFBench, Code2Bench, AIME 2026
+  and HMMT 2026 final only.
+- Dev checks: `--dev-rotate K` (one slice per check, whole set at the end) and
+  `--dev-phrases` (rate of the model's over-used phrases). `tools/phrase_profile.py` found the
+  base 4B's top phrases ("here's a breakdown", "final thoughts", "let me know if you'd like
+  help", "let's break this down"); profile in `artifacts/writing/phrase-profile-base4b.json`,
+  from only 96 answers: rebuild from more samples before relying on it.
+- Not yet: thinking-mode code and return-to-thinking checks (built with Stage 2's prefix
+  forcing); overlap scan of every training source (running).
+
 ## Next
 
 Stage 1 (go 2026-12-03): measure and merge `feat/microbatch`; dev checks to the time budget

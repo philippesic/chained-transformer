@@ -1,6 +1,6 @@
 {
  "salt": "chained-transformer-eval-sample-v1",
- "rule": "hash rank of each benchmark's problems; MATH500 ranks 0-249 and HumanEval+ were inspected during the 4B screening, so they serve only as dev and regression checks",
+ "rule": "hash rank of each benchmark's problems; MATH500 ranks 0-249 and HumanEval+ were inspected during the 4B screening, so they serve only as dev and regression checks; code2bench sc/95 (Levenshtein distance) is left out: 38% of its 13-grams appear in one OpenCodeInstruct training row, the highest overlap of any benchmark problem",
  "benchmarks": {
   "humanevalplus": {
    "available": 164,
@@ -1053,7 +1053,7 @@
    ]
   },
   "code2bench": {
-   "available": 374,
+   "available": 373,
    "final": [
     "sc/211",
     "wsc/16",
@@ -1107,7 +1107,6 @@
     "sc/24",
     "wsc/199",
     "sc/139",
-    "sc/95",
     "wsc/194",
     "wsc/176",
     "sc/153",

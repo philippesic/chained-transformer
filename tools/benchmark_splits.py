@@ -28,7 +28,7 @@ PLAN: dict[str, dict[str, Any]] = {
     "livecodebench": {"dev": (0, 32), "final": (32, 48), "keep": easy_or_medium},
     "ifeval": {"dev": (0, 32), "final": (32, 132)},
     "ifbench": {"final": (0, None)},
-    "code2bench": {"final": (0, None)},
+    "code2bench": {"final": (0, None), "exclude": {"sc/95"}},
     "aime2026": {"final": (0, None)},
     "hmmt_feb2026": {"final": (0, None)},
 }
@@ -38,7 +38,7 @@ def build(names: Sequence[str]) -> dict[str, Any]:
     out: dict[str, Any] = {}
     for name in names:
         plan = PLAN[name]
-        order = ranked(name, plan.get("keep"))
+        order = [t for t in ranked(name, plan.get("keep")) if t not in plan.get("exclude", set())]
         entry: dict[str, Any] = {"available": len(order)}
         for split in ("dev", "final"):
             if split in plan:
@@ -60,7 +60,9 @@ def main() -> None:
     report = {
         "salt": SAMPLE_SALT,
         "rule": "hash rank of each benchmark's problems; MATH500 ranks 0-249 and HumanEval+ "
-        "were inspected during the 4B screening, so they serve only as dev and regression checks",
+        "were inspected during the 4B screening, so they serve only as dev and regression checks; "
+        "code2bench sc/95 (Levenshtein distance) is left out: 38% of its 13-grams appear in one "
+        "OpenCodeInstruct training row, the highest overlap of any benchmark problem",
         "benchmarks": built,
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
