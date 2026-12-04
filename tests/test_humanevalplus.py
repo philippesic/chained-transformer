@@ -123,7 +123,9 @@ def test_reference_and_stub_responses_wrap_code_after_empty_think() -> None:
     reference = str(BENCHMARK.reference_response(p))
     assert reference == "<think>\n</think>\n\n```python\n" + TASK_PROMPT + "    return a + b\n```"
     assert extract_code(reference).code == TASK_PROMPT + "    return a + b"
-    assert extract_code(stub_response(p)).code.endswith('"""\n    return None')
+    assert extract_code(stub_response(p)).code == (
+        f"def {p.meta['entry_point']}(*args, **kwargs):\n    return None"
+    )
 
 
 def test_evaluator_env_drops_unlisted_variables(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -149,3 +151,16 @@ def test_evalplus_scores_canonical_and_stub(tmp_path: Path) -> None:
     assert [s.passed for s in scores] == [True, False, True]
     assert scores[0].detail["base_passed"] and scores[0].detail["plus_passed"]
     assert scores[1].detail["base_status"] == "fail"
+
+
+@pytest.mark.network
+def test_mbppplus_scores_canonical_and_stub(tmp_path: Path) -> None:
+    from evals.humanevalplus import MBPP_BENCHMARK
+
+    loaded = MBPP_BENCHMARK.load(3, None)
+    assert loaded.source["count"] == 378 and loaded.source["dataset"] == "MbppPlus"
+    problems = loaded.problems
+    responses = {p.task_id: str(MBPP_BENCHMARK.reference_response(p)) for p in problems}
+    responses[problems[1].task_id] = stub_response(problems[1])
+    scores = MBPP_BENCHMARK.score(problems, responses, tmp_path, 2)
+    assert [s.passed for s in scores] == [True, False, True]

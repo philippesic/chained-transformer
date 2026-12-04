@@ -27,7 +27,16 @@ INSTRUCTION_PREFIX = (
 )
 PYTHON_TAGS = frozenset({"", "python", "py", "python3", "py3"})
 PASS = "pass"
-ENV_KEEP = ("PATH", "HOME", "LANG", "LC_ALL", "TMPDIR", "XDG_CACHE_HOME", "HUMANEVAL_OVERRIDE_PATH")
+ENV_KEEP = (
+    "PATH",
+    "HOME",
+    "LANG",
+    "LC_ALL",
+    "TMPDIR",
+    "XDG_CACHE_HOME",
+    "HUMANEVAL_OVERRIDE_PATH",
+    "MBPP_OVERRIDE_PATH",
+)
 
 
 @dataclass(frozen=True)
@@ -121,7 +130,9 @@ def evaluator_env() -> dict[str, str]:
     return {k: os.environ[k] for k in ENV_KEEP if k in os.environ}
 
 
-def run_evaluator(samples: Path, workers: int, timeout_s: float) -> Path:
+def run_evaluator(
+    samples: Path, workers: int, timeout_s: float, dataset: str = "humaneval"
+) -> Path:
     cwd = samples.parent / "cwd"
     cwd.mkdir()
     log = samples.parent / "evaluate.log"
@@ -131,7 +142,7 @@ def run_evaluator(samples: Path, workers: int, timeout_s: float) -> Path:
         "-m",
         "evalplus.evaluate",
         "--dataset",
-        "humaneval",
+        dataset,
         "--samples",
         str(samples.resolve()),
         "--parallel",
@@ -164,41 +175,78 @@ def run_evaluator(samples: Path, workers: int, timeout_s: float) -> Path:
     return samples.with_name(samples.stem + "_eval_results.json")
 
 
+@dataclass(frozen=True)
+class DatasetInfo:
+    tasks: dict[str, dict[str, Any]]
+    version: str
+    path: Path
+    md5: str
+    override_env: str
+
+
+def humaneval_info() -> DatasetInfo:
+    from evalplus.data import get_human_eval_plus, get_human_eval_plus_hash
+    from evalplus.data.humaneval import HUMANEVAL_PLUS_VERSION, _ready_human_eval_plus_path
+
+    return DatasetInfo(
+        get_human_eval_plus(),
+        HUMANEVAL_PLUS_VERSION,
+        Path(_ready_human_eval_plus_path()),
+        get_human_eval_plus_hash(),
+        "HUMANEVAL_OVERRIDE_PATH",
+    )
+
+
+def mbpp_info() -> DatasetInfo:
+    from evalplus.data import get_mbpp_plus, get_mbpp_plus_hash
+    from evalplus.data.mbpp import MBPP_PLUS_VERSION, _ready_mbpp_plus_path
+
+    return DatasetInfo(
+        get_mbpp_plus(),
+        MBPP_PLUS_VERSION,
+        Path(_ready_mbpp_plus_path()),
+        get_mbpp_plus_hash(),
+        "MBPP_OVERRIDE_PATH",
+    )
+
+
 class HumanEvalPlus:
     name: str = NAME
+    dataset: str = "humaneval"
+    dataset_name: str = "HumanEvalPlus"
     sanitize_timeout_s: float = 60.0
     eval_timeout_s: float = 3600.0
 
+    def info(self) -> DatasetInfo:
+        return humaneval_info()
+
     def load(self, limit: int | None, source: str | None) -> Loaded:
         if source not in (None, "evalplus", "github"):
-            raise ValueError(f"humanevalplus loads only through evalplus, not {source!r}")
+            raise ValueError(f"{self.name} loads only through evalplus, not {source!r}")
         import evalplus
-        from evalplus.data import get_human_eval_plus, get_human_eval_plus_hash
-        from evalplus.data.humaneval import HUMANEVAL_PLUS_VERSION, _ready_human_eval_plus_path
         from evalplus.data.utils import get_dataset_metadata
 
-        data = get_human_eval_plus()
-        path = Path(_ready_human_eval_plus_path())
-        url, _ = get_dataset_metadata("HumanEvalPlus", HUMANEVAL_PLUS_VERSION, False)
-        tasks = list(data.values())
+        data = self.info()
+        url, _ = get_dataset_metadata(self.dataset_name, data.version, False)
+        tasks = list(data.tasks.values())
         picked = tasks if limit is None else tasks[:limit]
         info = {
-            "benchmark": NAME,
+            "benchmark": self.name,
             "kind": "evalplus",
             "evalplus_version": evalplus.__version__,
-            "dataset": "HumanEvalPlus",
-            "dataset_version": HUMANEVAL_PLUS_VERSION,
+            "dataset": self.dataset_name,
+            "dataset_version": data.version,
             "url": url,
-            "override_path": os.environ.get("HUMANEVAL_OVERRIDE_PATH"),
-            "cache_path": str(path),
-            "md5": get_human_eval_plus_hash(),
-            "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+            "override_path": os.environ.get(data.override_env),
+            "cache_path": str(data.path),
+            "md5": data.md5,
+            "sha256": hashlib.sha256(data.path.read_bytes()).hexdigest(),
             "count": len(tasks),
             "loaded": len(picked),
         }
         problems = [
             Problem(
-                benchmark=NAME,
+                benchmark=self.name,
                 task_id=t["task_id"],
                 prompt=make_prompt(t["prompt"]),
                 meta={
@@ -218,12 +266,10 @@ class HumanEvalPlus:
         workdir: Path,
         workers: int,
     ) -> list[Score]:
-        from evalplus.data import get_human_eval_plus
-
-        task_ids = list(get_human_eval_plus())
+        task_ids = list(self.info().tasks)
         unknown = [p.task_id for p in problems if p.task_id not in task_ids]
         if unknown:
-            raise ValueError(f"not HumanEval+ tasks: {unknown[:5]}")
+            raise ValueError(f"not {self.dataset_name} tasks: {unknown[:5]}")
         extracted = [extract_code(responses.get(p.task_id, "")) for p in problems]
         jobs = [
             (e.code, str(p.meta["entry_point"])) for p, e in zip(problems, extracted, strict=True)
@@ -231,10 +277,10 @@ class HumanEvalPlus:
         sanitized = sanitize_all(jobs, workers, self.sanitize_timeout_s)
         solutions = {p.task_id: s[0] for p, s in zip(problems, sanitized, strict=True)}
         workdir.mkdir(parents=True, exist_ok=True)
-        run_dir = Path(tempfile.mkdtemp(prefix=f"{NAME}-", dir=workdir))
+        run_dir = Path(tempfile.mkdtemp(prefix=f"{self.name}-", dir=workdir))
         samples = run_dir / "samples.jsonl"
         write_samples(samples, task_ids, solutions)
-        results_path = run_evaluator(samples, workers, self.eval_timeout_s)
+        results_path = run_evaluator(samples, workers, self.eval_timeout_s, self.dataset)
         results = parse_results(json.loads(results_path.read_text()))
         scores = []
         for p, e, (solution, status) in zip(problems, extracted, sanitized, strict=True):
@@ -258,18 +304,37 @@ class HumanEvalPlus:
         return f"<think>\n</think>\n\n```python\n{code.rstrip()}\n```"
 
 
+class MbppPlus(HumanEvalPlus):
+    name: str = "mbppplus"
+    dataset: str = "mbpp"
+    dataset_name: str = "MbppPlus"
+
+    def info(self) -> DatasetInfo:
+        return mbpp_info()
+
+    def reference_response(self, problem: Problem) -> str | None:
+        code = str(problem.meta["canonical_solution"]).strip()
+        return f"<think>\n</think>\n\n```python\n{code}\n```"
+
+
 BENCHMARK = HumanEvalPlus()
+MBPP_BENCHMARK = MbppPlus()
 
 
 def stub_response(problem: Problem) -> str:
-    code = str(problem.meta["task_prompt"]).rstrip()
-    return f"<think>\n</think>\n\n```python\n{code}\n    return None\n```"
+    code = f"def {problem.meta['entry_point']}(*args, **kwargs):\n    return None"
+    return f"<think>\n</think>\n\n```python\n{code}\n```"
 
 
-def _run(problems: Sequence[Problem], responses: Mapping[str, str], workers: int) -> dict[str, Any]:
+def _run(
+    bench: HumanEvalPlus,
+    problems: Sequence[Problem],
+    responses: Mapping[str, str],
+    workers: int,
+) -> dict[str, Any]:
     start = time.perf_counter()
     with tempfile.TemporaryDirectory() as workdir:
-        scores = BENCHMARK.score(problems, responses, Path(workdir), workers)
+        scores = bench.score(problems, responses, Path(workdir), workers)
     n = len(scores)
     counts = {
         key: sum(bool(s.passed if key == "passed" else s.detail[key]) for s in scores)
@@ -285,14 +350,16 @@ def _run(problems: Sequence[Problem], responses: Mapping[str, str], workers: int
     }
 
 
-def oracle_checks(limit: int | None, workers: int) -> dict[str, Any]:
-    loaded = BENCHMARK.load(limit, None)
+def oracle_checks(
+    limit: int | None, workers: int, bench: HumanEvalPlus = BENCHMARK
+) -> dict[str, Any]:
+    loaded = bench.load(limit, None)
     problems = loaded.problems
-    reference = {p.task_id: str(BENCHMARK.reference_response(p)) for p in problems}
+    reference = {p.task_id: str(bench.reference_response(p)) for p in problems}
     stubs = {p.task_id: stub_response(p) for p in problems}
     report: dict[str, Any] = {"source": loaded.source, "workers": workers}
-    report["canonical"] = _run(problems, reference, workers)
-    report["return_none_stub"] = _run(problems, stubs, workers)
+    report["canonical"] = _run(bench, problems, reference, workers)
+    report["return_none_stub"] = _run(bench, problems, stubs, workers)
     for name, expect in (("canonical", True), ("return_none_stub", False)):
         report[name]["unexpected"] = [
             s for s in report[name].pop("scores") if bool(s["passed"]) != expect
@@ -301,12 +368,14 @@ def oracle_checks(limit: int | None, workers: int) -> dict[str, Any]:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="HumanEval+ scorer oracle checks")
+    parser = argparse.ArgumentParser(description="EvalPlus scorer oracle checks")
+    parser.add_argument("--dataset", choices=["humanevalplus", "mbppplus"], default="humanevalplus")
     parser.add_argument("--limit", type=int, default=None)
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
-    report = oracle_checks(args.limit, args.workers)
+    bench = MBPP_BENCHMARK if args.dataset == "mbppplus" else BENCHMARK
+    report = oracle_checks(args.limit, args.workers, bench)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(report, indent=2) + "\n")
     for name in ("canonical", "return_none_stub"):

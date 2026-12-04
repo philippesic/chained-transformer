@@ -441,11 +441,15 @@ def _failures(scores: Sequence[Score], expect: bool, key: str = "passed") -> lis
 
 
 def oracle_checks(
-    source: str | None, limit: int | None, workers: int, workdir: Path
+    source: str | None,
+    limit: int | None,
+    workers: int,
+    workdir: Path,
+    bench: Math500 = BENCHMARK,
 ) -> dict[str, Any]:
-    loaded = BENCHMARK.load(limit, source)
+    loaded = bench.load(limit, source)
     problems = loaded.problems
-    reference = {p.task_id: str(BENCHMARK.reference_response(p)) for p in problems}
+    reference = {p.task_id: str(bench.reference_response(p)) for p in problems}
     shifted = {
         p.task_id: reference[problems[(i + 1) % len(problems)].task_id]
         for i, p in enumerate(problems)
@@ -460,7 +464,7 @@ def oracle_checks(
         ("box_only_in_unclosed_thinking", unclosed, False),
     ):
         start = time.perf_counter()
-        scores = BENCHMARK.score(problems, responses, workdir, workers)
+        scores = bench.score(problems, responses, workdir, workers)
         report[name] = {
             "expect": "all pass" if expect else "none pass",
             "primary": _summary(scores),

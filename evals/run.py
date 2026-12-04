@@ -17,7 +17,7 @@ import torch
 from chained_transformer.attention import ATTENTION_CHOICES
 from chained_transformer.modes import MODE_NAMES, THINK_CLOSE, THINK_OPEN
 from chained_transformer.train import configure_allocator
-from evals import humanevalplus, livecodebench, math500
+from evals import humanevalplus, livecodebench, math500, matharena
 from evals.generation import Generation, GenSettings, Runner, generate_all, load_runner
 from evals.leakage import aggregate
 from evals.segments import split
@@ -26,7 +26,9 @@ from evals.types import Benchmark, Loaded, Problem, Score
 BENCHMARKS: dict[str, Benchmark] = {
     "math500": math500.BENCHMARK,
     "humanevalplus": humanevalplus.BENCHMARK,
+    "mbppplus": humanevalplus.MBPP_BENCHMARK,
     "livecodebench": livecodebench.BENCHMARK,
+    **matharena.BENCHMARKS,
 }
 DTYPES = {"float32": torch.float32, "bfloat16": torch.bfloat16, "float16": torch.float16}
 REPORT_VERSION = 1
