@@ -89,17 +89,74 @@ candidate or a thinking-mode MATH500 check). Merged models were deleted (rebuild
 Not merged: `feat/microbatch` (worktree `/home/philip/ct-microbatch`, a0f3ba6): several rows
 per micro-batch (`--rows-per-micro`), CPU-tested, GPU speedup not measured.
 
-Open:
+## Plan v2 (2026-12-03, revised after Astra's review; Philip approved the revisions, no go yet)
 
-- Final benchmark list at 4B (proposal: AIME 2025, LiveCodeBench problems after Qwen3's
-  release, IFEval, plus MATH500 and HumanEval+ as no-harm checks) and the writing benchmark.
-- What "personable" means; Philip reviews the voices sheet
-  (https://claude.ai/artifact/FJvJW97bgFyFLTTReBdPgw) and the writing-LoRA samples.
-- Packing rows per micro-batch before longer runs; 4B shape configs.
+Decisions (Philip, 2026-12-03): the 0.6B four-version comparison now, 4B later; build the fair
+plain baseline; add code written after real thinking; writing data is edit-based (the model's
+own answers rewritten into a voice Philip sets), not imitation of human forum text.
+
+Stage 0, decide before compute (no GPU except short pilots):
+
+- Primary benchmarks, sample counts, cap, loop-stop accounting and a GPU-hour ceiling for the
+  final evals, priced by a 10-minute pilot at real shapes and the saved length distributions.
+  At 65 minutes per 100 thinking-mode MATH500 problems, 500 x 4 samples x 5 models is about 108
+  GPU-hours at a 6,144 cap; 32k costs more.
+- Code benchmark after Qwen3's release (2025-04-29): the pinned LiveCodeBench `release_v6` ends
+  2025-05-01, so it has almost none. Find a newer release or another test-graded set; count
+  eligible problems and difficulty before choosing it. Validate every new scorer on known
+  answers. AIME 2025 (30 problems) and GPQA Diamond are coarse reasoning regression checks;
+  HumanEval+ and MATH500 stay as regression checks only.
+- Deduplicate benchmark prompts against every training source (traces, replay, rewrites, dev).
+- Gates, written before runs: a target gain over base with its paired interval excluding zero;
+  damage against base and retention against plain within stated margins; results paired by
+  problem, seeds reported separately; "inconclusive" is an allowed outcome.
+- The plain baseline, fixed once: full-parameter fine-tune (and its capacity stated), same
+  target examples and loss weighting as the mode versions, replay of the base model's own
+  answers in both thinking settings with the replay fraction tuned; every trained version gets
+  the same tuning budget; report tokens and GPU-hours including replay. Compare damage at
+  matched code gain. The merged version is always the same checkpoint as the routed one, with
+  its forced-code logits checked against the merge.
+
+Stage 1, foundations:
+
+- Measure and merge `feat/microbatch`: per-row gradients unchanged, throughput on long traces.
+- Price full-parameter plain training and full-MLP training at 4B before booking hardware.
+- Writing pattern profile (phrases over-used against human text) as a descriptive dev check.
+- Dev checks gain thinking-mode code correctness (now: code without thinking, thinking length).
+
+Stage 2, code track:
+
+- Reachability first, from existing outputs: on failures with thinking, how often a code fence
+  is reached; then base against upgraded continuations from identical prefixes at the first code
+  position, scored by tests; separately, fresh end-to-end generations. Build thinking-then-code
+  data only if this shows room; its source must carry runnable tests and keep final code intact
+  under truncation.
+- Thinking after code: fixed-prefix agreement before the first fence, and reasoning and final
+  correctness on answers that return from code to thinking. Claims cover only measured paths.
+- 0.6B screening (learning rate x data amount, 2 seeds), then the four versions at 0.6B.
+
+Stage 3, writing track (alongside):
+
+- Philip sets the voice: rates the sheets, hand-edits about 20 answers, some withheld for audit.
+- Data: the model's own answers both without thinking and after their original thinking, general
+  and technical prompts, trained with exactly the context seen at inference; rewritten keeping
+  every fact and all code. Audit rewrites for preserved facts, executable code, task completion
+  and the rewriter's own voice (against Philip's withheld edits).
+- 0.6B only rejects broken data or routing; voice preference and retention are decided at 4B.
+- Final: about 200 blind pairs on held-out prompts, sides randomized, ties allowed, Philip
+  reported separately, voice preference separate from correctness, interval reported. Phrase
+  counts and detectors descriptive only. IFEval plus the agreed helpfulness floor, with factual
+  and task failures audited separately.
+
+Stage 4, 4B: the versions that pass at 0.6B, plus the writing mode; the released checkpoint
+(code and writing together) tested in both thinking settings. Stage 5, release: Hugging Face
+model with custom code, then a llama.cpp runtime ([sketch](../docs/llama-cpp.md)).
+
+Open: the rewrite model (Claude likely best; its voice may leak); the voices sheet
+(https://claude.ai/artifact/FJvJW97bgFyFLTTReBdPgw) and writing blind sheet
+(https://claude.ai/artifact/GFD6i2yBYPv5sRoANTpEZ2).
 
 ## Next
 
-Waiting on Philip (2026-12-03): rate the writing blind sheet; choose the next runs. Proposed: a
-0.6B LoRA against the full-MLP run on the same 90k rows (LoRA vs MLP swap, about 2 to 3 hours
-on the 5080); measure and merge `feat/microbatch` before longer runs; rebuild the writing data
-(answers after real thinking that complete the task).
+Waiting on Philip: a go for stage 0 (pilots under 10 minutes each) and stage 1; the rewrite
+model; the voice edits.
