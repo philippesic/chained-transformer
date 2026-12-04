@@ -433,4 +433,10 @@ Run: base, `modelora`, `plainlora`, all 164 problems, 4 samples, no thinking, Qw
 non-thinking sampling (0.7, 0.8, top-k 20), 2,048 cap, corrected grader. About 12 minutes per
 model. Kill: cap hits above 10% or a crash; nothing else, it is a measurement.
 
+Outcome (2026-12-04 00:50): confirmed. Base 75.5%, code-mode LoRA 67.7% (-7.8, paired SE 2.4),
+plain LoRA merged 68.4% (-7.0, SE 2.4); cap hits 3, 0, 0 of 656. The bar is met: OCI training
+makes Qwen3-4B's HumanEval+ code worse, so OCI is not code-mode data for the release (decision 1
+below proposes what replaces it). Responses and scores in `artifacts/confirm-he/` (small, keep
+with the 4B screening evidence); the merged plain copy was deleted after scoring.
+
 

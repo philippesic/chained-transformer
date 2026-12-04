@@ -15,7 +15,9 @@ saved answers score:
 | plain single LoRA | 68.3 (-6.7, SE 3.4) | |
 | writing LoRA | 21.3 (-53.7, SE 4.2) | 55.0 (-31.2, SE 6.1) |
 
-So OpenCodeInstruct training lowered HumanEval+ at 4B; the code-mode LoRA did not raise it. The
+So OpenCodeInstruct training lowered HumanEval+ at 4B; the code-mode LoRA did not raise it. A
+sampled rerun (4 answers per problem, temperature 0.7, top-p 0.8, top-k 20) confirms it: base
+75.5%, code-mode LoRA 67.7% (-7.8, SE 2.4), plain LoRA merged 68.4% (-7.0, SE 2.4). The
 MATH500 findings (the mode LoRA keeps math, the plain LoRA collapses it, merging costs 8 points)
 do not depend on this scorer and stand. Rescored copies: `artifacts/rescore-defblock/r4b/`.
 
