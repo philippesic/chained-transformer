@@ -20,6 +20,8 @@ fine-tune does damage them.
 - 2026-12-03 afternoon (Philip): BitDraft is done; the 5080 belongs to this project from now
   on. Remaining issues are taken one at a time before new runs.
 
+- 2026-12-03 night (Philip, "go for it"): the overnight list under Next, run by a fresh thread.
+
 ## Done when
 
 - The plan below is settled with Philip and recorded with dates.
@@ -320,7 +322,22 @@ Claude, audited against his edits), raters for the blind pairs, deleting the `pl
 
 ## Next
 
-Stage 1 done except GPQA (waits on Philip's Hugging Face access) and the prefix-forcing checks,
-which move to Stage 2. Waiting on Philip: a go for Stage 2 (code reachability, then data and
-0.6B screening); GPQA access; the writing voice (sheets, about 20 edits), rewrite model, raters;
-deleting `plainlora` and `writing` checkpoints; buying Ultra.
+Overnight 2026-12-03 (go, owned by the fresh thread "Release prototype: overnight Stage 2 prep"):
+
+1. Code fixes: train code and answer together with trunk and think frozen (test: both modes
+   change, trunk/think bit-identical); `tools/merge_lora.py` folds both adapters, checked
+   against their weighted sum; `code_data` keeps task IDs, tests and complete final code;
+   replace MATH-train dev items with GSM8K or Orca-Math (MIT) exact-graded problems; GPQA
+   Diamond adapter and grader (access granted).
+2. Licence audit ledger for OpenCodeInstruct (seed families), OpenThoughts3 code (drop Code
+   Golf), and BitDraft's admitted sources, with attribution duties.
+3. GPU: reachability test (identical-prefix continuations of the 80 saved thinking-mode
+   HumanEval+ answers, base vs `modelora`, successes and failures); qualify BitDraft's llama.cpp
+   writer for Qwen3 (prompt IDs, thinking, stops, throughput); generate the newcomer/expert
+   edit page material (about 20 tasks, licence-clean prompts, base Qwen3-4B answers) and
+   publish the edit page for Philip; if the GPU is free, a code-only 0.6B screening of
+   learning rate x data amount on 2 seeds (preflight first).
+4. Not overnight: writing rewrites, the 0.6B four-version comparison, anything at 4B.
+
+Waiting on Philip: the about 20 edits (page in the morning), raters, repo licence (proposed
+Apache-2.0), deleting `plainlora` and `writing`, buying Ultra.
