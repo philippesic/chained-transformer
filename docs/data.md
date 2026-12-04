@@ -100,5 +100,9 @@ shards, no policy) for comparison with `ot3-slice-4k`.
 `nvidia/OpenCodeInstruct` in the same Arrow layout: only rows whose `average_test_score` is at
 least `--min-score` (default 1.0), each rendered as a single turn whose answer follows an empty
 `<think>\n\n</think>\n\n`, labelled by the same tracker (about 96% of loss tokens `code`).
+Rows whose code fences do not all close are dropped. Each row keeps its `task_id` (the dataset's
+`id`) and `unit_tests`, and `final_code_end`: the tokens needed to include the last closing fence;
+`train --complete-only` drops rows whose `final_code_end` exceeds `--seq-len`. Slices built
+before 2026-12-03 lack these fields.
 `--skip` drops that many passing rows first; held-out slices use a shard no training slice reads
 (shard 49 for the [code-mode upgrade](../results/code-mode-upgrade/result.md)).

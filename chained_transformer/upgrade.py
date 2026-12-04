@@ -21,7 +21,7 @@ from chained_transformer.checkpoint import load_checkpoint, save_checkpoint
 from chained_transformer.model import Built
 from chained_transformer.modes import MODE_NAMES, Mode
 from chained_transformer.optim import DEFAULT_CHUNK
-from chained_transformer.surgery import Routing, freeze_all_but_mode, mode_parameters
+from chained_transformer.surgery import Routing, freeze_all_but_modes, mode_parameters
 from chained_transformer.train import IGNORE, make_batch, make_optimizer, token_losses
 
 PACK_FORMAT = 1
@@ -134,7 +134,7 @@ def retrain_mode(
     optimizer: torch.optim.Optimizer | None = None,
     on_step: Callable[[int, float], None] | None = None,
 ) -> RetrainLog:
-    trainable = freeze_all_but_mode(model, cfg.mode)
+    trainable = freeze_all_but_modes(model, [cfg.mode])
     params = [p for p in model.parameters() if p.requires_grad]
     opt = optimizer or torch.optim.AdamW(params, lr=cfg.lr, weight_decay=cfg.weight_decay)
     device = next(model.parameters()).device

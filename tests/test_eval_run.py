@@ -412,3 +412,47 @@ def test_split_problems_keeps_listed_order_and_rejects_unknown_ids(
         run_mod.split_problems("b", problems, "final")
     with pytest.raises(ValueError, match="no dev split"):
         run_mod.split_problems("c", problems, "dev")
+
+
+def test_prefixes_continue_listed_problems_and_score_the_whole_turn(
+    tmp_path: Path, data: dict[str, Path], models: dict[str, Path]
+) -> None:
+    prefix = f"{THINK_OPEN}\nsum{THINK_CLOSE}\n\nThe answer is $\\boxed{{7}}$."
+    path = tmp_path / "prefixes.jsonl"
+    path.write_text(json.dumps({"task_id": "t/2", "prefix": prefix}) + "\n")
+    main(
+        [
+            "--model",
+            str(models["full"]),
+            "--benchmarks",
+            "math500",
+            "--source",
+            f"math500={data['math']}",
+            "--greedy",
+            "--max-new-tokens",
+            "4",
+            "--device",
+            "cpu",
+            "--prefixes",
+            str(path),
+            "--out",
+            str(tmp_path / "out"),
+        ]
+    )
+    report = json.loads((tmp_path / "out" / "report.json").read_text())
+    assert report["prefixes"]["path"] == str(path)
+    assert report["benchmarks"]["math500"]["n_scored"] == 1
+    (row,) = read_jsonl(tmp_path / "out" / "math500" / "responses.jsonl")
+    assert row["task_id"] == "t/2" and not row["text"].startswith(THINK_OPEN)
+    (score,) = read_jsonl(tmp_path / "out" / "math500" / "scores.jsonl")
+    assert score["task_id"] == "t/2"
+
+
+def test_chat_prompt_ends_with_the_prefix() -> None:
+    from evals.generation import chat_prompt
+    from evals.types import Problem
+
+    tok = toy_tokenizer()
+    plain = chat_prompt(tok, Problem("b", "1", "hi"), True)
+    forced = chat_prompt(tok, Problem("b", "1", "hi", {"prefix": "<think>\nx"}), True)
+    assert forced == plain + "<think>\nx"

@@ -251,6 +251,7 @@ def labelled_rows(
             "has_think_close": has_think_close,
             "assistant_tokens": assistant_tokens,
             "complete": has_think_close and assistant_tokens < TRUNCATION_TOKENS,
+            **row.get("extra", {}),
         }
         stats.add(record)
         if collector is not None:

@@ -70,3 +70,46 @@ def test_merge_refuses_a_checkpoint_whose_trunk_was_trained(tmp_path: Path) -> N
     save_checkpoint(built.model, ckpt)
     with pytest.raises(ValueError, match="trunk"):
         main(["--checkpoint", str(ckpt), "--out", str(tmp_path / "merged")])
+
+
+def test_two_mode_merge_matches_the_weighted_sum_of_both_loras(tmp_path: Path) -> None:
+    _, ckpt = _lora_checkpoint(tmp_path)
+    out = tmp_path / "merged"
+    main(["--checkpoint", str(ckpt), "--out", str(out), "--modes", "code=1", "answer=0.5"])
+    info = json.loads((out / "merge.json").read_text())
+    assert info["mode_weights"] == {"think": 0.0, "code": 1.0, "answer": 0.5}
+    check = info["weighted_sum_check"]
+    assert check["max_fold_error"] < 1e-5 and check["max_saved_dtype_error"] < 0.1
+    merged = AutoModelForCausalLM.from_pretrained(str(out), dtype=torch.float32)
+    lora = load_checkpoint(ckpt, dtype=torch.float32)
+    layer = lora.model.model.layers[0].mlp.up_proj
+    base_w = layer.base.weight
+    want = base_w + layer.scale * (
+        layer.lora_b[1] @ layer.lora_a[1] + 0.5 * layer.lora_b[2] @ layer.lora_a[2]
+    )
+    got = merged.model.layers[0].mlp.up_proj.weight
+    assert (got - want).abs().max() < 1e-2 * (want - base_w).abs().max()
+
+
+def test_merge_refuses_a_fold_that_drops_a_mode(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import tools.merge_lora as merge_lora
+
+    _, ckpt = _lora_checkpoint(tmp_path)
+    real = merge_lora.lora_delta
+    monkeypatch.setattr(merge_lora, "lora_delta", lambda lin, w: real(lin, [w[0], w[1], 0.0]))
+    with pytest.raises(ValueError, match="weighted sum"):
+        main(
+            [
+                "--checkpoint",
+                str(ckpt),
+                "--out",
+                str(tmp_path / "merged"),
+                "--modes",
+                "code=1",
+                "answer=1",
+                "--dtype",
+                "float32",
+            ]
+        )

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import copy
 import math
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import asdict, dataclass
 from typing import Literal
 
@@ -239,10 +239,10 @@ def mode_parameters(model: nn.Module, mode: int) -> list[nn.Parameter]:
     return params
 
 
-def freeze_all_but_mode(model: nn.Module, mode: int) -> int:
+def freeze_all_but_modes(model: nn.Module, modes: Sequence[int]) -> int:
     for p in model.parameters():
         p.requires_grad_(False)
-    trainable = mode_parameters(model, mode)
+    trainable = [p for mode in modes for p in mode_parameters(model, mode)]
     for p in trainable:
         p.requires_grad_(True)
     return sum(p.numel() for p in trainable)

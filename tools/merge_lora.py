@@ -1,11 +1,13 @@
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 from collections.abc import Sequence
 from pathlib import Path
 
 import torch
+import torch.nn.functional as F
 from transformers import AutoTokenizer, Qwen3ForCausalLM
 
 from chained_transformer.checkpoint import ChainedQwen3ForCausalLM, load_checkpoint
@@ -14,6 +16,8 @@ from chained_transformer.modes import MODE_NAMES, Mode
 from chained_transformer.surgery import LoRALinear, LoRAModeMLP
 
 PROJECTIONS = ("gate_proj", "up_proj", "down_proj")
+PROBES = 8
+FOLD_TOLERANCE = 1e-3
 
 
 def lora_delta(lin: LoRALinear, weights: Sequence[float]) -> torch.Tensor:
@@ -24,9 +28,27 @@ def lora_delta(lin: LoRALinear, weights: Sequence[float]) -> torch.Tensor:
     return delta
 
 
+def fold_errors(
+    lin: LoRALinear, merged: torch.Tensor, saved: torch.Tensor, weights: Sequence[float]
+) -> tuple[float, float]:
+    ref = copy.deepcopy(lin).float()
+    gen = torch.Generator().manual_seed(0)
+    x = torch.randn(PROBES, lin.base.in_features, generator=gen).to(merged.device)
+    base_out = ref.base(x)
+    want = base_out + sum(
+        (w * (ref(m, x) - base_out) for m, w in enumerate(weights) if w),
+        torch.zeros_like(base_out),
+    )
+    size = max(float((want - base_out).abs().max()), 1e-6 * float(base_out.abs().max()))
+    fold = float((F.linear(x, merged) - want).abs().max()) / size
+    rounding = float((F.linear(x, saved.float()) - want).abs().max()) / size
+    return fold, rounding
+
+
 def merge(
     chained: ChainedQwen3ForCausalLM, base: Qwen3ForCausalLM, weights: Sequence[float]
-) -> None:
+) -> dict[str, float]:
+    worst = {"fold": 0.0, "rounding": 0.0}
     layers = chained.model.layers
     if len(layers) != len(base.model.layers):
         raise ValueError("the base model and the LoRA checkpoint have different depths")
@@ -42,6 +64,10 @@ def merge(
                     raise ValueError(f"{name} base weights differ from the base model's")
                 merged = target.float() + lora_delta(lin, weights).to(target.device)
                 target.copy_(merged.to(target.dtype))
+                fold, rounding = fold_errors(lin, merged, target, weights)
+                worst["fold"] = max(worst["fold"], fold)
+                worst["rounding"] = max(worst["rounding"], rounding)
+    return worst
 
 
 def trunk_matches(chained: ChainedQwen3ForCausalLM, base: Qwen3ForCausalLM) -> bool:
@@ -80,13 +106,24 @@ def main(argv: list[str] | None = None) -> None:
             "the checkpoint's trunk differs from the base model; merging would drop it"
         )
     weights = parse_weights(args.modes)
-    merge(chained, base, weights)
+    errors = merge(chained, base, weights)
+    if errors["fold"] > FOLD_TOLERANCE:
+        raise ValueError(
+            f"merged weights differ from the weighted sum of the mode LoRAs by "
+            f"{errors['fold']:.2e} of the change"
+        )
     base.save_pretrained(str(args.out))
     AutoTokenizer.from_pretrained(str(args.checkpoint)).save_pretrained(str(args.out))
     info = {
         "merged_from": str(args.checkpoint),
         "base_model": base_name,
         "mode_weights": dict(zip(MODE_NAMES, weights, strict=True)),
+        "weighted_sum_check": {
+            "probes": PROBES,
+            "max_fold_error": errors["fold"],
+            "max_saved_dtype_error": errors["rounding"],
+            "relative_to": "largest output change the LoRAs make on the probes",
+        },
     }
     (args.out / "merge.json").write_text(json.dumps(info, indent=2) + "\n")
     print(json.dumps(info))

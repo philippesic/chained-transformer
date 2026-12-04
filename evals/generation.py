@@ -138,11 +138,10 @@ def chat_prompt(tokenizer: PreTrainedTokenizerBase, problem: Problem, enable_thi
     if system:
         messages.append({"role": "system", "content": system})
     messages.append({"role": "user", "content": problem.prompt})
-    return str(
-        tokenizer.apply_chat_template(
-            messages, tokenize=False, add_generation_prompt=True, enable_thinking=enable_thinking
-        )
+    rendered = tokenizer.apply_chat_template(
+        messages, tokenize=False, add_generation_prompt=True, enable_thinking=enable_thinking
     )
+    return str(rendered) + str(problem.meta.get("prefix", ""))
 
 
 def labels_of(position_modes: Sequence[int]) -> dict[str, int]:

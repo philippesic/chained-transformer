@@ -165,7 +165,8 @@ whatever the domain; see the [slice result](../results/ot3-slice-composition/res
 ## Training (`chained_transformer/train.py`)
 
 One loop serves every arm: `--arm`, plus `--mode` for `separate` (loss only on that label) and
-`--only-mode` for single-mode retraining. Precision is bf16 weights with an 8-bit AdamW and
+`--only-mode` to train only the named modes' weights (one or several, e.g. `--only-mode code
+answer`), with the trunk and every other mode frozen bit-identical. Precision is bf16 weights with an 8-bit AdamW and
 bf16 stochastic rounding, which keeps tiny updates that plain bf16 rounding would drop.
 Activation checkpointing is on by default. The LM-head loss runs in checkpointed chunks of 256
 tokens (`--loss-chunk`), so a full 152k-vocabulary logits tensor is never stored.
@@ -241,8 +242,11 @@ mode's weights (`Routing.force`, which also holds during the dev checks' generat
 loss): with `--arm lora` it is a plain single-LoRA fine-tune of the MLPs, the baseline for a
 LoRA mode upgrade. `tools/merge_lora.py` folds chosen mode LoRAs (`--modes code=1`) into
 the base MLP weights and saves a plain Qwen3 checkpoint, applied to every token: the
-merged-LoRA version, and the evaluable form of a `--route-all` run. It refuses checkpoints whose
-trunk differs from the base model.
+merged-LoRA version, and the evaluable form of a `--route-all` run. With several modes
+(`--modes code=1 answer=1`) it checks every merged projection against base plus the weighted sum
+of each mode's routed LoRA output on random probes, refuses a fold off by more than 1e-3 of the
+change, and records that error and the saved dtype's rounding in `merge.json`. It refuses
+checkpoints whose trunk differs from the base model.
 
 Data quirk: the loss mask covers the newline after `<|im_end|>`, labelled `think` (the tracker
 has left the turn). In code-only rows that newline is the only `think` token after code, so a
@@ -263,7 +267,10 @@ only if its reference passes and a stub fails). Every response is split into thi
 (model, generation settings, git commit, data sources with hashes, scores, leakage, tokens by
 segment label, switches, tokens/s, peak memory) and per-benchmark `responses.jsonl` and
 `scores.jsonl`; `--score-only` rescores saved responses and `--oracle` scores reference answers
-to check a scorer. Details, checks and known deviations from the official harnesses are in
+to check a scorer. `--prefixes FILE` (jsonl of `task_id` and `prefix`) runs only the listed
+problems, each assistant turn continuing its fixed prefix (forced through the same mode
+tracking); `responses.jsonl` holds the continuation and the scorer grades prefix plus
+continuation. Details, checks and known deviations from the official harnesses are in
 [evals/NOTES.md](../evals/NOTES.md). `chained_transformer/evals.py` is the older stub and can be
 deleted.
 

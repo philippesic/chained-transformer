@@ -11,7 +11,7 @@ from chained_transformer.surgery import (
     SurgeryConfig,
     Variant,
     apply_surgery,
-    freeze_all_but_mode,
+    freeze_all_but_modes,
     moe_aux_loss,
 )
 
@@ -83,7 +83,7 @@ def test_single_mode_training_leaves_other_modes_unchanged(
     tiny_model: Qwen3ForCausalLM, variant: Variant
 ) -> None:
     routing = apply_surgery(tiny_model, SurgeryConfig(variant=variant, lora_rank=4))
-    trainable = freeze_all_but_mode(tiny_model, 1)
+    trainable = freeze_all_but_modes(tiny_model, [1])
     assert trainable > 0
     before = {n: p.detach().clone() for n, p in tiny_model.named_parameters()}
     opt = torch.optim.SGD([p for p in tiny_model.parameters() if p.requires_grad], lr=0.1)

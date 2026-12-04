@@ -1,25 +1,34 @@
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import pyarrow as pa
 import pyarrow.parquet as pq
 import pytest
 
-from chained_transformer.code_data import EMPTY_THINK, passing_rows
+from chained_transformer.code_data import (
+    EMPTY_THINK,
+    code_closes,
+    code_rows,
+    final_code_end,
+    passing_rows,
+)
 from chained_transformer.data import SliceStats, labelled_rows
 from chained_transformer.model import BASE_MODEL, load_tokenizer
 from chained_transformer.modes import MODE_NAMES, segment_labels
 
 
-def write_shard(path: Path, scores: list[float]) -> Path:
+def write_shard(path: Path, scores: list[float], outputs: list[str] | None = None) -> Path:
+    n = len(scores)
     table = pa.table(
         {
-            "input": [f"Write f{i}." for i in range(len(scores))],
-            "output": [
-                f"```python\ndef f{i}():\n    return {i}\n```\nDone." for i in range(len(scores))
-            ],
-            "domain": ["generic"] * len(scores),
+            "id": [f"t{i}" for i in range(n)],
+            "input": [f"Write f{i}." for i in range(n)],
+            "output": outputs
+            or [f"```python\ndef f{i}():\n    return {i}\n```\nDone." for i in range(n)],
+            "domain": ["generic"] * n,
+            "unit_tests": [json.dumps([f"assert f{i}() == {i}"]) for i in range(n)],
             "average_test_score": scores,
         }
     )
@@ -50,3 +59,41 @@ def test_rows_label_fenced_code_as_code_after_empty_thinking(tmp_path: Path) -> 
     ]
     assert labels.count("code") > labels.count("answer") > 0
     assert stats.loss_tokens_by_label["code"] == labels.count("code")
+
+
+def test_passing_rows_carry_task_ids_and_tests_and_drop_unclosed_code(tmp_path: Path) -> None:
+    outputs = ["```python\ndef f0():\n    return 0", "no code here", "```python\nx = 2\n```"]
+    shard = write_shard(tmp_path / "a.parquet", [1.0, 1.0, 1.0], outputs)
+    (row,) = passing_rows([shard], limit=5, min_score=1.0)
+    assert row["extra"] == {"task_id": "t2", "unit_tests": ["assert f2() == 2"]}
+
+
+def test_code_closes_needs_every_fence_closed() -> None:
+    assert code_closes("Here:\n```python\nx = 1\n```\nDone.")
+    assert not code_closes("Here:\n```python\nx = 1\n")
+    assert not code_closes("plain words")
+    assert not code_closes("```python\na\n```\n```python\nb")
+
+
+def test_final_code_end_counts_through_the_closing_fence() -> None:
+    assert final_code_end([2, 2, 1, 1, 1, 2, 2]) == 6
+    assert final_code_end([2, 2, 2]) == -1
+
+
+def test_code_rows_mark_where_the_final_code_ends(tmp_path: Path) -> None:
+    try:
+        tok = load_tokenizer()
+    except OSError as exc:
+        pytest.skip(f"cannot load the Qwen3 tokenizer: {exc}")
+    shard = write_shard(tmp_path / "a.parquet", [1.0])
+    (record,) = code_rows(
+        rows=0,
+        num_shards=1,
+        tokenizer_name=BASE_MODEL,
+        stats=SliceStats(),
+        source=lambda: passing_rows([shard], 1, 1.0),
+    )
+    assert record["task_id"] == "t0" and record["unit_tests"] == ["assert f0() == 0"]
+    kept = str(tok.decode(record["input_ids"][: record["final_code_end"]]))
+    assert kept.endswith("```\n") and "return 0" in kept
+    assert "Done" not in kept

@@ -39,7 +39,12 @@ from chained_transformer.model import (
 )
 from chained_transformer.modes import MODE_NAMES, Mode
 from chained_transformer.optim import DEFAULT_CHUNK, ChunkedAdamW8bit
-from chained_transformer.surgery import LoRALinear, SurgeryConfig, freeze_all_but_mode, moe_aux_loss
+from chained_transformer.surgery import (
+    LoRALinear,
+    SurgeryConfig,
+    freeze_all_but_modes,
+    moe_aux_loss,
+)
 
 IGNORE = -100
 OPTIMIZERS = ("chunked", "torchao")
@@ -134,10 +139,10 @@ def token_losses(model: Qwen3ForCausalLM, batch: Batch, chunk: int) -> torch.Ten
 
 
 def configure_trainable(
-    model: nn.Module, arm: Arm, only_mode: int | None, freeze_embeddings: bool = False
+    model: nn.Module, arm: Arm, only_modes: list[int] | None, freeze_embeddings: bool = False
 ) -> None:
-    if only_mode is not None:
-        freeze_all_but_mode(model, only_mode)
+    if only_modes:
+        freeze_all_but_modes(model, only_modes)
         return
     for p in model.parameters():
         p.requires_grad_(True)
@@ -328,9 +333,18 @@ def main(
     parser.add_argument("--warmup", type=int, default=5)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--loss-chunk", type=int, default=256)
-    parser.add_argument("--complete-only", action="store_true")
+    parser.add_argument(
+        "--complete-only",
+        action="store_true",
+        help="only complete rows; with final_code_end, only rows whose last code fits --seq-len",
+    )
     parser.add_argument("--mode", choices=MODE_NAMES, help="separate arm: the mode it trains")
-    parser.add_argument("--only-mode", choices=MODE_NAMES, help="train one mode, freeze the rest")
+    parser.add_argument(
+        "--only-mode",
+        nargs="+",
+        choices=MODE_NAMES,
+        help="train these modes' weights, freeze the trunk and every other mode",
+    )
     parser.add_argument("--lora-rank", type=int, default=64)
     parser.add_argument("--moe-top-k", type=int, default=2)
     parser.add_argument("--aux-coef", type=float, default=0.01)
@@ -369,7 +383,7 @@ def main(
         parser.error("--mode is required for --arm separate and only valid there")
     if args.only_mode is not None and args.arm not in ("full", "lora"):
         parser.error("--only-mode needs --arm full or lora, the arms with per-mode weights")
-    if args.route_all is not None and args.only_mode != args.route_all:
+    if args.route_all is not None and args.only_mode != [args.route_all]:
         parser.error("--route-all needs --only-mode set to the same mode")
 
     torch.manual_seed(args.seed)
@@ -381,6 +395,8 @@ def main(
     rows = load_from_disk(str(args.data))
     if args.complete_only:
         rows = rows.filter(lambda complete: complete, input_columns="complete")
+        if "final_code_end" in rows.column_names:
+            rows = rows.filter(lambda end: end <= args.seq_len, input_columns="final_code_end")
     order = list(range(len(rows)))
     random.Random(args.seed).shuffle(order)
 
@@ -393,7 +409,8 @@ def main(
     built = build(model, args.arm, cfg)
     if on_model is not None:
         on_model(model)
-    configure_trainable(model, args.arm, parse_mode(args.only_mode), args.freeze_embeddings)
+    only_modes = [int(Mode[m.upper()]) for m in args.only_mode] if args.only_mode else None
+    configure_trainable(model, args.arm, only_modes, args.freeze_embeddings)
     if not args.no_grad_ckpt:
         model.activation_checkpointing_enable({"use_reentrant": False})
     model.train()

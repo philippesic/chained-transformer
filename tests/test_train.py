@@ -118,6 +118,19 @@ def test_complete_only_keeps_complete_rows(tiny_model: Qwen3ForCausalLM, tmp_pat
         assert json.loads((out / "config.json").read_text())["rows"] == kept
 
 
+def test_complete_only_drops_rows_whose_final_code_the_cut_would_lose(
+    tiny_model: Qwen3ForCausalLM, tmp_path: Path
+) -> None:
+    base = tmp_path / "base"
+    tiny_model.save_pretrained(base)
+    rows = [{**ROW, "complete": True, "final_code_end": end} for end in (6, 8, 9)]
+    Dataset.from_list(rows).save_to_disk(str(tmp_path / "data"))
+    out = tmp_path / "run"
+    argv = ["--arm", "sft", "--data", str(tmp_path / "data"), "--out", str(out), "--steps", "1"]
+    main([*argv, "--seq-len", "8", "--device", "cpu", "--base", str(base), "--complete-only"])
+    assert json.loads((out / "config.json").read_text())["rows"] == 2
+
+
 def test_loss_scale_halves_on_overflow_and_grows_after_good_steps() -> None:
     scale = LossScale(value=1024.0, growth_interval=2)
     scale.update(finite=False)
@@ -258,3 +271,45 @@ def test_micro_groups_fill_the_token_budget_from_the_longest_row() -> None:
     assert micro_groups([10, 40, 20, 30], 80) == [[1, 3], [2, 0]]
     assert micro_groups([10, 40, 20, 30], 160) == [[1, 3, 2, 0]]
     assert micro_groups([100], 50) == [[0]]
+
+
+def _mode_of(name: str, variant: str) -> int | None:
+    parts = name.split(".")
+    if variant == "full" and "modes" in parts:
+        return int(parts[parts.index("modes") + 1])
+    if variant == "lora" and parts[-2] in ("lora_a", "lora_b"):
+        return int(parts[-1])
+    return None
+
+
+@pytest.mark.parametrize("variant", ["full", "lora"])
+def test_code_and_answer_train_together_with_trunk_and_think_bit_identical(
+    tiny_model: Qwen3ForCausalLM, tmp_path: Path, variant: str
+) -> None:
+    base = tmp_path / "base"
+    tiny_model.save_pretrained(base)
+    rows = [
+        {k: [x + i for x in v] if k == "input_ids" else v for k, v in ROW.items()} for i in range(4)
+    ]
+    Dataset.from_list(
+        [{**{k: v * 3 for k, v in r.items()}, "complete": True} for r in rows]
+    ).save_to_disk(str(tmp_path / "data"))
+    snapshot: dict[str, torch.Tensor] = {}
+    built: list[torch.nn.Module] = []
+
+    def keep(model: torch.nn.Module) -> None:
+        built.append(model)
+        snapshot.update({n: p.detach().clone() for n, p in model.named_parameters()})
+
+    argv = _resume_argv(base, tmp_path / "data", tmp_path / "run")
+    argv[argv.index("--arm") + 1] = variant
+    at = argv.index("--only-mode")
+    argv[at : at + 2] = ["--only-mode", "code", "answer"]
+    main(argv, on_model=keep)
+    changed = {
+        n for n, p in built[0].named_parameters() if not torch.equal(p.detach(), snapshot[n])
+    }
+    moved = {_mode_of(n, variant) for n in changed}
+    assert moved == {1, 2}
+    frozen = [n for n in snapshot if _mode_of(n, variant) not in (1, 2)]
+    assert frozen and not changed.intersection(frozen)

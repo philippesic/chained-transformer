@@ -154,6 +154,15 @@ def split_problems(name: str, problems: Sequence[Problem], split: str) -> list[P
     return [by_id[t] for t in wanted]
 
 
+def with_prefixes(problems: Sequence[Problem], path: Path) -> list[Problem]:
+    prefixes = {r["task_id"]: r["prefix"] for r in read_jsonl(path)}
+    by_id = {p.task_id: p for p in problems}
+    missing = [t for t in prefixes if t not in by_id]
+    if missing:
+        raise ValueError(f"{path} lists problems not in the benchmark: {missing[:5]}")
+    return [replace(by_id[t], meta={**by_id[t].meta, "prefix": prefixes[t]}) for t in prefixes]
+
+
 def parse_sample(items: Sequence[str], names: Sequence[str]) -> dict[str, int]:
     sizes: dict[str, int] = {}
     for item in items:
@@ -347,7 +356,11 @@ def run_benchmark(
         generations = [g for g in kept if g.task_id in wanted] + fresh
         perf["resumed"] = len(generations) - len(fresh)
     samples = 1 if oracle else samples_in(generations) if score_only else max(1, settings.samples)
-    texts = {g.task_id: as_turn(g.text, thinking) for g in generations}
+    prefix = {p.task_id: str(p.meta.get("prefix", "")) for p in loaded.problems}
+    texts = {
+        g.task_id: as_turn(prefix.get(g.task_id.split(SAMPLE_MARK)[0], "") + g.text, thinking)
+        for g in generations
+    }
     by_id = {g.task_id: g for g in generations}
     start = time.perf_counter()
     rounds: list[list[Score]] = []
@@ -430,6 +443,12 @@ def main(argv: list[str] | None = None) -> None:
     )
     parser.add_argument(
         "--resume", action="store_true", help="keep OUT's responses and generate only the rest"
+    )
+    parser.add_argument(
+        "--prefixes",
+        type=Path,
+        help="jsonl of task_id and prefix: only these problems, each answer continuing its "
+        "prefix; scores grade prefix plus continuation",
     )
     parser.add_argument("--no-refill", action="store_true", help="plain static batches")
     parser.add_argument(
@@ -531,6 +550,14 @@ def main(argv: list[str] | None = None) -> None:
         "smoke": args.limit is not None,
         "sample": {"sizes": sample, "salt": SAMPLE_SALT} if sample else None,
         "split": args.split,
+        "prefixes": (
+            {
+                "path": str(args.prefixes),
+                "sha256": hashlib.sha256(args.prefixes.read_bytes()).hexdigest(),
+            }
+            if args.prefixes
+            else previous.get("prefixes")
+        ),
         "model": runner.spec if runner else previous.get("model"),
         "weights": weights if runner else previous.get("weights"),
         "generation": generation,
@@ -547,6 +574,9 @@ def main(argv: list[str] | None = None) -> None:
             loaded = Loaded(sample_problems(name, loaded.problems, sample[name]), loaded.source)
         if args.split:
             loaded = Loaded(split_problems(name, loaded.problems, args.split), loaded.source)
+        if args.prefixes or previous.get("prefixes"):
+            source = args.prefixes or Path(previous["prefixes"]["path"])
+            loaded = Loaded(with_prefixes(loaded.problems, source), loaded.source)
         result = run_benchmark(
             name,
             loaded,
