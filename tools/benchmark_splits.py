@@ -31,6 +31,7 @@ PLAN: dict[str, dict[str, Any]] = {
     "code2bench": {"final": (0, None), "exclude": {"sc/95"}},
     "aime2026": {"final": (0, None)},
     "hmmt_feb2026": {"final": (0, None)},
+    "gpqa_diamond": {"final": (0, None)},
 }
 
 
@@ -57,13 +58,14 @@ def main() -> None:
     parser.add_argument("--out", type=Path, default=SPLITS)
     args = parser.parse_args()
     built = build(args.benchmarks)
+    kept = json.loads(args.out.read_text())["benchmarks"] if args.out.exists() else {}
     report = {
         "salt": SAMPLE_SALT,
         "rule": "hash rank of each benchmark's problems; MATH500 ranks 0-249 and HumanEval+ "
         "were inspected during the 4B screening, so they serve only as dev and regression checks; "
         "code2bench sc/95 (Levenshtein distance) is left out: 38% of its 13-grams appear in one "
         "OpenCodeInstruct training row, the highest overlap of any benchmark problem",
-        "benchmarks": built,
+        "benchmarks": {**kept, **built},
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(report, indent=1) + "\n")

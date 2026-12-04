@@ -261,7 +261,8 @@ three plain fine-tunes, generates through the mode hook or the separate-models l
 MATH500 (math-verify on the answer segment), HumanEval+ (evalplus) and LiveCodeBench (a
 re-implementation of `lcb_runner`'s grading in a subprocess sandbox, `release_v6`, contest dates
 2024-08-01 to 2025-05-01), MBPP+ (evalplus), AIME and HMMT February 2026 (MathArena, math-verify),
-IFEval (Google's verifier pinned by commit) and IFBench (its package), and Code2Bench-2509
+IFEval (Google's verifier pinned by commit) and IFBench (its package), GPQA Diamond
+(multiple choice, balanced answer letters), and Code2Bench-2509
 (Python tasks written after Qwen3's release, run against test cases frozen once with a fixed
 Hypothesis seed and listed by hash in `evals/data/code2bench-2509-manifest.json`; a task counts
 only if its reference passes and a stub fails). Every response is split into think, code and answer text by the same

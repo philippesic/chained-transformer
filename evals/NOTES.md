@@ -108,6 +108,16 @@ pueue add -g ct -- uv run --locked --no-sync python -m evals.run --model <checkp
   prototype). None postdate Qwen3's release (2025-04-29): use it for comparisons between models
   sharing the base, not for absolute claims. Private tests are decoded with a restricted
   unpickler that refuses every global.
+- GPQA Diamond (`evals/gpqa.py`, gated `Idavidrein/gpqa`, config `gpqa_diamond`, revision
+  `83022ce`, 198 questions): OpenAI simple-evals' multiple-choice prompt ("Answer: $LETTER" on
+  the last line). The three wrong options are shuffled with a fixed seed per record, and the
+  correct letter is assigned by hash rank modulo 4 so it is balanced (50/50/49/49; a plain
+  seeded shuffle gave 29 to 63). Grading reads only the answer after `</think>`: the last
+  `Answer: X` line, else the last `\boxed{X}`; unclosed thinking scores 0. Qualified 2026-12-03
+  (`python -m evals.gpqa --out ...`): references pass 198/198 as a bare line, in prose and
+  boxed; a wrong letter, the right letter only inside unclosed thinking, and empty responses
+  pass 0/198. Final split only. Do not copy questions into the repository (the dataset asks
+  that they not be revealed online).
 - Leakage: the existing think-word list ("wait", "hmm", "let me", "alternatively", "actually",
   "double-check", "I think"), per 1,000 answer words, over responses whose thinking closed; plus
   the share of answers with any think word, the same rate inside thinking for contrast, and code
