@@ -394,3 +394,21 @@ def test_samples_need_sampling(
 ) -> None:
     with pytest.raises(SystemExit):
         _run(data, tmp_path, "--model", str(models["lora"]), extra=("--samples", "2"))
+
+
+def test_split_problems_keeps_listed_order_and_rejects_unknown_ids(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from evals import run as run_mod
+    from evals.types import Problem as P
+
+    table = {"benchmarks": {"b": {"dev": ["b/2", "b/0"], "final": ["b/9"]}}}
+    path = tmp_path / "splits.json"
+    path.write_text(json.dumps(table))
+    monkeypatch.setattr(run_mod, "SPLITS", path)
+    problems = [P("b", f"b/{i}", "p") for i in range(3)]
+    assert [p.task_id for p in run_mod.split_problems("b", problems, "dev")] == ["b/2", "b/0"]
+    with pytest.raises(ValueError, match="unknown"):
+        run_mod.split_problems("b", problems, "final")
+    with pytest.raises(ValueError, match="no dev split"):
+        run_mod.split_problems("c", problems, "dev")

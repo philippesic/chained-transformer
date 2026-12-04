@@ -17,7 +17,7 @@ import torch
 from chained_transformer.attention import ATTENTION_CHOICES
 from chained_transformer.modes import MODE_NAMES, THINK_CLOSE, THINK_OPEN
 from chained_transformer.train import configure_allocator
-from evals import humanevalplus, ifeval, livecodebench, math500, matharena
+from evals import code2bench, humanevalplus, ifeval, livecodebench, math500, matharena
 from evals.generation import Generation, GenSettings, Runner, generate_all, load_runner
 from evals.leakage import aggregate
 from evals.segments import split
@@ -30,6 +30,7 @@ BENCHMARKS: dict[str, Benchmark] = {
     "livecodebench": livecodebench.BENCHMARK,
     **matharena.BENCHMARKS,
     **ifeval.BENCHMARKS,
+    "code2bench": code2bench.BENCHMARK,
 }
 DTYPES = {"float32": torch.float32, "bfloat16": torch.bfloat16, "float16": torch.float16}
 REPORT_VERSION = 1
@@ -136,6 +137,21 @@ def sample_problems(name: str, problems: Sequence[Problem], n: int) -> list[Prob
     ranked = sorted(problems, key=lambda p: sample_key(name, p.task_id))
     keep = {p.task_id for p in ranked[:n]}
     return [p for p in problems if p.task_id in keep]
+
+
+SPLITS = Path(__file__).resolve().parent / "data" / "benchmark-splits.json"
+
+
+def split_problems(name: str, problems: Sequence[Problem], split: str) -> list[Problem]:
+    table = json.loads(SPLITS.read_text())["benchmarks"]
+    if name not in table or split not in table[name]:
+        raise ValueError(f"{name} has no {split} split in {SPLITS.name}")
+    wanted = table[name][split]
+    by_id = {p.task_id: p for p in problems}
+    missing = [t for t in wanted if t not in by_id]
+    if missing:
+        raise ValueError(f"{name} {split} split lists unknown problems: {missing[:5]}")
+    return [by_id[t] for t in wanted]
 
 
 def parse_sample(items: Sequence[str], names: Sequence[str]) -> dict[str, int]:
@@ -408,6 +424,11 @@ def main(argv: list[str] | None = None) -> None:
         help="N or benchmark=N: a fixed pseudo-random subset, the same for every model",
     )
     parser.add_argument(
+        "--split",
+        choices=["dev", "final"],
+        help="only the problems listed for this split in evals/data/benchmark-splits.json",
+    )
+    parser.add_argument(
         "--resume", action="store_true", help="keep OUT's responses and generate only the rest"
     )
     parser.add_argument("--no-refill", action="store_true", help="plain static batches")
@@ -509,6 +530,7 @@ def main(argv: list[str] | None = None) -> None:
         "kind": "oracle" if args.oracle else "model",
         "smoke": args.limit is not None,
         "sample": {"sizes": sample, "salt": SAMPLE_SALT} if sample else None,
+        "split": args.split,
         "model": runner.spec if runner else previous.get("model"),
         "weights": weights if runner else previous.get("weights"),
         "generation": generation,
@@ -523,6 +545,8 @@ def main(argv: list[str] | None = None) -> None:
         available = len(loaded.problems)
         if name in sample:
             loaded = Loaded(sample_problems(name, loaded.problems, sample[name]), loaded.source)
+        if args.split:
+            loaded = Loaded(split_problems(name, loaded.problems, args.split), loaded.source)
         result = run_benchmark(
             name,
             loaded,
