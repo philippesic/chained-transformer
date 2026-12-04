@@ -205,7 +205,7 @@ def test_route_all_needs_the_same_only_mode(tmp_path: Path) -> None:
         main([*argv, "--route-all", "code", "--only-mode", "answer", "--device", "cpu"])
 
 
-def test_rows_per_micro_batch_gives_the_same_step_as_one_row_at_a_time(
+def test_token_budget_micro_batches_give_the_same_step_as_one_row_at_a_time(
     tiny_model: Qwen3ForCausalLM, tmp_path: Path
 ) -> None:
     base = tmp_path / "base"
@@ -232,7 +232,7 @@ def test_rows_per_micro_batch_gives_the_same_step_as_one_row_at_a_time(
         return [json.loads(line) for line in lines]
 
     single = run("single", ["--grad-accum", "4"])
-    packed = run("packed", ["--grad-accum", "2", "--rows-per-micro", "2"])
+    packed = run("packed", ["--grad-accum", "4", "--micro-tokens", "64"])
     for a, b in zip(single, packed, strict=True):
         assert a["tokens"] == b["tokens"]
         assert math.isclose(a["loss"], b["loss"], rel_tol=2e-2)
@@ -240,7 +240,7 @@ def test_rows_per_micro_batch_gives_the_same_step_as_one_row_at_a_time(
 
 
 def test_stacked_batches_pad_on_the_right_and_ignore_the_padding() -> None:
-    from chained_transformer.train import row_mean_loss, stack_batches
+    from chained_transformer.train import row_mean_loss_sum, stack_batches
 
     short = make_batch(ROW, 3, torch.device("cpu"), None)
     long = make_batch(ROW, 6, torch.device("cpu"), None)
@@ -248,4 +248,13 @@ def test_stacked_batches_pad_on_the_right_and_ignore_the_padding() -> None:
     assert both.input_ids.shape == (2, 6)
     assert both.targets[1].tolist() == [IGNORE, 7, 8, IGNORE, IGNORE, IGNORE]
     losses = torch.arange(12, dtype=torch.float32)
-    assert float(row_mean_loss(losses, both.targets)) == (3.0 + 7.5) / 2
+    assert float(row_mean_loss_sum(losses, both.targets)) == 3.0 + 7.5
+
+
+def test_micro_groups_fill_the_token_budget_from_the_longest_row() -> None:
+    from chained_transformer.train import micro_groups
+
+    assert micro_groups([10, 40, 20, 30], 0) == [[1], [3], [2], [0]]
+    assert micro_groups([10, 40, 20, 30], 80) == [[1, 3], [2, 0]]
+    assert micro_groups([10, 40, 20, 30], 160) == [[1, 3, 2, 0]]
+    assert micro_groups([100], 50) == [[0]]

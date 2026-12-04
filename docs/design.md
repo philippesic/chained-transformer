@@ -207,10 +207,13 @@ loss by segment label, MoE balance loss, gradient norm, step time and peak memor
 
 Rows longer than `--seq-len` are still truncated (counted as `truncated_rows` in `train.jsonl`);
 build data with a policy whose `max_tokens` matches `--seq-len` to avoid that.
-`--rows-per-micro N` (default 1) stacks N rows per micro-batch, right-padded: causal attention
-keeps real tokens from seeing the padding, so no attention mask is needed. A step's rows are
-sorted by length before grouping, and the loss is the mean of per-row means, so a step's
-gradient is the same as with one row per micro-batch (tested).
+`--grad-accum N` is rows per step. `--micro-tokens T` (default 0, one row at a time) stacks a
+step's rows, longest first, into micro-batches of at most T padded tokens, right-padded: causal
+attention keeps real tokens from seeing the padding, so no attention mask is needed. The loss is
+the mean of per-row means over the step, so a step's gradient is the same as with one row per
+micro-batch (tested). At 4B LoRA on the 5080 (rows of about 340 tokens), `--micro-tokens 4096`
+gave 28% more tokens/s than one row at a time with the same loss, 9.8 GB peak; a fixed 16 rows
+per micro-batch ran out of memory (2026-12-03). Training is then near the card's compute limit.
 `tools/train_save.py` runs the same loop and saves the trained checkpoint.
 
 Resume: `--save-every N` writes `OUT/resume.pt` (the trainable tensors, optimizer state, its
