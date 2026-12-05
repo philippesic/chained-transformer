@@ -21,6 +21,8 @@ fine-tune does damage them.
   on. Remaining issues are taken one at a time before new runs.
 
 - 2026-12-03 night (Philip, "go for it"): the overnight list under Next, run by a fresh thread.
+- 2026-12-05 (Philip, "Go"): CPU-only inspection of the public code datasets shortlisted in
+  the chat (sample rows, run their tests where possible, confirm which model wrote each). No GPU.
 
 ## Done when
 

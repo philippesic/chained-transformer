@@ -48,6 +48,28 @@ training and 4B all wait on its outcome.
    validation (small; must not overlap MBPP+). KodCode and LeetCodeDataset licences unverified;
    LeetCode also feeds LiveCodeBench. CodeContests and open-r1/codeforces are admitted only by
    row matching and are stdin/stdout form.
+   Public sets from recent open models, sampled on CPU (2026-12-05, Philip's go; 20 to 200 rows
+   each in `artifacts/data-audit/`, delete once a source is chosen). None is function-form,
+   test-verified, everyday Python without thinking:
+   - Exercism (Nemotron CP v2, CC BY 4.0): 79k synthetic variants of 115 Python Exercism
+     problems; R1-0528 answers without thinking, in aider's whole-file edit format with a long
+     system prompt; no tests, so unverified; the `uuid` field is constant. Closest to our form.
+   - OpenCode v1 `general` (CC BY 4.0, Qwen3-Coder-480B, questions by gpt-oss-120b): about half
+     the rows repeat a question (with and without AGENTS.md); 25% answer directly with no tool
+     calls, the rest write files through OpenCode tools. Explanations, debugging, React and Python.
+   - Contest sets: Nemotron v1 code (R1-0528, thinking only in the sample; prompts left empty and
+     must be rebuilt from TACO/APPS/CodeContests), CP v2 Python (open-r1/codeforces and
+     CodeContests, generator unstated, thinking), SYNTHETIC-2 verified (only 12.7k code rows,
+     HackerRank/TACO-style statements, R1-0528), Superior-Reasoning (gpt-oss-120b, AtCoder and
+     Codeforces). Stdin/stdout form and contest ancestry.
+   - Repo work: CoderForge (Qwen3-Coder-480B, per-row MIT/BSD, median 60 agent turns), Nemotron
+     SWE v1 (agent sessions), Cascade-2 `swe_agentless` (DeepSeek-V3.2, single turn: issue plus
+     code to search/replace patch, thinking; NVIDIA Open Model License, not checked).
+   - Maple (Qwen3.5-122B, CC BY 4.0): full-stack web apps, thinking, median 15.6k-character answers.
+   - UltraData-SFT-2605 no-think `Code` (8.8 GB, 300 files): gated; Philip must accept its terms on
+     Hugging Face before it can be sampled. Generator still unknown.
+   All sampled Python blocks parse except patch-format rows; no answers were executed, since none of
+   the function-form rows carry tests.
 4. **Task form (M).** Fix (Astra): declare the intended use and its task mix first, mostly
    function form, and include ordinary prompts where the model decides whether to open a code
    fence; Code2Bench asks for a fence explicitly, so it never tests that decision. Report
