@@ -396,6 +396,11 @@ Follow-ups after Philip's "fine sure" (2026-12-04 about 01:00):
 
 ## Next
 
+0.6B plan review (2026-12-05, Claude, reviewed by Astra): [plan-review-0.6b](plan-review-0.6b.md).
+Every element of the 0.6B comparison audited after the grading correction. Verdict: no four-version
+run until one controlled 0.6B code pilot (verified data that beats the student; routed vs plain
+with replay on identical rows) shows a real gain. Waits on Philip's go and the decisions below.
+
 Decisions for Philip (new tonight):
 
 1. Code track: OCI code training lowers Qwen3-4B's HumanEval+ and thinking leaves no room after
