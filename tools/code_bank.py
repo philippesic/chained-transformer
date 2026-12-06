@@ -68,7 +68,7 @@ def collect(a: argparse.Namespace) -> None:
     for p in capped:
         p["split"] = split_of(p["family"])
     capped.sort(key=lambda p: p["id"])
-    cb.write_jsonl(ROOT / "problems.jsonl", capped)
+    cb.write_jsonl(ROOT / f"{a.name}.jsonl", capped)
     fam = Counter(p["family"] for p in capped)
     summary = {
         "raw": dict(Counter(p["source"] for p in raw)),
@@ -84,7 +84,7 @@ def collect(a: argparse.Namespace) -> None:
             Counter(i for p in capped for i in p.get("imports", [])).most_common(25)
         ),
     }
-    (ROOT / "collect.json").write_text(json.dumps(summary, indent=1))
+    (ROOT / f"collect-{a.name}.json").write_text(json.dumps(summary, indent=1))
     print(json.dumps(summary, indent=1))
 
 
@@ -196,17 +196,39 @@ def validated(sel: str) -> dict[str, cb.Problem]:
     return {r["id"]: r for r in cb.jsonl(ROOT / f"validated-{sel}.jsonl") if r["usable"]}
 
 
+FORM_WEIGHTS = {
+    "stub": 2.0,
+    "assert_example": 2.0,
+    "docstring": 2.0,
+    "prose_named": 2.0,
+    "prose_unnamed": 1.0,
+    "bugfix": 1.0,
+}
+
+
+def weighted_sample(rng: random.Random, forms: list[str], k: int) -> list[str]:
+    pool = list(forms)
+    out: list[str] = []
+    while pool and len(out) < k:
+        pick = rng.choices(pool, weights=[FORM_WEIGHTS.get(f, 1.0) for f in pool])[0]
+        out.append(pick)
+        pool.remove(pick)
+    return out
+
+
 def render_jobs(a: argparse.Namespace) -> None:
     rng = random.Random(a.seed)
     jobs = []
     for p in validated(a.sel).values():
         if p["kind"] == "stdio":
+            if a.skip_stdio:
+                continue
             forms = list(cb.STDIO_FORMS) if a.cpp else ["stdio_python"]
         else:
             forms = [f for f in cb.FUNCTION_FORMS if cb.render(p, f, random.Random(0))]
             if "mutant" in p:
                 forms.append("bugfix")
-            forms = rng.sample(forms, min(a.forms_per_problem, len(forms)))
+            forms = weighted_sample(rng, forms, a.forms_per_problem)
         for form in forms:
             text = cb.render(p, form, rng)
             if text is None:
@@ -408,6 +430,7 @@ def cli() -> None:
     c.add_argument("--contest-shards", type=int, default=2)
     c.add_argument("--family-share", type=float, default=0.01)
     c.add_argument("--seed", type=int, default=20261206)
+    c.add_argument("--name", default="problems")
     c.set_defaults(fn=collect)
     s = sub.add_parser("select")
     s.add_argument("--name", required=True)
@@ -431,6 +454,7 @@ def cli() -> None:
     r.add_argument("--samples", type=int, default=4)
     r.add_argument("--max-tokens", type=int, default=3000)
     r.add_argument("--cpp", action="store_true")
+    r.add_argument("--skip-stdio", action="store_true")
     r.add_argument("--seed", type=int, default=2)
     r.set_defaults(fn=render_jobs)
     sc = sub.add_parser("score")

@@ -66,6 +66,22 @@ every code use the release trains, claims and measures, so code training data is
   (CodeContests 13k, open-r1/codeforces 10k) in C++ and Python with a longer token cap; Exercism
   weighted up (25% band); 8 samples instead of 4 on problems 4B solved 4 of 4, which turns some
   "always" into "sometimes". The volume plan's 4B figure is revised down until those are measured.
+  4B's Python contest failures are wrong answers, not time limits (0 of 40 pass with 20 seconds).
+- Full bank collected from every shard (`problems-full.jsonl`, `collect-problems-full.json`,
+  1.9 GB; stage 1 still uses `problems.jsonl`): 896k problems in 227k families (OCI 793k,
+  self-oss 49k, Exercism 43k, CodeContests 10.4k); splits dev 1.6k, held-out 5.9k, confirm 4.9k.
+  Volume is no constraint. Library tasks are: numpy appears in about 1.8k problems and pandas,
+  scipy and scikit-learn in fewer, against 163 of Code2Bench's 374 usable tasks. Proposed remedy
+  (needs a go): tasks written by Qwen3-14B from real permissively licensed functions that use
+  those libraries (`bigcode/python-stack-v1-functions-filtered-sc2`, the seed set behind
+  self-oss-instruct); the seed function is the reference, so tests stay checked against real code.
+- Quality note from reading accepted rows: answers pass on code, but their prose can be wrong
+  (a bugfix answer fixed `** 3` to `** 2` while explaining a different cause). Whole-answer loss
+  trains that prose in the plain arm; the B5 design (loss on the whole answer in both arms, rule f)
+  should state this, or mask prose for the code-mode comparison.
+- Stage 1 (40,555 problems: pilot plus 10k Exercism, 15k self-oss, 15k OCI, all 555 contest
+  problems in the first shards): tests running, about 4 hours at 663 tokens/s. Then 0.6B samples,
+  one form per problem weighted toward the four main forms, contests skipped at 0.6B.
 
 ### Pipeline
 
