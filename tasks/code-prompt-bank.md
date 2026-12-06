@@ -84,9 +84,14 @@ every code use the release trains, claims and measures, so code training data is
   (a bugfix answer fixed `** 3` to `** 2` while explaining a different cause). Whole-answer loss
   trains that prose in the plain arm; the B5 design (loss on the whole answer in both arms, rule f)
   should state this, or mask prose for the code-mode comparison.
+- 8 samples instead of 4 barely helps 4B: of 1,112 pilot prompts it solved 4 of 4, only 76
+  (6.8%) fail in samples 5 to 8 (contest C++ 12 of 29, function forms 3 to 11%). So 4B's signal
+  must come from harder problems (contests in C++, Exercism), not more samples.
 - Stage 1 (40,555 problems: pilot plus 10k Exercism, 15k self-oss, 15k OCI, all 555 contest
-  problems in the first shards): tests running, about 4 hours at 663 tokens/s. Then 0.6B samples,
-  one form per problem weighted toward the four main forms, contests skipped at 0.6B.
+  problems in the first shards): tests took 3h47m at 685 tokens/s; validation kept tests for
+  66% Exercism, 80% OCI, 57% self-oss (27,237 problems; 14 minutes on CPU). 0.6B sampling (one
+  form per problem, weighted: stub 6.3k, assert example 6.2k, prose named 6.0k, docstring 5.7k,
+  bugfix 1.8k, unnamed 1.3k; 4 samples each) running, about 3.7 hours.
 
 ### Pipeline
 
