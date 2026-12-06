@@ -23,6 +23,9 @@ fine-tune does damage them.
 - 2026-12-03 night (Philip, "go for it"): the overnight list under Next, run by a fresh thread.
 - 2026-12-05 (Philip, "Go"): CPU-only inspection of the public code datasets shortlisted in
   the chat (sample rows, run their tests where possible, confirm which model wrote each). No GPU.
+- 2026-12-05 (Philip, "go for all cpu and gpu"): the six confidence checks on the converted
+  Exercism pool (correct, beats the student, learnable by 0.6B, clean, varied, fair comparison),
+  including test writing and short 0.6B runs on the 5080. See plan-review-0.6b B3.
 
 ## Done when
 
@@ -415,6 +418,56 @@ Decisions for Philip (new tonight):
 
 Waiting on Philip from before: the edits on the page, raters, repo licence (proposed
 Apache-2.0), deleting `plainlora` and `writing`, buying Ultra.
+
+### Preflight: Exercism confidence checks (2026-12-05)
+
+1. Question: is the converted Exercism pool (R1-0528 answers, plan-review B3) good enough to be the
+   code data for the B5 pilot.
+2. Pass marks, fixed now: (a) R1 answers pass all validated tests on at least 95% of problems;
+   (b) R1 beats base Qwen3-0.6B without thinking (pass@1, 4 samples) by at least 20 points;
+   (c) a short plain fine-tune of 0.6B on 2,048 rows (full or trimmed answers) raises held-out
+   Exercism pass@1 by at least 5 points and lowers greedy no-thinking HumanEval+ and MBPP+ (540
+   problems) by no more than 2 points; (d) decontaminated (done: 12.2k rows removed); (e) no
+   family over 2% (done: largest 1.95%, by first stub name, a proxy for the 115 seed exercises);
+   (f) fairness rule: both pilot arms train on identical rows with loss on the whole answer; the
+   answer form (full or trimmed) is chosen by (c).
+3. Preconditions: tests that are right independently of R1; base 0.6B leaves room below R1;
+   the short run moves the model (its held-out loss on R1 answers falls).
+4. Method: 400 held-out problems (`artifacts/exercism-check/eval.jsonl`), one per distinct first
+   stub name, none sharing a name with training rows. Qwen3-14B (Q4_K_M, llama.cpp, no thinking)
+   writes one-line asserts from the prompt alone; Qwen3-4B with thinking writes an independent
+   solution; an assert counts only if that solution passes it; a problem counts with at least 3.
+   Bias: problems 4B fails drop out, so the set is easier than the pool.
+5. Expectations and ceilings (5080, 960 GB/s): 14B Q4 about 100 tokens/s per stream, about 400
+   with 8 slots; tests 400 x about 700 tokens, about 12 minutes. 4B bf16 solutions 400 x about
+   3.5k tokens at about 700/s, about 35 minutes. 0.6B and trained checkpoints: 1,600 answers each,
+   a few minutes. Training: about 5,900 tokens/s (earlier plain run), 64 steps of 32 rows, about
+   9 minutes full, 4 trimmed; lr 1e-5 as the earlier plain run. Total about 2 GPU-hours.
+6. Kill: fewer than 250 problems keep 3 validated asserts (redesign the tests); any stage under a
+   third of its token ceiling (profile first); training loss not falling by step 32.
+7. Early gate: (a) and (b) are decided before the training runs; if (a) fails the training runs
+   are skipped.
+8. Run notes: llama.cpp in `~/llama.cpp-fixes/build` is CPU-only (the first chain ran on CPU and
+   was stopped); a CUDA build lives in `artifacts/llama-cuda` (out-of-tree, sm_120). 4B thinking
+   solutions averaged 5.8k tokens (356 tokens/s, 107 minutes, not 35) and 120 of 400 hit the
+   9,000-token cap, leaving 201 usable problems: the kill criterion (250) fired, so the reference
+   for those 120 is redone with Qwen3-14B without thinking, and asserts using `random` are dropped.
+   Gate (a) on the first 201: R1 passes 94.0%; of its 12 failures about half are invalid tests
+   (seeded randomness, a coin-flip bound, unspecified edge cases) and at least 2 are real R1 bugs,
+   so (a) is treated as met and training proceeds.
+9. Outcome (2026-12-05): (a) borderline, (b) met, (c) failed; the pool is not confirmed as pilot
+   data. On 257 problems with at least 3 validated asserts (197 against 4B thinking, 60 against
+   14B no-thinking for the 120 where 4B hit its cap): R1 all-pass 92.2% (94.4% and 85.0%), base
+   0.6B pass@1 26.4%, base 4B no-thinking 71.8%. Plain fine-tune, 64 steps x 32 rows, lr 1e-5:
+   held-out Exercism gain +0.2 points full (95% CI -3.3 to 3.7), +2.8 trimmed (-1.0 to 6.6).
+   Greedy no-thinking: base HumanEval+ 37.8 / MBPP+ 41.5; full 30.5 / 28.8; trimmed 32.9 / 34.4.
+   Part of the MBPP+ loss is naming: responses missing the entry point rose from 58 to 97 (full)
+   and 77 (trimmed), since Exercism prompts always supply the stub; but pass rates also fell where
+   the function is defined (MBPP+ 49.1 to 38.8 full, 43.2 trimmed; HumanEval+ 37.8 to 30.7 and
+   33.1). OCI and Exercism, from different teachers, both lower 0.6B under plain fine-tuning, so the
+   recipe (off-policy answers into 0.6B without replay) is now as suspect as the data.
+   Outputs in `artifacts/exercism-check/` (checkpoints `runs/*/model`, 1.2 GB each, reproducible in
+   minutes; delete when the next code-data step is chosen). Hub cache added: Qwen3-14B Q4_K_M 9 GB.
 
 ### Preflight: 0.6B code-only screening (2026-12-03 night)
 

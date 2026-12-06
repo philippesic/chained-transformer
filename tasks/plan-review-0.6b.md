@@ -82,6 +82,10 @@ training and 4B all wait on its outcome.
    names; correctness is untested (no tests). 396 rows share a 13-gram with 18 HumanEval+/MBPP+
    problems and must be dropped. Deciding whether it beats the base needs tests per prompt
    (e.g. teacher-written tests kept only when the R1 answer passes them) and a GPU comparison.
+   Confidence checks (2026-12-05, Philip's go; details in release-prototype's Exercism preflight):
+   R1 answers 92% correct on validated tests and 66 points above base 0.6B, but a short plain
+   fine-tune lowered HumanEval+ by 5 to 7 and MBPP+ by 7 to 13 points and barely moved held-out
+   Exercism. Not confirmed as pilot data.
    Hub cache added for this audit: Exercism 0.7 GB, OpenCode `general` 5.5 GB, 24 UltraData files
    about 0.7 GB; delete with `artifacts/data-audit` once a source is chosen.
 4. **Task form (M).** Fix (Astra): declare the intended use and its task mix first, mostly
