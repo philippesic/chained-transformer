@@ -13,6 +13,9 @@ every code use the release trains, claims and measures, so code training data is
   sampling of candidate sources. No GPU. The pilot and the build each need their own go.
 - 2026-12-06 (Philip, "You are free overnight get cracking"): the form pilot and stage 1 on the
   5080 overnight, with the pipeline code it needs.
+- 2026-12-06 (Philip, "go", after the morning report): the B5 pilot on stage 1 rows (preflight in
+  [release-prototype](release-prototype.md)) and then the 4B stage below. The library-task
+  source and the Exercism ledger entry are still open.
 
 ## Done when
 
@@ -105,6 +108,27 @@ every code use the release trains, claims and measures, so code training data is
   self-oss-instruct, the Stack seed functions (77 MB). `artifacts/code-bank` about 3 GB
   (problems-full 1.9 GB). Keep: the bank is the code data source; delete `problems-full.jsonl`
   if the next stage re-collects.
+
+### Preflight: 4B stage (2026-12-06; runs after the B5 pilot)
+
+1. Question: how many informative problems (4B solves 1 to 3 of 4) the bank can give 4B, and at
+   what GPU cost, so the 4B comparison's row count is set from measurement.
+2. Decision-changing result: at least 10k informative problems from this stage keeps the bank as
+   4B's only code source; fewer means 4B needs teacher answers on the same bank (Philip decides).
+3. Order, by informative problems per generated token from the 4B pilot: Exercism 0.25 informative
+   per 2.3k tokens (4 samples), CodeContests C++ 0.21 per 4.4k, Python 0.11 per 4k.
+   (a) 14B tests for every remaining training Exercism problem (about 33k, about 4 hours);
+   (b) 4B on every usable training Exercism problem (about 28k), one form each, 4 samples;
+   (c) 4B on all 10.2k training CodeContests problems in C++, 6k cap; (d) Python only on
+   problems C++ solved at least once.
+4. Throughput first (10 minutes): the 4B pilot ran 12 slots at 716 tokens/s against a ceiling of
+   about 3,800 (8 GB of bf16 weights at 960 GB/s, 32 slots). Try 32 and 48 slots on 500 jobs
+   and use the faster; under 1,200 tokens/s gets profiled before (b).
+5. Expectations at 1,500 tokens/s: (b) 65M tokens, about 12 hours; (c) 45M, about 8; (d) small.
+   Expected yield: about 7k informative Exercism plus 2k C++ plus some Python, about 10k, so the
+   decision in 2 is close and the measurement matters.
+6. Gates: after (b), informative rate at least 18% (pilot 25%) or stop and report. If the B5
+   pilot finds neither arm gains, pause at the next step boundary and ask before continuing.
 
 ### Pipeline
 
