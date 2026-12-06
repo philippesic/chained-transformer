@@ -62,7 +62,8 @@ def pick_code(text: str, name: str) -> str | None:
     for body in reversed(found):
         if re.search(rf"^\s*(?:async\s+)?(?:def|class)\s+{re.escape(name)}\b", body, re.M):
             return body
-    return found[-1] if found else None
+    defining = [body for body in found if top_names(body)]
+    return (defining or found)[-1] if found else None
 
 
 def _hollow(node: ast.FunctionDef | ast.ClassDef) -> ast.stmt:
@@ -620,7 +621,7 @@ def render(p: Problem, form: str, rng: random.Random) -> str | None:
         if p["is_class"]:
             return None
         sig = stub.strip().splitlines()[0]
-        doc = d.replace('"""', "'''").strip()
+        doc = re.sub(r"```\w*\n?", "", d).replace('"""', "'''").strip()
         pair = doctest_example(example) if example else None
         if pair:
             doc += f"\n>>> {pair[0]}\n{pair[1]}"
@@ -645,7 +646,7 @@ def render(p: Problem, form: str, rng: random.Random) -> str | None:
             ]
         )
     if form == "prose_unnamed":
-        if p["is_class"]:
+        if p["is_class"] or not any(n in d for n in names):
             return None
         return unnamed(d, names)
     raise ValueError(form)

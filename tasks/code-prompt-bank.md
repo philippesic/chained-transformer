@@ -32,6 +32,31 @@ every code use the release trains, claims and measures, so code training data is
   answers trustworthy. Prompts and tests are reusable across models and rounds; answers are not.
   This is BitDraft's write-bank route plus a verifier.
 
+### Progress (2026-12-06 night)
+
+- Code: `chained_transformer/code_bank.py`, `tools/code_bank.py`, `tools/llama_gen.py`; outputs in
+  `artifacts/code-bank/`. Function tests run in the eval sandbox with Code2Bench's pinned runtime.
+- Collected (`collect.json`): Exercism 70.6k, self-oss-instruct 50.4k, OCI `generic` 117k (6 of 50
+  shards), CodeContests 634 (2 of 39 shards). Removed: 33.4k in the old Exercism held-out families,
+  14.7k benchmark entry-point names, 2.1k 13-gram overlaps, 1.6k duplicates. The 1% family cap let
+  1,869 near-identical `BankAccount` tasks through, so the cap is 0.1% (186 per family): 167k
+  problems, 75k families; splits by family: dev 390, held-out 1,062, confirm 896, train 165k.
+- Library tasks are scarce: numpy 1.8k, pandas 0.6k of 167k (plan: 10%). More come from the other
+  44 OCI shards; later stages should take all library-tagged problems.
+- Pilot tests (1,200 problems, 7 minutes): kept tests for 66% Exercism, 78% OCI, 60% self-oss
+  (mean 4.8, 5.9, 4.3 asserts); a bug mutant found for 43%.
+- Pilot 0.6B (4 samples, 2,228 prompts, 19 minutes at 2,880 tokens/s), pass@1 by form:
+  stub 46%, prose named 44%, assert example 41%, bugfix 39%, unnamed 38%, docstring 27%, contest
+  Python 2%, contest C++ 2%. Problems sometimes solved (1 to 3 of 4): 25 to 41% per function form.
+  Verify agreement (accepted answers that also pass the held-back tests): 91% overall; bugfix 84%,
+  classes 85%, Exercism 87%. So training rows require all tests (accept and verify).
+- Fixed after the pilot (affects stage 1, not the pilot prompts): the scorer took the last code
+  block even when it was only a usage example (unnamed form 12% before, 38% after); docstring
+  prompts nested the description's code fences inside the code block (OCI docstring 14% vs 56% in
+  other forms); the unnamed form now needs a description that names the function, since Exercism
+  prose does not describe the interface (16%).
+- Contest forms are near zero at 0.6B; they are for 4B (pilot running).
+
 ### Pipeline
 
 1. Collect prompts from admitted sources (below), keeping source, revision and licence per row.

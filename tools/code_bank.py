@@ -313,6 +313,50 @@ def summarize(rows: list[dict[str, Any]], probs: dict[str, cb.Problem]) -> dict[
     return out
 
 
+def training_rows(a: argparse.Namespace) -> None:
+    rng = random.Random(a.seed)
+    prompts = {
+        j["id"]: j["messages"][0]["content"] for j in cb.jsonl(ROOT / f"jobs-{a.jobs}.jsonl")
+    }
+    texts = {(s["id"], s["k"]): s["content"] for s in cb.jsonl(Path(a.samples))}
+    groups: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for r in cb.jsonl(ROOT / f"scored-{a.tag}.jsonl"):
+        groups[r["id"]].append(r)
+    always: list[list[dict[str, Any]]] = []
+    other: list[list[dict[str, Any]]] = []
+    for key, g in groups.items():
+        good = [r for r in g if r["accept"] and r["verify"]]
+        if not good:
+            continue
+        seen: set[str] = set()
+        picks: list[dict[str, Any]] = []
+        for r in sorted(good, key=lambda r: r["k"]):
+            text = texts[(r["id"], r["k"])].strip()
+            if text not in seen:
+                seen.add(text)
+                picks.append({"id": key, "rank": len(picks), "user": prompts[key], "answer": text})
+            if len(picks) >= a.per_problem:
+                break
+        (always if len(good) == len(g) else other).append(picks)
+    rng.shuffle(always)
+    keep_always = int(a.always_cap / (1 - a.always_cap) * len(other))
+    chosen = other + always[:keep_always]
+    rows = [p[0] for p in chosen] + [x for p in chosen for x in p[1:]]
+    n = cb.write_jsonl(ROOT / f"rows-{a.out}.jsonl", rows)
+    forms = Counter(r["id"].split("|")[1] for r in rows)
+    print(
+        "rows",
+        n,
+        "problems",
+        len(chosen),
+        "always kept",
+        keep_always,
+        "of",
+        len(always),
+        dict(forms),
+    )
+
+
 def cli() -> None:
     ap = argparse.ArgumentParser(prog="tools.code_bank")
     sub = ap.add_subparsers(required=True)
@@ -352,6 +396,15 @@ def cli() -> None:
     sc.add_argument("--tag", required=True)
     sc.add_argument("--workers", type=int, default=14)
     sc.set_defaults(fn=score)
+    tr = sub.add_parser("rows")
+    tr.add_argument("--jobs", required=True)
+    tr.add_argument("--samples", required=True)
+    tr.add_argument("--tag", required=True)
+    tr.add_argument("--out", required=True)
+    tr.add_argument("--per-problem", type=int, default=2)
+    tr.add_argument("--always-cap", type=float, default=0.25)
+    tr.add_argument("--seed", type=int, default=3)
+    tr.set_defaults(fn=training_rows)
     a = ap.parse_args()
     a.fn(a)
 
