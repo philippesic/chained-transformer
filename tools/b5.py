@@ -161,6 +161,42 @@ def replay_slice(a: argparse.Namespace) -> None:
     print(json.dumps(summary, indent=1))
 
 
+def per_problem(scores: Path, by: str = "problem") -> dict[str, float]:
+    groups: dict[str, list[bool]] = {}
+    for r in cb.jsonl(scores):
+        key = r["task_id"] if by == "prompt" else r["task_id"].split("|")[0]
+        groups.setdefault(key, []).append(bool(r["passed"]))
+    return {k: sum(v) / len(v) for k, v in groups.items()}
+
+
+def paired(base: dict[str, float], arm: dict[str, float]) -> dict[str, float]:
+    keys = sorted(base.keys() & arm.keys())
+    diffs = [arm[k] - base[k] for k in keys]
+    n = len(diffs)
+    mean = sum(diffs) / n
+    sd = (sum((d - mean) ** 2 for d in diffs) / (n - 1)) ** 0.5
+    se = sd / n**0.5
+    return {
+        "n": n,
+        "base": 100 * sum(base[k] for k in keys) / n,
+        "arm": 100 * sum(arm[k] for k in keys) / n,
+        "gain": 100 * mean,
+        "lo": 100 * (mean - 1.96 * se),
+        "hi": 100 * (mean + 1.96 * se),
+    }
+
+
+def compare(a: argparse.Namespace) -> None:
+    base_dir = Path(a.base)
+    for arm in a.arms:
+        for bench in a.benchmarks:
+            b, r = base_dir / bench / "scores.jsonl", Path(arm) / bench / "scores.jsonl"
+            if not (b.exists() and r.exists()):
+                continue
+            res = paired(per_problem(b), per_problem(r))
+            print(arm, bench, " ".join(f"{k}={v:.1f}" for k, v in res.items()))
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(prog="tools.b5")
     sub = ap.add_subparsers(required=True)
@@ -176,6 +212,11 @@ def main() -> None:
     s = sub.add_parser("replay-slice")
     s.add_argument("--rows", type=int, default=8192)
     s.set_defaults(fn=replay_slice)
+    c = sub.add_parser("compare")
+    c.add_argument("--base", required=True)
+    c.add_argument("--arms", nargs="+", required=True)
+    c.add_argument("--benchmarks", nargs="+", default=["codebank"])
+    c.set_defaults(fn=compare)
     a = ap.parse_args()
     a.fn(a)
 
