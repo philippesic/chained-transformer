@@ -75,6 +75,11 @@ every code use the release trains, claims and measures, so code training data is
   (needs a go): tasks written by Qwen3-14B from real permissively licensed functions that use
   those libraries (`bigcode/python-stack-v1-functions-filtered-sc2`, the seed set behind
   self-oss-instruct); the seed function is the reference, so tests stay checked against real code.
+  Checked on CPU: that seed set (249k functions, no licence on its card; StarCoder2-Instruct says
+  permissive Stack v1 files) has only about 1.6k numpy, 0.8k pandas, 16 scipy and 12 scikit-learn
+  functions, so it roughly doubles the pool and no more. A real fix needs a new source: library
+  functions mined from permissively licensed repositories, or tasks written by an open model
+  around library APIs with an independent reference. This is the open gap for Philip.
 - Quality note from reading accepted rows: answers pass on code, but their prose can be wrong
   (a bugfix answer fixed `** 3` to `** 2` while explaining a different cause). Whole-answer loss
   trains that prose in the plain arm; the B5 design (loss on the whole answer in both arms, rule f)
