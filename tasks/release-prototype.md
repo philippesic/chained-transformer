@@ -471,6 +471,14 @@ Apache-2.0), deleting `plainlora` and `writing`, buying Ultra.
 7. Early gate (after routed 1e-4 and plain 1e-5, about 3 GPU-hours in): if neither gains at
    least 3 points dev pass@1 over base (dev is in-distribution, so a real benchmark gain needs
    a clear dev gain), stop and report; the other four configurations do not run.
+8. Run notes (2026-12-06): eval-split tests for 2,339 problems in 14 minutes; usable dev 317,
+   held-out 732, confirm 621. Replay: 10,172 answers in 33 minutes at 3,270 tokens/s, 221 cut at
+   3,500 tokens; 4,096 rows per setting kept. Replay is matched by rows, not tokens: 4.87M replay
+   answer tokens against 2.19M target, so replay is 69% of plain's loss tokens. Base dev (1,612
+   prompts, 2 samples) 54.0%. Early gate passed: dev gain per problem, routed 1e-4 +4.5 (95% CI
+   2.1 to 7.0), plain 1e-5 +5.7 (3.9 to 7.4). Routed's gain is mostly bugfix (+14.6) and stub
+   (+5.8); docstring +3.7, assert example +1.4, prose named +1.4, unnamed -0.4, so the
+   HumanEval+ and MBPP+ forms gain least and the primary bar is at risk.
 
 ### Preflight: 0.6B on its own passing answers (2026-12-05)
 
