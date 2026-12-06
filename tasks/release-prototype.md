@@ -26,6 +26,8 @@ fine-tune does damage them.
 - 2026-12-05 (Philip, "go for all cpu and gpu"): the six confidence checks on the converted
   Exercism pool (correct, beats the student, learnable by 0.6B, clean, varied, fair comparison),
   including test writing and short 0.6B runs on the 5080. See plan-review-0.6b B3.
+- 2026-12-05 (Philip, "let's try that out. Training on 0.6b's own good answers"): the
+  self-answer test below (Preflight: 0.6B on its own passing answers), on the 5080.
 
 ## Done when
 
@@ -418,6 +420,35 @@ Decisions for Philip (new tonight):
 
 Waiting on Philip from before: the edits on the page, raters, repo licence (proposed
 Apache-2.0), deleting `plainlora` and `writing`, buying Ultra.
+
+### Preflight: 0.6B on its own passing answers (2026-12-05)
+
+1. Question: does the damage from the Exercism and OCI fine-tunes come from training 0.6B on
+   another model's answers? Same recipe, same prompts where possible, but the answers are 0.6B's
+   own (no thinking, 4 samples at temperature 0.7) that pass validated tests (rejection sampling).
+2. Decision-changing results: (a) greedy no-thinking HumanEval+ and MBPP+ (540 problems) within
+   2 points of base (37.8 / 41.5), where R1 answers lost 5 to 13: off-policy answers are the
+   cause, and the pilot data becomes self-generated (or replay-mixed); (b) held-out Exercism
+   pass@1 up at least 5 points: self-training is a usable code route at 0.6B; (c) benchmarks
+   also drop more than 2: the recipe itself (learning rate, narrow data) is at fault, next test
+   lowers the rate or adds general replay. If nothing moves (all within 1 point) the run is
+   inert, not safe, and says nothing about (a).
+3. Preconditions: enough passing answers for 2,048 rows (the R1 runs' size); tests right
+   independently of the answers; training changes the model (its own answers have low loss).
+4. Method: training prompts in the R1 slices' shuffled order (the first 2,048 are exactly the R1
+   slice prompts), none sharing a stub name with the 400 held-out problems. Qwen3-14B (no
+   thinking) writes 8 asserts per prompt; an assert counts if R1's answer passes it; a prompt
+   counts with at least 3. Keep up to 2 distinct passing 0.6B answers per prompt, first answers
+   before second ones. Train `sft`, 64 steps x 32 rows, lr 1e-5, as the R1 runs; same evals.
+5. Pilot (about 10 minutes): 300 prompts end to end; it sets the yield (rows per prompt) and the
+   prompt count, and checks throughput. Estimate: 65% usable x about 40% solved by one of 4
+   samples, about 0.4 rows per prompt, so about 5,000 prompts.
+6. Expectations and ceilings: 14B tests about 260 tokens each at 400+ tokens/s (measured, 8
+   slots); 0.6B samples about 380 tokens each at 1,800+ tokens/s (measured, 16 slots).
+   5,000 prompts: tests about 55 minutes, samples about 60, training and evals about 50. About
+   3 GPU-hours. Kill: any stage under a third of its measured rate; training loss not finite.
+7. Early gate: the pilot's yield must reach 2,048 rows within 8,000 prompts; otherwise use more
+   samples per prompt or stop and report.
 
 ### Preflight: Exercism confidence checks (2026-12-05)
 
