@@ -11,6 +11,8 @@ every code use the release trains, claims and measures, so code training data is
 
 - 2026-12-05 (Philip, "Do it, and review the volume and variety"): write this plan, with CPU
   sampling of candidate sources. No GPU. The pilot and the build each need their own go.
+- 2026-12-06 (Philip, "You are free overnight get cracking"): the form pilot and stage 1 on the
+  5080 overnight, with the pipeline code it needs.
 
 ## Done when
 
