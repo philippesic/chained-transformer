@@ -357,6 +357,49 @@ def training_rows(a: argparse.Namespace) -> None:
     )
 
 
+def build_slice(a: argparse.Namespace) -> None:
+    import tempfile
+
+    from datasets import Dataset
+
+    from chained_transformer.code_data import CODE_FEATURES, EMPTY_THINK, code_rows
+    from chained_transformer.data import SliceStats
+    from chained_transformer.model import BASE_MODEL
+
+    rows = cb.jsonl(ROOT / f"rows-{a.rows}.jsonl")[: a.n]
+    random.Random(a.seed).shuffle(rows)
+
+    def source() -> Any:
+        for r in rows:
+            yield {
+                "conversations": [
+                    {"from": "human", "value": r["user"]},
+                    {"from": "gpt", "value": EMPTY_THINK + r["answer"]},
+                ],
+                "domain": r["id"].split("|")[1],
+                "source": "code-bank-self",
+                "extra": {"task_id": f"{r['id']}#{r['rank']}", "unit_tests": []},
+            }
+
+    out = ROOT / f"slice-{a.rows}"
+    with tempfile.TemporaryDirectory(dir=ROOT) as cache:
+        ds = Dataset.from_generator(
+            code_rows,
+            gen_kwargs={
+                "rows": 0,
+                "num_shards": 1,
+                "tokenizer_name": BASE_MODEL,
+                "stats": SliceStats(),
+                "source": source,
+            },
+            features=CODE_FEATURES,
+            cache_dir=cache,
+            keep_in_memory=False,
+        )
+        ds.save_to_disk(str(out))
+    print("slice", out, len(ds), "assistant tokens", sum(ds["assistant_tokens"]))
+
+
 def cli() -> None:
     ap = argparse.ArgumentParser(prog="tools.code_bank")
     sub = ap.add_subparsers(required=True)
@@ -405,6 +448,11 @@ def cli() -> None:
     tr.add_argument("--always-cap", type=float, default=0.25)
     tr.add_argument("--seed", type=int, default=3)
     tr.set_defaults(fn=training_rows)
+    sl = sub.add_parser("slice")
+    sl.add_argument("--rows", required=True)
+    sl.add_argument("--n", type=int, default=None)
+    sl.add_argument("--seed", type=int, default=5)
+    sl.set_defaults(fn=build_slice)
     a = ap.parse_args()
     a.fn(a)
 

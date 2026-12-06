@@ -55,7 +55,17 @@ every code use the release trains, claims and measures, so code training data is
   prompts nested the description's code fences inside the code block (OCI docstring 14% vs 56% in
   other forms); the unnamed form now needs a description that names the function, since Exercism
   prose does not describe the interface (16%).
-- Contest forms are near zero at 0.6B; they are for 4B (pilot running).
+- Contest forms are near zero at 0.6B; they are for 4B.
+- Pilot 4B (same prompts, 4 samples, 2 hours at 726 tokens/s): pass@1 stub 82%, bugfix 83%,
+  assert example 80%, prose named 76%, unnamed 73%, docstring 65% (the fence bug), contest C++
+  19%, contest Python 5% (6% cut at 3,000 tokens). Verify agreement 97%. Problems sometimes solved:
+  15 to 23% per function form, 21% contest C++; 55 to 74% of function problems are always solved.
+  So at 4B the bank's signal comes from a minority of problems: at about 18% informative, 150k
+  problems give about 19k informative ones plus 25% always-solved, about 25k problems and 40k
+  rows, short of the 50k ceiling. Remedies for the 4B stage, in order: all contest problems
+  (CodeContests 13k, open-r1/codeforces 10k) in C++ and Python with a longer token cap; Exercism
+  weighted up (25% band); 8 samples instead of 4 on problems 4B solved 4 of 4, which turns some
+  "always" into "sometimes". The volume plan's 4B figure is revised down until those are measured.
 
 ### Pipeline
 
