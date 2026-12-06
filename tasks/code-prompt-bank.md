@@ -87,11 +87,24 @@ every code use the release trains, claims and measures, so code training data is
 - 8 samples instead of 4 barely helps 4B: of 1,112 pilot prompts it solved 4 of 4, only 76
   (6.8%) fail in samples 5 to 8 (contest C++ 12 of 29, function forms 3 to 11%). So 4B's signal
   must come from harder problems (contests in C++, Exercism), not more samples.
-- Stage 1 (40,555 problems: pilot plus 10k Exercism, 15k self-oss, 15k OCI, all 555 contest
-  problems in the first shards): tests took 3h47m at 685 tokens/s; validation kept tests for
-  66% Exercism, 80% OCI, 57% self-oss (27,237 problems; 14 minutes on CPU). 0.6B sampling (one
-  form per problem, weighted: stub 6.3k, assert example 6.2k, prose named 6.0k, docstring 5.7k,
-  bugfix 1.8k, unnamed 1.3k; 4 samples each) running, about 3.7 hours.
+- Stage 1 built (2026-12-06; manifest with file hashes in
+  [code-bank-stage1.json](../docs/data/code-bank-stage1.json)). 40,555 problems selected (pilot
+  plus 10k Exercism, 15k self-oss, 15k OCI, 555 contest problems); tests 3h47m at 685 tokens/s;
+  validation kept 66% Exercism, 80% OCI, 57% self-oss (27,237 problems). 0.6B answered each in
+  one form, 4 samples, 2h51m at 3,110 tokens/s. pass@1 46.5%, solved 64%; by form 43 to 50% (the
+  docstring fix lifted it from 27% to 48%); Exercism 29%, OCI 56%, self-oss 47%; classes 40%,
+  library 34% (only 276 problems). Sometimes solved 34%. Verify agreement 92% overall, bugfix 80%.
+- Stage 1 training rows (`rows-stage1-06b.jsonl`, slice `artifacts/code-bank/slice-stage1-06b`):
+  20,326 rows from 11,829 problems (8,872 sometimes solved, 2,957 always solved under the 25%
+  cap; 4,356 more always-solved problems held back), 5.37M answer tokens; every row passes all
+  its tests. Forms: stub 4.8k, assert example 4.5k, prose named 4.4k, docstring 4.3k, bugfix 1.3k,
+  unnamed 1.0k. This covers the B5 pilot (4k to 8k rows) about three times over.
+- Licence ledger: self-oss-instruct and CodeContests added as admitted; Exercism prompts added as
+  proposed, waiting on Philip (CC BY 4.0, R1 answers used only as test references).
+- Caches added overnight: OCI all 50 shards (about 6 GB), CodeContests 39 shards (about 7.5 GB),
+  self-oss-instruct, the Stack seed functions (77 MB). `artifacts/code-bank` about 3 GB
+  (problems-full 1.9 GB). Keep: the bank is the code data source; delete `problems-full.jsonl`
+  if the next stage re-collects.
 
 ### Pipeline
 
@@ -201,9 +214,16 @@ Known reasons we could still have to revisit, and what limits each:
 
 ## Next
 
-Form pilot (needs a go, about 2 GPU-hours): 300 problems per form (about 3,300), tests plus 4
-samples each from 0.6B and 4B. It measures per form: test yield, solve rates, the difficulty band,
-verify agreement, throughput. A form with test yield under 40% or verify agreement under 90% is
-redesigned or dropped. Then stage 1 (about 11 GPU-hours, overnight): 40k problems with tests and
-0.6B answers, which feed the B5 pilot. Before the build: add Exercism, CodeContests and
-open-r1/codeforces to [data licences](../docs/data-licences.md), and pin source revisions.
+Waiting on Philip:
+
+1. Go for the B5 pilot on `slice-stage1-06b` (plan review B5: base, routed code mode, plain
+   fine-tune with replay, identical rows). Open point for its design: whole-answer loss trains the
+   answers' prose in the plain arm (see the quality note).
+2. Library tasks: choose a source (mined permissive library functions, or open-model tasks around
+   library APIs with an independent reference); the current bank cannot reach 10%.
+3. 4B stage: all contest problems in C++ and Python with a 6k token cap, Exercism weighted up;
+   4B needs harder problems, since 8 samples barely help.
+4. Confirm Exercism prompts in the licence ledger.
+5. Not built yet: F9 (edits from commitpackft), F11 beyond contest C++ (JS/TS, SQL, Rust, Go need
+   toolchains), the untested tier (WildChat and oasst2 code questions). Contest forms exist but
+   only matter at 4B.

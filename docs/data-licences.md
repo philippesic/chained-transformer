@@ -24,6 +24,10 @@ when a slice is built.
 | Base Qwen3 answers (replay, rewrite sources) | admitted | replay, writing |
 | BitDraft's admitted sources | admitted with Plan v5 filters | writing and replay prompts |
 | GSM8K train | evaluation only | dev checks |
+| Exercism prompts (Nemotron Competitive Programming v2; R1-0528 answers used only as test references) | proposed, attribution; needs Philip's confirmation | code prompt bank |
+| `bigcode/self-oss-instruct-sc2-exec-filter-50k` prompts (StarCoder2 answers used only as test references) | admitted (BitDraft list), attribution | code prompt bank |
+| `deepmind/code_contests` statements and tests | admitted, attribution | code prompt bank, contest form |
+| Qwen3-14B-written unit tests (Apache 2.0) | admitted | code prompt bank verifiers |
 
 ## OpenCodeInstruct
 

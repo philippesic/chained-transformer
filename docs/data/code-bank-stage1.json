@@ -1,0 +1,73 @@
+{
+ "stage": "stage1",
+ "built": "2026-12-06",
+ "sources": {
+  "exercism": {
+   "file": "artifacts/data-audit/option2/pool.jsonl (converted from nvidia/Nemotron-Competitive-Programming-v2 Exercism rows)",
+   "sha256": "98e357942d9cfa56656ef926b569e2c5069deb2b156a9b6424b35cad6d7284e3",
+   "licence": "CC-BY-4.0; exercises MIT"
+  },
+  "self-oss": {
+   "repository": "bigcode/self-oss-instruct-sc2-exec-filter-50k",
+   "revision": "356bb069eee815daa6e23e9a282eeefe1490ad44",
+   "licence": "ODC-By"
+  },
+  "oci-generic": {
+   "repository": "nvidia/OpenCodeInstruct",
+   "revision": "8f3ba5bafe4d6e8db46082cf7ae6741bc370604d",
+   "shards": [
+    0,
+    1,
+    2,
+    3,
+    48,
+    49
+   ],
+   "licence": "CC-BY-4.0"
+  },
+  "codecontests": {
+   "repository": "deepmind/code_contests",
+   "revision": "802411c3010cb00d1b05bad57ca77365a3c699d6",
+   "shards": [
+    0,
+    1
+   ],
+   "licence": "CC-BY-4.0"
+  }
+ },
+ "models": {
+  "tests": "Qwen/Qwen3-14B-GGUF Q4_K_M, snapshot 530227a7d994db8eca5ab5ced2fb692b614357fd, no thinking, temperature 0.2",
+  "answers": {
+   "qwen3-0.6b": "artifacts/gguf/qwen3-0.6b-bf16.gguf",
+   "qwen3-4b": "artifacts/gguf/qwen3-4b-bf16.gguf"
+  },
+  "sampling": {
+   "temperature": 0.7,
+   "top_p": 0.8,
+   "top_k": 20,
+   "think": false,
+   "max_tokens": 3000
+  }
+ },
+ "runtime": "evals.code2bench.runtime_python (pinned Code2Bench libraries), evals.sandbox, 1 GB per test run",
+ "files": {
+  "problems.jsonl": "921ac60c76a2a5440d2d0f43792b8b7ce8fbc43e9280268a5da3190c7b46626d",
+  "collect-problems.json": "9b34eb15f49380f4e8905f2eed48a7472299bf4de7facf630f04a0b4250bb3cb",
+  "selections/pilot.txt": "7ca48ebc34212e4b3c8a3d14378990b92ef35fd2988581ccf597aa30bca44088",
+  "selections/stage1.txt": "6043a566494509c986880906045243ec3d68309844abe04edfc6f1c674fd7054",
+  "tests-pilot.jsonl": "057ae29835f8b24de088449e3f11c33717bb72b09ce6a3733195947237141bf1",
+  "tests-stage1.jsonl": "d69e51b226df1ad736709a5cfe1f2d2d388c9f56098bbefa36593c1349ccfe93",
+  "validated-pilot.jsonl": "fffc6fc709b1aee8f6f6a051ef229c791748b17000cccd65beb61cea06143f9b",
+  "validated-stage1.jsonl": "f8d26d4cb5c52aaf19147526df58a66acb12404a45703a54a50bc67d71188125",
+  "jobs-samples-pilot.jsonl": "e6c987252cf4d1570a54cc7d7e1d3b2f0cacd951f6538376c95430d283ab2698",
+  "jobs-samples-stage1.jsonl": "3742b93ffddd240d1518c14a117c6846ed43f936e5e1f76e5380015b15c9a158",
+  "samples-pilot-06b.jsonl": "329dd4d853d8677fc604926bdb40ab6969a6c8c35712a71183b30b4de4ceb6a9",
+  "samples-pilot-4b.jsonl": "410f5ccfa8b40dde7c91f986b43bf82ffacdd91728c2539da1dcfc911efb1429",
+  "samples-pilot-4b-top.jsonl": "1c401d15941d6e618d9f97205ac2523ada0a9fa084c938e5f1c941a53acd139a",
+  "samples-stage1-06b.jsonl": "d3958884f1336944429bd3a2655b6f4f0813e2716d79b2ca3397d32531f208b6",
+  "scored-pilot-06b.json": "d630a83d6f94423894f155bd5e2e9f87d5e97b8e55851dea5b01b9ae58d1ccd8",
+  "scored-pilot-4b.json": "e70000e69c63fbdd9dccd1a4ab2de218278497197d261369d52f37dfced8288f",
+  "scored-stage1-06b.json": "2cb78f517413b8b5c879f249dd73dbc77b4d374d0296fc5db834ce2d45dd7e82",
+  "rows-stage1-06b.jsonl": "1d223124d9cd78e96495426a78bee15412c41dffeb8d02a7f676d3748f6cb98a"
+ }
+}
