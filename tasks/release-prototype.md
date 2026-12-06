@@ -28,6 +28,10 @@ fine-tune does damage them.
   including test writing and short 0.6B runs on the 5080. See plan-review-0.6b B3.
 - 2026-12-05 (Philip, "let's try that out. Training on 0.6b's own good answers"): the
   self-answer test below (Preflight: 0.6B on its own passing answers), on the 5080.
+- 2026-12-06 (Philip, "go", after the code bank morning report listing the B5 pilot and the 4B
+  stage as items needing a go): the B5 pilot below (Preflight: B5 pilot), then the 4B bank stage
+  ([code prompt bank](code-prompt-bank.md)). Not covered: the library-task source and the
+  Exercism ledger entry, which are choices, not go items.
 
 ## Done when
 
@@ -424,6 +428,49 @@ Decisions for Philip (new tonight):
 
 Waiting on Philip from before: the edits on the page, raters, repo licence (proposed
 Apache-2.0), deleting `plainlora` and `writing`, buying Ultra.
+
+### Preflight: B5 pilot (2026-12-06)
+
+1. Question: does training only the code MLPs on 0.6B's own verified answers raise no-thinking
+   code skill while the other modes stay intact, and how does a plain full fine-tune with
+   self-replay compare on identical rows (plan review B5)?
+2. Decision-changing results. Primary endpoint, fixed now: no-thinking pass@1 (4 samples, 0.7 /
+   0.8 / top-k 20, 4,096 cap) averaged per problem over HumanEval+ and MBPP+ (542 problems).
+   Go: an arm gains at least 6 points over base with a paired 95% lower bound above zero.
+   Retention (proposed margin, Philip to confirm): the pooled retention score (MATH500 dev 125
+   greedy without and with thinking, HumanEval+ greedy with thinking) falls no more than 3
+   points, judged by the paired lower bound. Readings as in plan review B5: routed gains and
+   keeps, the claim holds at 0.6B; plain gains and routed does not, look at routing; neither
+   gains, the data or measurement is wrong; both gain and keep, the comparative claim fails.
+   An interval covering both zero and 6 is "inconclusive".
+3. Arms (seed 0, identical target rows, one pass): base; routed `full --only-mode code`, 256
+   steps x 32 rows of `artifacts/b5/slice-target`; plain `sft`, 512 steps x 32 rows of
+   `slice-plain` = the same 8,192 target rows plus 8,192 replay rows (base 0.6B answering 5,086
+   decontaminated English oasst2 first turns, half with thinking, half without; finished
+   answers only). Target: one row per problem from `slice-stage1-06b` (8,192 problems, 2.19M
+   answer tokens; stub 1,959, prose named 1,787, assert example 1,774, docstring 1,750, bugfix
+   515, unnamed 407). Search budget: 3 learning rates per arm (routed 3e-5, 1e-4, 3e-4; plain
+   3e-6, 1e-5, 3e-5), warmup 10, cosine; replay share fixed at half (not tuned; noted).
+   Selection on the bank's dev split only (389 problems, family-disjoint from training, every
+   applicable form, 2 samples, all tests); HumanEval+ and MBPP+ are scored only for the chosen
+   checkpoint per arm. Held-out split per form for the chosen checkpoints.
+4. Ceiling (measured today, base, 4 samples): pass@1 38.3 (HumanEval+ 36.7, MBPP+ 39.0), pass@4
+   53.7. Rejection-sampled training can at most move pass@1 toward what 4 samples find, so the
+   ceiling is about +15 and the bar (+6) needs about 40% of it. The self-answer test (2,048
+   Exercism rows, stub form only) closed none of it on HumanEval+; this bank adds the docstring
+   and assert-example forms those benchmarks use. Risk stated: the gain may stay in-distribution.
+5. Preconditions and checks: code positions route through the code MLPs (`tokens_by_mode` in
+   every score row: base HumanEval/0 has 282 code tokens of 323); the frozen arm's non-code
+   answers must be unchanged (retention battery); training changes the model (train loss falls
+   below its first steps; own answers start with low loss, so a flat loss means inert).
+6. Expectations: 14B tests for 2,339 eval-split problems at about 2.3 problems/s (17 min);
+   replay 10,172 answers at about 2,800 tokens/s (about an hour); routed training about 2 s per
+   step (9 min); plain about 3 to 4 s per step (30 min); a dev eval about 2,600 answers at about
+   3 per second (15 min). Whole pilot about 7 GPU-hours. Kill: loss not finite; a stage under a
+   third of its rate; replay usable answers under 8,192.
+7. Early gate (after routed 1e-4 and plain 1e-5, about 3 GPU-hours in): if neither gains at
+   least 3 points dev pass@1 over base (dev is in-distribution, so a real benchmark gain needs
+   a clear dev gain), stop and report; the other four configurations do not run.
 
 ### Preflight: 0.6B on its own passing answers (2026-12-05)
 
