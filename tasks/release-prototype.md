@@ -449,6 +449,24 @@ Apache-2.0), deleting `plainlora` and `writing`, buying Ultra.
    3 GPU-hours. Kill: any stage under a third of its measured rate; training loss not finite.
 7. Early gate: the pilot's yield must reach 2,048 rows within 8,000 prompts; otherwise use more
    samples per prompt or stop and report.
+8. Run notes: pilot yield 0.47 rows per prompt (68% usable tests, 0.6B solves 40% of those with
+   one of 4 samples), passed. 14B at 16 slots needs a q8_0 KV cache; 0.6B ran 32 slots at 2,750
+   tokens/s; 2 of 300 prompts exceed 4,096 tokens and are skipped. The first selection run was
+   killed by its memory cap (one test ran away); the test harness now limits each run to 1 GB
+   (also in `validate.py`; rescoring every arm moved base and R1 numbers by at most 0.2 points).
+9. Outcome (2026-12-05): (b) met, (a) met for HumanEval+ and missed for MBPP+, where the whole
+   loss is naming. Data: 5,000 prompts, 3,478 with tests, 1,360 solved; 2,048 rows (1,360 first
+   answers, 688 second), 507k answer tokens (R1 trimmed 662k, full 1.62M). Held-out Exercism
+   pass@1 (258 problems): base 26.3%, self 32.6%, gain +6.3 (95% CI 3.3 to 9.4); R1 full +0.1,
+   trimmed +2.8. Greedy no-thinking HumanEval+: base 37.8, self 36.6 (R1 full 30.5, trimmed
+   32.9). MBPP+: base 41.5, self 35.2, but responses missing the entry point rose from 58 to 97
+   (as many as R1 full) while the pass rate where the function is defined held at 47.3 (base
+   49.1; R1 full 38.8, trimmed 43.2). The trained model renames MBPP's functions (`is_Monotonic`
+   to `is_monotonic`, `len_log` to `longest_word`): MBPP names the function only in an example
+   assert, Exercism always gives a stub. Reading: off-policy answers caused the skill loss; the
+   stub-only prompt form causes the naming loss. Outputs in `artifacts/exercism-check/rft/`,
+   slice `slice-self`, run `runs/self` (checkpoint 1.2 GB; delete with the others when the next
+   step is chosen).
 
 ### Preflight: Exercism confidence checks (2026-12-05)
 

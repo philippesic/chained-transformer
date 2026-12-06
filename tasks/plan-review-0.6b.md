@@ -86,6 +86,10 @@ training and 4B all wait on its outcome.
    R1 answers 92% correct on validated tests and 66 points above base 0.6B, but a short plain
    fine-tune lowered HumanEval+ by 5 to 7 and MBPP+ by 7 to 13 points and barely moved held-out
    Exercism. Not confirmed as pilot data.
+   Self-answers (2026-12-05): 0.6B's own test-passing answers on the same prompts, same recipe:
+   held-out Exercism +6.3 points (CI 3.3 to 9.4), HumanEval+ -1.2, MBPP+ skill held (47.3 vs
+   49.1 where the function is named right) but naming broke as with R1. Off-policy answers
+   caused the skill loss; stub-only prompts cause the naming loss. See release-prototype.
    Hub cache added for this audit: Exercism 0.7 GB, OpenCode `general` 5.5 GB, 24 UltraData files
    about 0.7 GB; delete with `artifacts/data-audit` once a source is chosen.
 4. **Task form (M).** Fix (Astra): declare the intended use and its task mix first, mostly
