@@ -216,6 +216,24 @@ def weighted_sample(rng: random.Random, forms: list[str], k: int) -> list[str]:
     return out
 
 
+def eval_set(a: argparse.Namespace) -> None:
+    rows: list[dict[str, Any]] = []
+    for p in validated(a.sel).values():
+        if p["kind"] != "function" or p["split"] != a.split:
+            continue
+        forms = [*cb.FUNCTION_FORMS, "bugfix"]
+        for form in forms:
+            text = cb.render(p, form, random.Random(f"{p['id']}|{form}"))
+            if text is None:
+                continue
+            meta = {k: p[k] for k in ("source", "names", "accept", "verify", "reference")}
+            task_id = f"{p['id']}|{form}"
+            rows.append({"task_id": task_id, "prompt": text, "meta": {**meta, "form": form}})
+    rows.sort(key=lambda r: r["task_id"])
+    n = cb.write_jsonl(ROOT / f"evalset-{a.split}.jsonl", rows)
+    print("eval set", n, Counter(r["meta"]["form"] for r in rows))
+
+
 def render_jobs(a: argparse.Namespace) -> None:
     rng = random.Random(a.seed)
     jobs = []
@@ -447,6 +465,10 @@ def cli() -> None:
     v.add_argument("--workers", type=int, default=14)
     v.add_argument("--seed", type=int, default=0)
     v.set_defaults(fn=validate)
+    e = sub.add_parser("eval-set")
+    e.add_argument("--sel", required=True)
+    e.add_argument("--split", required=True)
+    e.set_defaults(fn=eval_set)
     r = sub.add_parser("render")
     r.add_argument("--sel", required=True)
     r.add_argument("--out", required=True)

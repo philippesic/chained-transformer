@@ -113,3 +113,15 @@ def test_stdio_tests_compare_tokens() -> None:
 def test_stdio_tests_compile_cpp() -> None:
     code = "#include <iostream>\nint main(){long a,b;std::cin>>a>>b;std::cout<<a+b;}"
     assert cb.run_stdio_tests(code, "cpp", [{"input": "4 5", "output": "9"}]) == [True]
+
+
+def test_codebank_benchmark_grades_all_tests() -> None:
+    from evals.codebank import score_one
+    from evals.types import Problem
+
+    p = problem()
+    meta = {k: p[k] for k in ("source", "names", "accept", "verify", "reference")}
+    item = Problem("codebank", "x|stub", "", {**meta, "form": "stub"})
+    good = score_one(item, f"<think>\n\n</think>\n\n```python\n{REFERENCE}```", None)
+    bad = score_one(item, "```python\ndef count_words(text, minimum=1):\n    return 0\n```", None)
+    assert good.passed and not bad.passed and bad.detail["accept"] is False
