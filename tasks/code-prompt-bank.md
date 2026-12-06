@@ -1,0 +1,146 @@
+# Code prompt bank
+
+## Goal
+
+One frozen, model-independent bank of code problems (prompts plus verified tests). Every model
+(0.6B, 4B, later rounds) writes its own answers to it and keeps the ones that pass. It must cover
+every code use the release trains, claims and measures, so code training data is not revisited
+(Philip, 2026-12-05).
+
+## Authorized
+
+- 2026-12-05 (Philip, "Do it, and review the volume and variety"): write this plan, with CPU
+  sampling of candidate sources. No GPU. The pilot and the build each need their own go.
+
+## Done when
+
+- The form pilot has measured yields per form at 0.6B and 4B, and the mix below is revised from them.
+- Stage 1 is built and frozen with a manifest (source revisions, file hashes, licences, splits).
+- The B5 pilot ([plan review](plan-review-0.6b.md)) has its rows.
+
+## State
+
+### Why (2026-12-05)
+
+- Same prompts, same recipe, 2,048 rows ([release-prototype](release-prototype.md), self-answer
+  preflight): 0.6B's own passing answers raised held-out Exercism +6.3 points (CI 3.3 to 9.4) and
+  kept HumanEval+ (-1.2) and MBPP+ skill (47.3 vs 49.1 where named right); R1's answers lowered
+  both. Every prompt had a starter stub, and naming broke on MBPP (97 misses vs 58).
+- So: answers come from the student, prompts carry the variety, and the tests are what make
+  answers trustworthy. Prompts and tests are reusable across models and rounds; answers are not.
+  This is BitDraft's write-bank route plus a verifier.
+
+### Pipeline
+
+1. Collect prompts from admitted sources (below), keeping source, revision and licence per row.
+2. Normalize each to a canonical task (description, interface, examples). Dedupe on normalized
+   text and near-duplicates. Assign families (seed function, stub name or statement). Drop
+   anything sharing a 13-gram or an entry-point name with an eval set (HumanEval+, MBPP+,
+   Code2Bench-2509, the LiveCodeBench window, dev sets). Cap each family at 1% of the bank.
+3. Tests: Qwen3-14B without thinking writes 8 asserts from the canonical task. An assert is kept
+   only if an independent reference passes it: the source's own answer (R1 for Exercism,
+   Qwen2.5-Coder at score 1.0 for OCI, StarCoder2 for self-oss-instruct), or the source's real
+   tests for contest problems. A problem needs at least 4 kept asserts, split into accept tests and
+   verify tests (plan review B2). Sandbox limits: 1 GB, 5 seconds per assert.
+4. Render forms with templates, no model (table below). A seeded hash assigns each problem
+   its form; 5% get two forms for paired diagnostics.
+5. Split by family: dev 300, held-out 1,000 (reported per form), confirmation 1,000, rest train.
+6. Per model: 4 samples without thinking (temperature 0.7, top_p 0.8, top_k 20). Accept on accept
+   tests; report agreement with verify tests. Keep up to 2 distinct passing answers per problem.
+   Problems the model always solves are capped at 25% of rows (they teach little).
+7. Later rounds resample the same bank from the trained model; teacher answers for problems the
+   student never solves can be tested on the same bank without new prompts.
+
+### Forms (target shares, revised after the pilot)
+
+| Form | Share | Sources | Verifier |
+| --- | --- | --- | --- |
+| F1 starter stub (Exercism style) | 15% | Exercism | asserts |
+| F2 name only in an example assert (MBPP style) | 15% | self-oss-instruct (native), others rendered with one held-back assert | asserts |
+| F3 signature and docstring (HumanEval style) | 15% | all function sources, rendered | asserts |
+| F4 prose naming the function | 15% | self-oss-instruct, OCI `generic` | asserts |
+| F5 prose without a name: the model picks it | 5% | all function sources | asserts against the single public top-level function |
+| F6 class or stateful API | 5% | Exercism classes, self-oss-instruct | asserts with setup |
+| F7 library tasks (numpy, pandas, scipy, scikit-learn, dateutil, regex, stdlib) | 10% | self-oss-instruct, OCI `generic`, tagged by imports | asserts in a venv with Code2Bench's pinned libraries |
+| F8 fix a bug: code with an injected bug that fails a test | 5% | references with mutations | asserts |
+| F9 change existing code from a commit message | 5% | commitpackft self-contained Python files | asserts the new file passes and the old one fails |
+| F10 stdin/stdout program (LiveCodeBench style) | 5% | CodeContests, open-r1/codeforces | their real tests |
+| F11 other languages: C, C++, Bash now; JS/TS, SQL, Rust, Go after toolchain installs | 5% | bank problems translated; tests translated mechanically (MultiPL-E style) | compiled or run tests |
+
+Untested tier, kept separate and never used for the gain: code questions from WildChat and
+oasst2 (explain, review, design, "is code even needed"). These are base answers for replay and
+for the fence decision (plan review B4), sized to the replay need.
+
+### Sources
+
+| Source | Licence | Size | Role |
+| --- | --- | --- | --- |
+| Exercism (Nemotron CP v2) | CC BY 4.0 (exercises MIT) | 60k after decontamination, about 13.8k stub families from 115 seed exercises | F1, F6, renders; to add to the ledger |
+| `bigcode/self-oss-instruct-sc2-exec-filter-50k` | ODC-By (admitted in BitDraft) | 50.6k; seeds are Stack v1 functions; many name the function only in example asserts, some do not name it | F2, F4, F5, F7 |
+| OCI `generic` prompts | CC BY 4.0 (admitted) | large (count at build) | F4, F7; its answers serve only as test references |
+| CodeContests, open-r1/codeforces | CC BY 4.0, ODC-By | about 20k problems with real tests | F10 |
+| commitpackft (Python) | per-file permissive (admitted in BitDraft) | to count | F9 |
+| WildChat-4.8M, oasst2 | ODC-By, Apache 2.0 | large | untested tier |
+
+Excluded: KodCode (non-commercial), UltraData (unnamed generator), TACO/APPS lineage (OCI
+`algorithmic`, Nemotron v2 `code`: contest statements, admitted only by CodeContests match),
+MBPP train (overlaps MBPP+), LeetCode sets (feed LiveCodeBench).
+
+### Volume
+
+Accepted rows needed, distinct problems at about one pass (BitDraft F041: distinct data helped,
+repetition cost up to 21 points):
+
+- B5 pilot at 0.6B: 4k to 8k. Screening grid at 0.6B: up to 30k. 4B comparison and release: up
+  to 50k (screening sets the real number). Held-out splits: 2,300 problems.
+- Measured yield at 0.6B (Exercism): 70% of prompts get tests; 39% of those solved by one of 4
+  samples; 0.27 solved problems per prompt. Of usable problems, 61% never solved, 27% sometimes
+  (1 to 3 of 4), 12% always.
+- At 4B (72% pass@1 on held-out Exercism) most easy problems are always solved; its signal must
+  come from harder forms (F7 to F10). This is the least certain number and the pilot measures it.
+- Size: 150k tested problems. 0.6B then yields about 40k solved problems, above its 30k maximum.
+  4B yields an estimated 50k to 60k rows under the 25% always-solved cap. Available sources exceed
+  150k after dedupe; the family cap keeps Exercism under about a quarter.
+
+GPU cost at measured 5080 rates:
+
+- Tests: 14B at 580 tokens/s, about 2.3 problems/s. 150k problems take about 18 hours; stage 1
+  (40k) about 5.
+- 0.6B answers: 2,750 tokens/s, about 1.9 problems/s. 40k problems take about 6 hours.
+- 4B answers: about 550 tokens/s measured (8 slots); 150k problems would take 90 to 170 hours.
+  So: one screening sample first to skip problems 4B finds trivial, 32 slots, or a rented GPU
+  when the 4B work starts.
+
+### Review: does it cover what we need?
+
+1. B5 endpoint (no-thinking HumanEval+ and MBPP+): F3 and F2 are their exact forms. Per-form
+   held-out scores catch a naming regression like today's before any benchmark run.
+2. Code2Bench-2509, the primary release code benchmark: 163 of its 374 usable tasks need
+   libraries. F7 plus library-using rows elsewhere cover that. The sandbox must provide the same
+   pinned libraries (the host's system Python has no numpy), as a read-only venv.
+3. LiveCodeBench: F10.
+4. Coding-harness realism (release writing scope): F8, F9 and the untested tier.
+5. Other languages: F11 keeps code mode from narrowing to Python. Measuring that needs a
+   MultiPL-E retention check, which the eval plan does not yet include (to add).
+6. Thinking: gain rows are no-thinking (primary endpoint); replay rows in both settings come from
+   the same bank (B5).
+7. Rounds and teacher help use the same prompts and tests, so neither needs a new bank.
+
+Known reasons we could still have to revisit, and what limits each:
+
+- Agentic and multi-turn coding (tool calls, repository sessions) is out: the renderer is
+  single-turn (plan review C7). If the release ever claims it, that is new data (SWE-rebench
+  trajectories, admitted in BitDraft). This is the one real gap, by scope.
+- Self-answers only sharpen (gain bounded by what 4 samples find). More needs teacher answers,
+  which this bank can verify. That means new answers, not new prompts.
+- False accepts from 14B-written tests: the verify split measures them; contest and commit forms
+  have independent tests as an anchor.
+
+## Next
+
+Form pilot (needs a go, about 2 GPU-hours): 300 problems per form (about 3,300), tests plus 4
+samples each from 0.6B and 4B. It measures per form: test yield, solve rates, the difficulty band,
+verify agreement, throughput. A form with test yield under 40% or verify agreement under 90% is
+redesigned or dropped. Then stage 1 (about 11 GPU-hours, overnight): 40k problems with tests and
+0.6B answers, which feed the B5 pilot. Before the build: add Exercism, CodeContests and
+open-r1/codeforces to [data licences](../docs/data-licences.md), and pin source revisions.

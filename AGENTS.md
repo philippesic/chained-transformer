@@ -17,7 +17,7 @@ elsewhere without asking.
 - [Development](docs/development.md): environment, check lanes, GPU sharing, conventions.
 - [Data](docs/data.md): the data pipeline step by step, mix policies and every output field.
 - [Data licences](docs/data-licences.md): which training sources are admitted, held or excluded, and attribution duties.
-- [Tasks](tasks/README.md): unfinished-work convention. Active: [first experiment](tasks/first-experiment.md); [release prototype](tasks/release-prototype.md) (planning); [cloud/harness runbook](tasks/runbook-cloud-harness.md) for its first GPU runs.
+- [Tasks](tasks/README.md): unfinished-work convention. Active: [first experiment](tasks/first-experiment.md); [release prototype](tasks/release-prototype.md) (planning); [code prompt bank](tasks/code-prompt-bank.md) (planned, no go yet); [cloud/harness runbook](tasks/runbook-cloud-harness.md) for its first GPU runs.
 - [FINDINGS](FINDINGS.md): index of results in `results/`.
 
 ## Code map

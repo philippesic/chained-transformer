@@ -408,6 +408,10 @@ Every element of the 0.6B comparison audited after the grading correction. Verdi
 run until one controlled 0.6B code pilot (verified data that beats the student; routed vs plain
 with replay on identical rows) shows a real gain. Waits on Philip's go and the decisions below.
 
+Code data (Philip, 2026-12-05): code training data comes from one prompt bank with verified
+tests, answered by each model itself (BitDraft-style), sized so it is not revisited:
+[code prompt bank](code-prompt-bank.md). Next there: the form pilot, waiting on a go.
+
 Decisions for Philip (new tonight):
 
 1. Code track: OCI code training lowers Qwen3-4B's HumanEval+ and thinking leaves no room after
