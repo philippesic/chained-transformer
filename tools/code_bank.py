@@ -14,6 +14,7 @@ from chained_transformer import code_bank as cb
 from evals.sandbox import parallel_map
 
 ROOT = Path("artifacts/code-bank")
+BANK = {"problems": "problems.jsonl"}
 EXERCISM_POOL = Path("artifacts/data-audit/option2/pool.jsonl")
 EXERCISM_HELDOUT = Path("artifacts/exercism-check/eval.jsonl")
 SELF_OSS = ("bigcode/self-oss-instruct-sc2-exec-filter-50k", "data/train-00000-of-00001.parquet")
@@ -89,7 +90,7 @@ def collect(a: argparse.Namespace) -> None:
 
 
 def problems() -> dict[str, cb.Problem]:
-    return {p["id"]: p for p in cb.jsonl(ROOT / "problems.jsonl")}
+    return {p["id"]: p for p in cb.jsonl(ROOT / BANK["problems"])}
 
 
 def select(a: argparse.Namespace) -> None:
@@ -103,6 +104,8 @@ def select(a: argparse.Namespace) -> None:
         chosen += (ROOT / "selections" / f"{base}.txt").read_text().split()
     have = Counter(allp[i]["source"] for i in chosen)
     taken = set(chosen)
+    for base in a.exclude:
+        taken |= set((ROOT / "selections" / f"{base}.txt").read_text().split())
     for p in pool:
         if p["id"] not in taken and have[p["source"]] < want.get(p["source"], 0):
             chosen.append(p["id"])
@@ -442,6 +445,7 @@ def build_slice(a: argparse.Namespace) -> None:
 
 def cli() -> None:
     ap = argparse.ArgumentParser(prog="tools.code_bank")
+    ap.add_argument("--problems", default="problems.jsonl", help="bank file under the root")
     sub = ap.add_subparsers(required=True)
     c = sub.add_parser("collect")
     c.add_argument("--oci-shards", type=int, nargs="+", default=[0, 1, 2, 3, 48, 49])
@@ -455,6 +459,7 @@ def cli() -> None:
     s.add_argument("--per-source", required=True)
     s.add_argument("--split", default="train")
     s.add_argument("--include", nargs="*", default=[])
+    s.add_argument("--exclude", nargs="*", default=[])
     s.add_argument("--seed", type=int, default=1)
     s.set_defaults(fn=select)
     t = sub.add_parser("tests-jobs")
@@ -500,6 +505,7 @@ def cli() -> None:
     sl.add_argument("--seed", type=int, default=5)
     sl.set_defaults(fn=build_slice)
     a = ap.parse_args()
+    BANK["problems"] = a.problems
     a.fn(a)
 
 
