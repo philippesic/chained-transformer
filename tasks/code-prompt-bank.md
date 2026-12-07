@@ -133,6 +133,10 @@ every code use the release trains, claims and measures, so code training data is
    plain +1.1; both +5 to +6 on the bank's own held-out). (a) still runs: its tests are
    model-independent and serve every route, including teacher answers on the bank. (b) onward
    waits for Philip.
+8. (a) done 2026-12-07: 32,994 Exercism problems (`selections/ex4b.txt`, from
+   `problems-full.jsonl`), tests in 3h45m at 580 tokens/s; 67% usable (22,011, mean 4.8 kept
+   asserts, 18,465 with a bug mutant) in `validated-ex4b.jsonl`. With stage 1, about 28.6k usable
+   Exercism problems are ready for (b).
 
 ### Pipeline
 
@@ -246,7 +250,7 @@ Waiting on Philip:
 
 1. B5 pilot ran (2026-12-07, [results/b5-pilot](../results/b5-pilot/result.md)): stage 1
    self-answers gain on the bank's held-out but not on HumanEval+ and MBPP+. Philip decides the
-   next code step; the 4B stage's sampling waits on it (its tests, step (a), are running).
+   next code step; the 4B stage's sampling waits on it (its tests, step (a), are done).
 2. Library tasks: choose a source (mined permissive library functions, or open-model tasks around
    library APIs with an independent reference); the current bank cannot reach 10%.
 3. 4B stage: all contest problems in C++ and Python with a 6k token cap, Exercism weighted up;
