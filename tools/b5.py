@@ -197,6 +197,86 @@ def compare(a: argparse.Namespace) -> None:
             print(arm, bench, " ".join(f"{k}={v:.1f}" for k, v in res.items()))
 
 
+FORMS = ("stub", "assert_example", "docstring", "prose_named", "prose_unnamed", "bugfix")
+RETENTION = (("math-plain", "math500"), ("math-think", "math500"), ("he-think", "humanevalplus"))
+
+
+def retention_scores(run: Path) -> dict[str, float]:
+    out = {}
+    for sub, bench in RETENTION:
+        for k, v in per_problem(run / "retention" / sub / bench / "scores.jsonl").items():
+            out[f"{sub}:{k}"] = v
+    return out
+
+
+def lengths(run: Path) -> dict[str, dict[str, float]]:
+    out = {}
+    for sub, bench in RETENTION:
+        rows = cb.jsonl(run / "retention" / sub / bench / "scores.jsonl")
+        cap = 4096 if sub == "math-plain" else 8192
+        out[sub] = {
+            "mean_tokens": sum(r["new_tokens"] for r in rows) / len(rows),
+            "cap_hits": sum(r["new_tokens"] >= cap for r in rows),
+            "code_token_answers": sum(r["tokens_by_mode"]["code"] > 0 for r in rows),
+        }
+    return out
+
+
+def summary(a: argparse.Namespace) -> None:
+    runs = ROOT / "runs"
+    base = runs / "base"
+    out: dict[str, Any] = {"dev": {}, "arms": {}}
+    base_dev = per_problem(base / "dev/codebank/scores.jsonl")
+    out["dev"]["base"] = 100 * sum(base_dev.values()) / len(base_dev)
+    for d in sorted(runs.glob("*-*")):
+        out["dev"][d.name] = paired(base_dev, per_problem(d / "dev/codebank/scores.jsonl"))
+    base_primary: dict[str, dict[str, float]] = {
+        b: per_problem(ROOT / "base-s4" / b / "scores.jsonl") for b in ("humanevalplus", "mbppplus")
+    }
+    base_held = per_problem(base / "heldout/codebank/scores.jsonl", "prompt")
+    base_ret = retention_scores(base)
+    out["base_lengths"] = lengths(base)
+    for arm in a.arms:
+        run = runs / arm
+        res: dict[str, Any] = {}
+        pooled_b: dict[str, float] = {}
+        pooled_r: dict[str, float] = {}
+        for bench, b in base_primary.items():
+            r = per_problem(run / "primary" / bench / "scores.jsonl")
+            res[bench] = paired(b, r)
+            pooled_b.update(b)
+            pooled_r.update(r)
+        res["primary"] = paired(pooled_b, pooled_r)
+        held = per_problem(run / "heldout/codebank/scores.jsonl", "prompt")
+        by_problem = per_problem(run / "heldout/codebank/scores.jsonl")
+        res["heldout"] = paired(per_problem(base / "heldout/codebank/scores.jsonl"), by_problem)
+        res["heldout_by_form"] = {
+            f: paired(
+                {k: v for k, v in base_held.items() if k.endswith("|" + f)},
+                {k: v for k, v in held.items() if k.endswith("|" + f)},
+            )
+            for f in FORMS
+        }
+        ret = retention_scores(run)
+        res["retention"] = {
+            sub: paired(
+                {k: v for k, v in base_ret.items() if k.startswith(sub)},
+                {k: v for k, v in ret.items() if k.startswith(sub)},
+            )
+            for sub, _ in RETENTION
+        }
+        res["retention"]["pooled"] = paired(base_ret, ret)
+        res["lengths"] = lengths(run)
+        out["arms"][arm] = res
+    r0, r1 = (per_problem(runs / x / "heldout/codebank/scores.jsonl") for x in a.arms)
+    out["heldout_second_minus_first"] = paired(r0, r1)
+    out["replay"] = json.loads((ROOT / "slice-replay.json").read_text())
+    Path(a.out).write_text(json.dumps(out, indent=1) + "\n")
+    print(
+        json.dumps(out["arms"][a.arms[0]]["primary"]), json.dumps(out["arms"][a.arms[1]]["primary"])
+    )
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(prog="tools.b5")
     sub = ap.add_subparsers(required=True)
@@ -217,6 +297,10 @@ def main() -> None:
     c.add_argument("--arms", nargs="+", required=True)
     c.add_argument("--benchmarks", nargs="+", default=["codebank"])
     c.set_defaults(fn=compare)
+    m = sub.add_parser("summary")
+    m.add_argument("--arms", nargs=2, default=["routed-3e-5", "plain-1e-5"])
+    m.add_argument("--out", default="results/b5-pilot/summary.json")
+    m.set_defaults(fn=summary)
     a = ap.parse_args()
     a.fn(a)
 
