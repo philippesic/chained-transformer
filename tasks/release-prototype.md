@@ -407,6 +407,12 @@ Follow-ups after Philip's "fine sure" (2026-12-04 about 01:00):
 
 ## Next
 
+B5 pilot (2026-12-07): failed its go condition; self-answers gain on the bank (+5.7 routed,
++6.9 plain) but not on HumanEval+ and MBPP+ (+0.5, +1.1). Decision for Philip: why no transfer,
+and which next code step (benchmark-like bank problems, stronger-model answers verified on the
+bank, or a different code endpoint); plain's replay needs redesign before a comparative claim.
+[results/b5-pilot](../results/b5-pilot/result.md).
+
 0.6B plan review (2026-12-05, Claude, reviewed by Astra): [plan-review-0.6b](plan-review-0.6b.md).
 Every element of the 0.6B comparison audited after the grading correction. Verdict: no four-version
 run until one controlled 0.6B code pilot (verified data that beats the student; routed vs plain
@@ -499,6 +505,13 @@ Apache-2.0), deleting `plainlora` and `writing`, buying Ultra.
    Neither arm reaches the bar. The basic-test vs plus-test gap is unchanged in both arms (MBPP+
    6.3 base, 5.5 routed, 6.7 plain), so weak bank tests do not explain it: the gain does not
    transfer from the bank's sources to these benchmarks.
+9. Outcome (2026-12-07): go condition not met; see
+   [results/b5-pilot](../results/b5-pilot/result.md). Bank held-out: routed +5.7 (4.3 to 7.2),
+   plain +6.9 (5.6 to 8.2). Plain retention pooled -7.7 (-12.6 to -2.9), MATH500 with thinking
+   -16.8: its thinking fell from 4,407 to 887 tokens per math answer, matching its replay rows
+   (oasst2 chat, finished under 3,500 tokens, 910 on average), so the plain damage is at least
+   partly this replay's design. Four unselected checkpoints deleted; the two chosen ones and all
+   outputs kept in `artifacts/b5/` (3.6 GB) until the next code step closes.
 
 ### Preflight: 0.6B on its own passing answers (2026-12-05)
 

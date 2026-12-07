@@ -244,9 +244,9 @@ Known reasons we could still have to revisit, and what limits each:
 
 Waiting on Philip:
 
-1. Go for the B5 pilot on `slice-stage1-06b` (plan review B5: base, routed code mode, plain
-   fine-tune with replay, identical rows). Open point for its design: whole-answer loss trains the
-   answers' prose in the plain arm (see the quality note).
+1. B5 pilot ran (2026-12-07, [results/b5-pilot](../results/b5-pilot/result.md)): stage 1
+   self-answers gain on the bank's held-out but not on HumanEval+ and MBPP+. Philip decides the
+   next code step; the 4B stage's sampling waits on it (its tests, step (a), are running).
 2. Library tasks: choose a source (mined permissive library functions, or open-model tasks around
    library APIs with an independent reference); the current bank cannot reach 10%.
 3. 4B stage: all contest problems in C++ and Python with a 6k token cap, Exercism weighted up;

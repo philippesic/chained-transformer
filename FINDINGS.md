@@ -43,3 +43,8 @@
   with a wrong plan fail for both. Room for a code-only upgrade after thinking is about nil.
   HumanEval+ had graded trailing usage blocks instead of solutions; fixed, and two earlier
   results corrected.
+- [B5 pilot: 0.6B on its own verified code answers](results/b5-pilot/result.md) (2026-12-07,
+  5080, one seed): 8,192 self-answers from the code bank raise the bank's held-out problems
+  (routed code mode +5.7, plain with replay +6.9) but not HumanEval+ and MBPP+ (+0.5 and +1.1
+  against a +6 bar). Routed is bit-identical outside code; plain's thinking shrank fivefold
+  (MATH500 with thinking -16.8), probably taught by its short-thinking replay set.
