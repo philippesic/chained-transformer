@@ -495,6 +495,10 @@ Apache-2.0), deleting `plainlora` and `writing`, buying Ultra.
    contains a code token, yet 103 of 125 math answers differ: the mode checkpoint's kernel path
    changes greedy decoding numerically. So these retention intervals measure decode noise; at this
    size they cannot resolve a 3-point margin, and routed retention outside code is structural.
+   Plain 1e-5 primary: 39.4 against 38.3, +1.1 (-1.1 to 3.3; HumanEval+ 0.0, MBPP+ +1.6).
+   Neither arm reaches the bar. The basic-test vs plus-test gap is unchanged in both arms (MBPP+
+   6.3 base, 5.5 routed, 6.7 plain), so weak bank tests do not explain it: the gain does not
+   transfer from the bank's sources to these benchmarks.
 
 ### Preflight: 0.6B on its own passing answers (2026-12-05)
 

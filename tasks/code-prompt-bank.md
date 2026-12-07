@@ -129,6 +129,10 @@ every code use the release trains, claims and measures, so code training data is
    decision in 2 is close and the measurement matters.
 6. Gates: after (b), informative rate at least 18% (pilot 25%) or stop and report. If the B5
    pilot finds neither arm gains, pause at the next step boundary and ask before continuing.
+7. 2026-12-06: the B5 pilot found neither arm gains on HumanEval+ and MBPP+ (routed +0.5,
+   plain +1.1; both +5 to +6 on the bank's own held-out). (a) still runs: its tests are
+   model-independent and serve every route, including teacher answers on the bank. (b) onward
+   waits for Philip.
 
 ### Pipeline
 
