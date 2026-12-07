@@ -483,6 +483,18 @@ Apache-2.0), deleting `plainlora` and `writing`, buying Ultra.
    3e-4 +0.9 (-1.9 to 3.8); plain 3e-6 +3.4 (2.0 to 4.8), 1e-5 +5.7 (3.9 to 7.4), 3e-5 +4.7
    (2.9 to 6.6). Chosen: routed 3e-5 (at the grid's low edge) and plain 1e-5. Base retention:
    MATH500 dev 54.4 without thinking, 64.8 with; HumanEval+ with thinking 42.1 (68 minutes).
+   Routed 3e-5 final: primary (542 problems, 4 samples) 38.8 against 38.3, gain +0.5 (95% CI
+   -1.6 to 2.6; HumanEval+ +3.2, -1.1 to 7.5; MBPP+ -0.7, -3.1 to 1.8): misses the +6 bar, and
+   the interval excludes it. Every MBPP+ answer had a code block (no naming loss this time).
+   Bank held-out (732 problems, new families, 4 samples): +5.7 (4.3 to 7.2), every form gains
+   (stub +4.3, assert example +5.8, docstring +4.1, prose named +4.7, unnamed +8.0, bugfix +13.3).
+   So the gain is real within the bank's sources and does not reach HumanEval+ and MBPP+.
+   Retention (paired, greedy): MATH500 without thinking +2.4 (-4.1 to 8.9), with thinking -2.4
+   (-6.5 to 1.7), HumanEval+ with thinking -1.2 (-6.8 to 4.4); pooled -0.5 (-3.7 to 2.7). The
+   checkpoint's trunk and thinking and answer MLPs are bit-identical to base and no math answer
+   contains a code token, yet 103 of 125 math answers differ: the mode checkpoint's kernel path
+   changes greedy decoding numerically. So these retention intervals measure decode noise; at this
+   size they cannot resolve a 3-point margin, and routed retention outside code is structural.
 
 ### Preflight: 0.6B on its own passing answers (2026-12-05)
 
