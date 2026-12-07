@@ -479,6 +479,10 @@ Apache-2.0), deleting `plainlora` and `writing`, buying Ultra.
    2.1 to 7.0), plain 1e-5 +5.7 (3.9 to 7.4). Routed's gain is mostly bugfix (+14.6) and stub
    (+5.8); docstring +3.7, assert example +1.4, prose named +1.4, unnamed -0.4, so the
    HumanEval+ and MBPP+ forms gain least and the primary bar is at risk.
+   Grid, dev gain per problem (95% CI): routed 3e-5 +5.3 (3.5 to 7.0), 1e-4 +4.5 (2.1 to 7.0),
+   3e-4 +0.9 (-1.9 to 3.8); plain 3e-6 +3.4 (2.0 to 4.8), 1e-5 +5.7 (3.9 to 7.4), 3e-5 +4.7
+   (2.9 to 6.6). Chosen: routed 3e-5 (at the grid's low edge) and plain 1e-5. Base retention:
+   MATH500 dev 54.4 without thinking, 64.8 with; HumanEval+ with thinking 42.1 (68 minutes).
 
 ### Preflight: 0.6B on its own passing answers (2026-12-05)
 
