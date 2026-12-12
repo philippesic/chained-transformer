@@ -15,9 +15,11 @@ misstate a result, introduce a bug in a later code block or derail the next turn
 | Plain | Separate adapter trained and used everywhere | Whether ordinary adaptation can do as well |
 
 Static applies the same update on every token. This avoids rounding from rewriting
-the underlying weights. Plain and Writer start identically, see the same edits,
-and replay the same original responses including the same reasoning tokens.
-Both can be penalized for drifting from the base model's predictions (KL divergence).
+the underlying weights. Plain and Writer start identically and see the same edits
+with the full original reasoning. Both can replay preserved code and tool calls and
+penalize drift from the base model's predictions. Plain also gets these safeguards
+on reasoning, where Writer is already bypassed. [Each span has its own weight
+in the loss](design.md#what-is-learned).
 The [B5 pilot](../results/b5-pilot/result.md) used much shorter reasoning for replay.
 That makes its plain baseline a poor estimate of what a well-tuned one can do.
 
@@ -48,12 +50,13 @@ That makes its plain baseline a poor estimate of what a well-tuned one can do.
 
 ## Score the answers
 
-- **Reader benefit.** Randomize sides. First check each answer for correctness,
-  completeness and compliance. Then ask which helps this reader act. Where only one
-  is usable, it wins. Both failing or equally useful earns half credit each.
-  Report failures alongside preference by audience. The CLI creates development
-  ballots from fixed reasoning. Final ratings need fresh, independently generated
-  answers, with Philip's ratings reported separately.
+- **Reader benefit.** Show all distinct answers to a prompt once in random order.
+  Check each for correctness, completeness and compliance. Rank usable answers by
+  how well they help this reader act, allowing ties. Compare each condition with
+  base. A usable answer beats a failure. Two failures or a tie earn half credit
+  each. Report failures and preference by audience. Review fixed reasoning and
+  end-to-end answers on separate ballots. Final ratings need fresh, independently
+  generated answers, with Philip's ratings reported separately.
 - **Faithful handoff.** Continue the same verified reasoning for each condition.
   Flag altered protected blocks, missing literals and wrong exact answers.
   These guards cannot establish factual correctness. Review the text as well.

@@ -7,12 +7,9 @@ switching adapters. See the [experiment and stopping rules](../docs/experiment.m
 
 ## Authorized
 
-2026-12-11 — Philip approved the repository restart and small workflow rehearsal.
-That work is complete. No training campaign, rental, publication of model weights or
-resumption of the old code bank. The proposed pilot awaits its own go.
-
-2026-12-11 — Philip approved the focused cleanup, fair comparisons, reliable blind review
-and a short 5080 feasibility check. No full training campaign.
+2026-12-11 — Philip approved the restart, CPU rehearsals, focused engineering
+cleanup and a short 5080 feasibility check. A pilot, rental, publication of
+weights or resumption of the old code bank needs a separate decision.
 
 ## Done when
 
@@ -21,36 +18,34 @@ cost and sensitivity. Record a go, revision or stop decision before larger runs.
 
 ## State
 
-- 2026-12-11 — Codex is implementing the readiness changes on main. T3, Tailscale
-  and LAN still cannot reach the 5080. CPU checks can proceed independently.
-
-- 2026-12-03 — Philip chose audience adaptation and blind human preference with a
-  separate correctness check. Use his edits to calibrate an open-weight rewriter.
-  Preserve held-out examples for audit. Formatting counts cannot decide a win.
+- 2026-12-03 — Philip chose audience adaptation, blind preference and a separate
+  correctness check. Use his edits to calibrate an open-weight rewriter. Reserve
+  held-out examples for audit. Formatting counts cannot decide a win.
 - 2026-12-11 — The restart narrows the initial comparison to thinking enabled,
-  a frozen Qwen3 Thinker and a prose-only Writer. Earlier work is
-  [preserved here](../results/history.md). The [protocol](../docs/experiment.md)
-  folds in the local proposal. Its original draft remains in
-  `artifacts/restart/proposal-thinker-writer-decoupling.md` on the 2080 Ti for Philip
-  to compare until the pilot scope is settled.
-- CPU workflow check at `e325561`, Qwen3-0.6B, two synthetic training pairs and
-  two dev prompts, 48-token cap. Writer active on 55 fixed-prefix positions, base on
-  zero. Both failed the strict percentage-only request. All eight end-to-end answers
-  hit the cap. A separate longer diagnostic finished the first answer with extra
-  text and returned no visible follow-up. No evidence of improved writing or
-  GPU readiness. Removed disposable rehearsal files after verification.
-- 2026-12-11 — A fresh environment from cached packages passed the CPU gate.
-  The five external scorer integrations passed separately. A one-token negative
-  control retained all 125 MATH500 development IDs and failed every answer.
-- Owner for the next decision is Philip. No jobs pending. Existing edits and
-  the eight previously reserved audit tasks need verification before reuse.
-  On 2026-12-11 the 5080 timed out over Tailscale and was unreachable over LAN.
-  Its checkout and local material were left untouched.
+  a frozen Qwen3 Thinker and a prose-only Writer. The protocol incorporates the
+  proposal at `artifacts/restart/proposal-thinker-writer-decoupling.md` on the
+  2080 Ti. Keep the draft until the pilot scope is settled. [Earlier work and
+  artifact locations](../results/history.md) remain available.
+- 2026-12-11 — The engineering pass is complete on CPU. The Writer and Plain
+  can train independently. Blind review ranks distinct answers and reports
+  failures by audience. At `9a435b1`, 54 offline tests passed. All four current
+  external grader integrations passed separately. Batched MATH500 generation
+  with a one-token limit retained all 125 dev failures, with zero Writer calls
+  and unchanged output on resume. Disposable outputs were removed.
+- 2026-12-11 — Each arm completed one 4,096-token supervised step on CPU with
+  synthetic reasoning and Qwen3-0.6B snapshot `c1899de289a04d12100db370d81485cdf75e47ca`.
+  Both recorded 140 forward and 140 recomputed adapter calls with finite nonzero
+  gradients. The earlier 48-token rehearsal at `e325561` capped all eight
+  end-to-end answers. A longer diagnostic yielded no visible follow-up. There
+  is no evidence of better writing or 4B GPU feasibility.
+- 2026-12-11 — The 5080 was offline in T3, timed out over Tailscale and had no
+  LAN route. No jobs pending. Its checkout and editing material remain unverified.
+  Philip owns the writing target and pilot decision.
 
 ## Next
 
-Review a small set of paired answers with Philip, starting with the earlier 26-task
-editing set if available. Check the reported prompt drift on tasks 13 and 23.
-Keep only verified, thinking-enabled material. Before any costly run, establish
-that the rating method rejects fluent mistakes, measure realistic completion
-lengths and check 4B memory and time on the 5080.
+Review about 20 paired examples with Philip. When the 5080 is reachable, check
+the prior 26-task editing set for provenance, thinking and prompt drift on tasks
+13 and 23. Preserve the eight audit tasks. Test whether the rubric rejects fluent
+mistakes. Measure realistic lengths and run the [short 4B check](../docs/development.md#short-5080-feasibility-check)
+on the 5080 before proposing a training budget.

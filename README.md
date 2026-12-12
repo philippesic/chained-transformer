@@ -16,8 +16,9 @@ removed unwanted formatting and damaged task performance. We judge the finished 
 
 ## Where things stand
 
-The training and comparison workflow has been exercised on CPU. The research question
-is open. [Current task](tasks/writer.md) · [Experiment and decision rules](docs/experiment.md)
+The next step is to review paired answers with Philip. Training, comparison and blind
+rating work on CPU. We still need to measure Qwen3-4B memory on the 5080 and test
+whether people prefer the results. [Current task](tasks/writer.md) · [Experiment and decision rules](docs/experiment.md)
 · [Prior findings](FINDINGS.md)
 
 ## Try the workflow
@@ -38,5 +39,5 @@ Use a fresh output directory each time.
 
 Read `summary.json` for completion, preserved content and adapter use. For blind review,
 look only at `ballots.jsonl` until rating is done. [Development](docs/development.md)
-covers pretrained weights, rating, benchmark checks and recovery.
+covers independent training, rating, benchmark checks and recovery.
 [Design](docs/design.md) explains exactly where the switch happens.

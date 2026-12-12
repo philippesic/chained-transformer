@@ -40,8 +40,10 @@ The default changes the attention query and output projections plus three feed-f
 projections. `mlp` uses only the latter. `all` adds attention keys and values.
 The base control bypasses the update. A mixed forward pass computes an update and
 selects it only at active positions. Counters distinguish module calls from active
-positions. One session runs at a time. Concurrent calls and gradient checkpoint
-recomputation are outside this implementation.
+positions. A batch can mix reasoning and prose. Each row has its own tracker.
+Run one batch at a time because the layers share a routing mask. Activation
+checkpointing saves that mask for each layer and restores it during backward
+recomputation.
 
 [Pairs](../chained_transformer/data.py) provide the user prompt, inner reasoning,
 original and revised answers. The renderer surrounds the reasoning with Qwen3 tags
@@ -50,17 +52,25 @@ answers share one encoded prefix. Reject empty reasoning, injected chat markers,
 altered fenced blocks or tool calls, lost required strings and cross-split tasks.
 These checks do not verify source rights, semantic equivalence or duplicate paraphrases.
 
-[Training](../chained_transformer/train.py) uses prose targets for both methods.
-The supervised objective learns the revision. Direct preference optimization (DPO)
-rewards the revision relative to the original, using the frozen base as reference.
-An unchanged pair uses supervised learning. Replay and the optional KL penalty cover
-the original assistant response, including thinking and code. These auxiliary losses
-are separate from the prose objective. Gradients can pass through later frozen
-computations to earlier Writer choices. One row is one optimizer step. Long contexts
-can exhaust memory because the losses materialize vocabulary scores.
+[Training](../chained_transformer/train.py) learns the revised prose. The supervised
+objective never asks the model to reproduce rejected wording. Optional direct
+preference optimization uses the difference in sequence log probabilities relative
+to the frozen base. Unchanged pairs still use supervision.
 
-[The runner](../chained_transformer/__main__.py) trains the two adapters from the
-same initialization, saves only trainable weights, and reloads the checkpoints for
-[the four conditions](experiment.md). [Runtime](../chained_transformer/runtime.py)
-owns that mapping. Checks cover cached versus full predictions, bypassed controls,
-frozen prefixes, save and reload, protected content and blinded grading.
+Replay rewards predicting preserved tokens. The KL penalty discourages drifting from
+the base distribution on those tokens. Both use the revised context and average
+separately over protected spans after the handoff and over initial reasoning.
+Only Plain needs the initial reasoning term. Writer has no active weights there.
+After the handoff, even frozen computations can carry gradients back to earlier
+Writer choices. This distinction keeps long reasoning from diluting the code signal.
+
+Supervised training uses one trainable forward pass per row. With KL enabled,
+a frozen pass supplies reference states. The output layer scores at most 128
+positions at once and recomputes those scores during backward. Preference training
+also keeps a graph for the rejected answer and needs its own memory check.
+
+[The runner](../chained_transformer/__main__.py) shuffles rows by seed, accumulates
+gradients over a configurable number of examples and reports development loss on
+revised prose each epoch. [Comparison](../evals/compare.py) reloads one checkpoint
+at a time. [Runtime](../chained_transformer/runtime.py) maps the four conditions to
+weights and routing and identifies reusable predictions.

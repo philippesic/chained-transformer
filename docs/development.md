@@ -37,7 +37,9 @@ The tiny default never needs model downloads.
 ### Bring a reviewed pair
 
 Use [the examples](../examples/pairs.jsonl) as a schema for `--data PATH`.
-Each line is a JSON object. Keep all phrasings of one task in one split.
+Each line is a JSON object. Include both audiences in the same split for every task.
+Check the schema, preserved content and split boundaries without loading weights
+with `uv run --locked python -m chained_transformer.data examples/pairs.jsonl`.
 
 | Field | Meaning |
 |---|---|
@@ -49,23 +51,51 @@ Each line is a JSON object. Keep all phrasings of one task in one split.
 | `exact` | Optional complete answer after trimming whitespace, for strict format requests. |
 | `followup`, `followup_exact` | Optional second request and expected visible answer. Supply together. |
 
+### Tune the adapters independently
+
+The default command trains both with the same settings and compares them. To vary
+one method at a time, use separate runs. This example uses the tiny model.
+
+```sh
+export OMP_NUM_THREADS=2
+uv run --locked python -m chained_transformer --arm writer --accumulate 2 --out artifacts/writer
+uv run --locked python -m chained_transformer --arm plain --accumulate 2 --lr 0.0001 --out artifacts/plain
+uv run --locked python -m evals.compare --writer artifacts/writer --plain artifacts/plain \
+  --limit 16 --cache artifacts/dev-cache --out artifacts/comparison
+```
+
+Supply the same `--data` to all three commands for your own pairs. Match the model
+snapshot, training device, seed, rank and target layers. Each arm can have its own
+learning rate, epochs, replay and KL weights. Give them the same tuning budget.
+Comparison defaults to CPU. Use `--device cuda` on the 5080.
+
+Each training directory contains `manifest.json`, adapter weights and `losses.json`
+with per-epoch training loss and dev prose negative log likelihood. Keep a clean
+Git revision and an immutable model snapshot for reproducibility. Restart interrupted
+training in a new directory. There is no optimizer resume.
+
 ### Inspect outputs
 
-The run directory contains the settings and source identity in `manifest.json`,
-losses, two adapter files, answers and a summary. A clean Git revision and immutable
-model snapshot are needed to reproduce a run. Use a new directory after an interruption.
-There is no optimizer resume. A missing summary means the comparison did not finish.
+A comparison generates both fixed-reasoning and end-to-end answers. For end-to-end
+ballots add `--ballots end-to-end`. Use a fresh `--out` and the same `--cache` to
+recover an interrupted comparison or reuse unchanged answers. The cache keys include
+the data, model path, applicable adapter weights, device, decoding settings and
+source code. Keep it private and discard it after the development comparison.
+Check `reused` in `answers.jsonl`. A missing `summary.json` means the run is incomplete.
 
 `active` counts positions where the adapter was applied. `calls` counts actual linear
 layer calls through the adapter. Zero is expected for base and when a Writer run
 never finishes thinking. `intact` checks completion, literals, protected blocks and
 any exact constraint. Read failed rows and stop reasons in `answers.jsonl`. Follow-up
 totals include failed first turns. No second turn is attempted in that case.
+The second turn has separate activity counters and retains the first turn's
+reasoning in the cache. Treat it as a cache continuity check.
 
 ### Blind review
 
 Work only from the ballots until the ratings are saved. The first command resumes
-from the last completed pair. Use one ratings file per person and run.
+at the first unrated prompt. Use one ratings file per person and ballot set.
+Older two-answer ballots need to be regenerated.
 
 ```sh
 run=artifacts/writer-check
@@ -73,9 +103,12 @@ uv run --locked python -m evals.rate "$run/ballots.jsonl" "$run/my-ratings.jsonl
 uv run --locked python -m evals.review "$run/key.json" "$run/my-ratings.jsonl"
 ```
 
-Each candidate is compared with base after the same reasoning. The report groups
-the two phrasings by task and resamples tasks for a descriptive 95% interval.
-One task cannot give an interval. The demo ballots illustrate the format only.
+Mark each distinct answer usable or failed. Rank usable answers with 1 best.
+Ties are allowed. Choose `redo` before saving to correct a mistake or `skip`
+to defer a prompt. Run the first command again to finish skipped prompts.
+The report compares each method with base after applying automatic checks,
+breaks out failures by audience and resamples whole tasks for a descriptive
+95% interval. A single task cannot give an interval.
 
 ### Technical checks
 
@@ -84,11 +117,17 @@ and preserves failed rows. `evals.run` checks the exact set of IDs before gradin
 For a small plumbing test using the tiny model from the README, use a one-token cap.
 
 ```sh
-OMP_NUM_THREADS=2 uv run --locked python -m evals.predict artifacts/demo writer math500 artifacts/demo/math.jsonl --limit 1
-uv run --locked python -m evals.run math500 artifacts/demo/math.jsonl artifacts/demo/math-grades
+OMP_NUM_THREADS=2 uv run --locked python -m evals.predict artifacts/demo writer math500 artifacts/demo/math.jsonl --limit 1 --batch-size 4 --device cpu
+uv run --locked python -m evals.run math500 artifacts/demo/math.jsonl artifacts/demo/math-grades --workers 2
 ```
 
-Expect zero passes. Supported development sets are MATH500, HumanEval+ and IFEval.
+Expect zero passes. To continue interrupted generation, repeat the prediction
+command with `--resume`. Keep the checkpoint, prompts, order, device, batch size,
+token limit and decoder unchanged. Recovery checks completed rows and repeats
+the last partial batch. Each row records its stop reason, thinking length and
+adapter use. The grader can parallelize math and code checks with `--workers`.
+
+Supported development sets are MATH500, HumanEval+ and IFEval.
 IFBench has only final IDs. For externally generated answers use one JSON object per
 line with `task_id`, `response` including the reasoning terminator, and boolean
 `finished`. A cap hit is a failure. Do not inspect final rows during development.
@@ -106,6 +145,23 @@ On the 2080 Ti use only the `ct` group. Never disturb ShaderLOD's `gpu` group.
 Use jobwatch for jobs longer than a few minutes and preflight before about one
 GPU-hour or overnight. A GPU pilot needs a separate go and measurements at real
 sequence lengths. The CPU rehearsal does not establish 4B feasibility.
+
+### Short 5080 feasibility check
+
+After checking GPU and queue availability, use the locally cached Qwen3-4B
+snapshot. Run each command in its own process to measure a single supervised
+optimizer step with synthetic reasoning, replay and KL.
+
+```sh
+uv run --locked python -m tools.feasibility --device cuda --tokens 4096 --arm writer
+uv run --locked python -m tools.feasibility --device cuda --tokens 4096 --arm plain
+```
+
+Record peak allocated and reserved bytes, time, gradient norm and forward and
+backward adapter calls. Check headroom before trying 8,192 tokens. A single
+step cannot establish sustained throughput or the cost of preference training.
+
+## Record keeping
 
 Record large local files in the active task with purpose and disposal conditions.
 After a formal experiment, use close-results to verify the evidence, record failures
