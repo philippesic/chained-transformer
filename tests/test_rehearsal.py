@@ -11,7 +11,7 @@ from chained_transformer.data import read_pairs
 from evals import math500
 from evals.predict import predict
 from evals.rate import rate
-from evals.review import intact, summarize
+from evals.review import Answer, intact, summarize, write_ballots
 from evals.run import grade
 from evals.types import Loaded, Problem
 
@@ -35,30 +35,19 @@ def test_full_rehearsal(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None
             assert row["active"] == row["processed"]
     key = json.loads((out / "key.json").read_text())
     ballots = [json.loads(s) for s in (out / "ballots.jsonl").read_text().splitlines()]
-    assert len(key) == len(ballots) == 6
-    assert all("arm" not in b and "candidate" not in b for b in ballots)
-    replies = iter(["y", "n", "a"] * 6)
-    monkeypatch.setattr("builtins.input", lambda _: next(replies))
-    for _ in range(2):
+    assert len(key) == len(ballots) == 2
+    assert all(set(b) == {"id", "prompt", "audience", "answers"} for b in ballots)
+    assert all(len(set(b["answers"])) == len(b["answers"]) for b in ballots)
+    replies = iter(["redo", "skip", "save", "save"])
+    monkeypatch.setattr("builtins.input", lambda q: "n" if "compliant" in q else next(replies))
+    for _ in range(3):
         rate(out / "ballots.jsonl", out / "ratings.jsonl")
     rated = [json.loads(line) for line in (out / "ratings.jsonl").read_text().splitlines()]
-    assert len(rated) == 6 and summarize(key, rated)["plain"]["failures"] == 2
-    with pytest.raises(ValueError, match="correctness"):
+    assert len(rated) == 2 and summarize(key, rated)["plain"]["failures"] == 2
+    with pytest.raises(ValueError, match="rank"):
         summarize(key, ballots)
     with pytest.raises(ValueError, match="exactly once"):
-        summarize(key, ballots[:-1])
-    for ballot in ballots:
-        entry = key[ballot["id"]]
-        ballot.update(correct_a=True, correct_b=True, better=entry["candidate"])
-        entry["intact_a"] = entry["intact_b"] = True
-        if entry["arm"] == "static":
-            entry["intact_" + entry["candidate"]] = False
-        if entry["arm"] == "plain":
-            ballot["correct_" + entry["candidate"]] = False
-    scores = summarize(key, ballots)
-    assert scores["writer"]["credit_vs_base"] == 1
-    for arm in ("static", "plain"):
-        assert scores[arm]["credit_vs_base"] == 0 and scores[arm]["failures"] == 2
+        summarize(key, rated[:-1])
     summary = json.loads((out / "summary.json").read_text())
     assert summary["writer end-to-end"]["finished"] == 0
     assert summary["writer end-to-end"]["followup_total"] == 1
@@ -127,3 +116,21 @@ def test_independent_training_and_compare(tmp_path: Path, monkeypatch: pytest.Mo
     manifest.write_text(json.dumps(config))
     with pytest.raises(SystemExit):
         compare()
+
+
+def test_distinct_blind_answers_share_ranks_and_gate_failures(tmp_path: Path) -> None:
+    row = read_pairs(Path("examples/pairs.jsonl"))[0]
+    answers = {
+        k: Answer(v, True, k != "static", 1, 0, 0, "turn_end", None, None, None, None)
+        for k, v in dict(base="same", writer="best", static="wrong", plain="same").items()
+    }
+    write_ballots(tmp_path, [(row, answers)], 42)
+    ballot = json.loads((tmp_path / "ballots.jsonl").read_text())
+    assert sorted(ballot["answers"]) == ["best", "same", "wrong"]
+    key = json.loads((tmp_path / "key.json").read_text())
+    ranks = [2 if text == "same" else 1 for text in ballot["answers"]]
+    report = summarize(key, [dict(id=ballot["id"], ranks=ranks)])
+    assert report["writer"]["credit_vs_base"] == 1
+    assert report["plain"]["credit_vs_base"] == 0.5
+    assert report["static"]["credit_vs_base"] == 0
+    assert report["static"]["by_audience"]["newcomer"]["failures"] == 1

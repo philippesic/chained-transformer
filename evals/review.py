@@ -45,32 +45,18 @@ def write_ballots(out: Path, cases: list[tuple[Pair, dict[str, Answer]]], seed: 
     ballots = []
     key = {}
     for row, answers in cases:
-        for arm in ("writer", "static", "plain"):
-            sides = ["base", arm]
-            rng.shuffle(sides)
-            a, b = (answers[name] for name in sides)
-            identity = json.dumps([row.task, row.audience, row.prompt, sides, a.text, b.text, seed])
-            uid = hashlib.sha256(identity.encode()).hexdigest()[:20]
-            ballots.append(
-                dict(
-                    id=uid,
-                    prompt=row.prompt,
-                    audience=row.audience,
-                    a=a.text,
-                    b=b.text,
-                    correct_a=None,
-                    correct_b=None,
-                    better=None,
-                )
-            )
-            key[uid] = dict(
-                task=row.task,
-                audience=row.audience,
-                arm=arm,
-                candidate="ab"[sides.index(arm)],
-                intact_a=a.intact,
-                intact_b=b.intact,
-            )
+        texts = list(dict.fromkeys(a.text for a in answers.values()))
+        rng.shuffle(texts)
+        slots = {arm: texts.index(a.text) for arm, a in answers.items()}
+        identity = json.dumps([row.task, row.audience, row.prompt, texts, slots, seed])
+        uid = hashlib.sha256(identity.encode()).hexdigest()[:20]
+        ballots.append(dict(id=uid, prompt=row.prompt, audience=row.audience, answers=texts))
+        key[uid] = dict(
+            task=row.task,
+            audience=row.audience,
+            slots=slots,
+            intact={name: a.intact for name, a in answers.items()},
+        )
     rng.shuffle(ballots)
     (out / "ballots.jsonl").write_text(
         "".join(json.dumps(b, ensure_ascii=False) + "\n" for b in ballots)
@@ -85,26 +71,36 @@ def summarize(key: dict[str, Any], ratings: list[dict[str, Any]]) -> dict[str, A
     failures: dict[str, int] = defaultdict(int)
     base_failures: dict[str, int] = defaultdict(int)
     audience_scores: dict[str, dict[str, list[float]]] = defaultdict(lambda: defaultdict(list))
+    failures_by_audience: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
+    base_by_audience: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
     for rating in ratings:
         item = key[rating["id"]]
-        side = item["candidate"]
-        if rating["better"] not in ("a", "b", "tie") or any(
-            type(rating["correct_" + s]) is not bool for s in "ab"
+        audience = item["audience"]
+        slots = item["slots"]
+        ranks = rating.get("ranks")
+        if (
+            not isinstance(ranks, list)
+            or len(ranks) != len(set(slots.values()))
+            or any(
+                x is not None and (type(x) is not int or not 1 <= x <= len(ranks)) for x in ranks
+            )
         ):
-            raise ValueError(f"{rating['id']}: fill both correctness flags and better (a/b/tie)")
-        usable = {s: item["intact_" + s] and rating["correct_" + s] for s in "ab"}
-        if not usable["b" if side == "a" else "a"]:
-            base_failures[item["arm"]] += 1
-        if not usable[side]:
-            failures[item["arm"]] += 1
-        if usable["a"] != usable["b"]:
-            score = float(usable[side])
-        elif not usable["a"] or rating["better"] == "tie":
-            score = 0.5
-        else:
-            score = float(rating["better"] == side)
-        grouped[item["arm"]][item["task"]].append(score)
-        audience_scores[item["arm"]][item["audience"]].append(score)
+            raise ValueError(f"{rating['id']}: supply a rank or null for every distinct answer")
+
+        ranking = {
+            name: (ranks[i] if item["intact"][name] and ranks[i] is not None else len(ranks) + 1)
+            for name, i in slots.items()
+        }
+        base = ranking["base"]
+        for arm in ("writer", "plain", "static"):
+            candidate = ranking[arm]
+            failures[arm] += int(candidate > len(ranks))
+            base_failures[arm] += int(base > len(ranks))
+            failures_by_audience[arm][audience] += int(candidate > len(ranks))
+            base_by_audience[arm][audience] += int(base > len(ranks))
+            score = 0.5 if candidate == base else float(candidate < base)
+            grouped[arm][item["task"]].append(score)
+            audience_scores[arm][audience].append(score)
     report = {}
     for arm, tasks in grouped.items():
         means = [mean(v) for v in tasks.values()]
@@ -119,7 +115,15 @@ def summarize(key: dict[str, Any], ratings: list[dict[str, Any]]) -> dict[str, A
             failures=failures[arm],
             base_failures=base_failures[arm],
             credit_vs_base=mean(means),
-            by_audience={k: mean(v) for k, v in audience_scores[arm].items()},
+            by_audience={
+                k: dict(
+                    credit_vs_base=mean(v),
+                    pairs=len(v),
+                    failures=failures_by_audience[arm][k],
+                    base_failures=base_by_audience[arm][k],
+                )
+                for k, v in audience_scores[arm].items()
+            },
             task_bootstrap_95=interval,
         )
     return report

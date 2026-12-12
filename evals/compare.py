@@ -66,6 +66,7 @@ def compare(
     out: Path,
     limit: int,
     seed: int,
+    ballot_mode: str = "handoff",
 ) -> None:
     groups: dict[tuple[str, bool], list[Answer]] = defaultdict(list)
     cases: list[tuple[Pair, dict[str, Answer]]] = [(r, {}) for r in dev]
@@ -76,7 +77,7 @@ def compare(
                 for handoff in (True, False):
                     result = answer(model, tok, row, route, limit, handoff)
                     groups[arm, handoff].append(result)
-                    if handoff:
+                    if handoff == (ballot_mode == "handoff"):
                         answers[arm] = result
                     record = dict(
                         task=row.task,
@@ -115,6 +116,7 @@ def main() -> None:
     parser.add_argument("--data", type=Path, default=Path("examples/pairs.jsonl"))
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--limit", type=int, required=True)
+    parser.add_argument("--ballots", choices=["handoff", "end-to-end"], default="handoff")
     parser.add_argument("--device", choices=["cpu", "cuda"], default="cpu")
     args = parser.parse_args()
     manifests = [
@@ -136,7 +138,9 @@ def main() -> None:
     model, tok = load(base, cfg["rank"], cfg["targets"], cfg["seed"], args.device)
     args.out.mkdir(parents=True, exist_ok=False)
     (args.out / "comparison.json").write_text(json.dumps(vars(args), default=str, indent=2))
-    compare(model, tok, dev, args.writer, args.plain, args.out, args.limit, cfg["seed"])
+    compare(
+        model, tok, dev, args.writer, args.plain, args.out, args.limit, cfg["seed"], args.ballots
+    )
 
 
 if __name__ == "__main__":
