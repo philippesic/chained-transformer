@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import argparse
 import hashlib
 import json
 from collections.abc import Mapping, Sequence
@@ -176,50 +175,3 @@ class InstructionFollowing:
 IFEVAL = InstructionFollowing("ifeval", 541)
 IFBENCH = InstructionFollowing("ifbench", 300)
 BENCHMARKS = {"ifeval": IFEVAL, "ifbench": IFBENCH}
-
-
-def published_check(bench: InstructionFollowing, responses_path: Path) -> dict[str, Any]:
-    by_prompt = {}
-    for line in responses_path.read_text().splitlines():
-        if line.strip():
-            row = json.loads(line)
-            by_prompt[row["prompt"]] = row["response"]
-    problems = bench.load(None, None).problems
-    responses = {
-        p.task_id: "<think>\n</think>\n\n" + by_prompt[p.prompt]
-        for p in problems
-        if p.prompt in by_prompt
-    }
-    scores = bench.score(problems, responses, Path("."), 1)
-    scored = [s for s in scores if not s.detail["missing_response"]]
-    n = len(scored)
-    strict_inst = [x for s in scored for x in s.detail["strict"]]
-    loose_inst = [x for s in scored for x in s.detail["loose"]]
-    return {
-        "benchmark": bench.name,
-        "responses": str(responses_path),
-        "matched": n,
-        "prompt_strict": round(sum(s.passed for s in scored) / n, 4),
-        "prompt_loose": round(sum(s.detail["lenient_passed"] for s in scored) / n, 4),
-        "instruction_strict": round(sum(strict_inst) / len(strict_inst), 4),
-        "instruction_loose": round(sum(loose_inst) / len(loose_inst), 4),
-        "empty_response_passes": sum(s.passed for s in bench.score(problems, {}, Path("."), 1)),
-    }
-
-
-def main() -> None:
-    parser = argparse.ArgumentParser(
-        description="Score published responses to check the instruction-following graders"
-    )
-    parser.add_argument("--benchmark", choices=list(BENCHMARKS), required=True)
-    parser.add_argument("--responses", type=Path, required=True)
-    parser.add_argument("--out", type=Path, required=True)
-    args = parser.parse_args()
-    report = published_check(BENCHMARKS[args.benchmark], args.responses)
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps(report, indent=2) + "\n")
-    print(json.dumps(report))
-
-
-if __name__ == "__main__":
-    main()

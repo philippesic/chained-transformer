@@ -128,27 +128,6 @@ def test_local_jsonl_source_normalises_fields(tmp_path: Path) -> None:
     assert len(BENCHMARK.load(1, str(path)).problems) == 1
 
 
-def test_github_source_checks_pointer_and_content(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    content = b'{"problem": "p", "answer": "2", "unique_id": "test/x/1.json"}\n'
-    sha = hashlib.sha256(content).hexdigest()
-    pointer = f"version https://git-lfs.github.com/spec/v1\noid sha256:{sha}\nsize {len(content)}\n"
-    served = {math500.POINTER_URL: pointer.encode(), math500.MEDIA_URL: content}
-    monkeypatch.setattr(math500, "POINTER_SHA256", hashlib.sha256(pointer.encode()).hexdigest())
-    monkeypatch.setattr(math500, "CONTENT_SHA256", sha)
-    monkeypatch.setattr(math500, "CONTENT_SIZE", len(content))
-    monkeypatch.setattr(math500, "_fetch", lambda url, dest: dest.write_bytes(served[url]))
-    path = math500.download_github(tmp_path)
-    assert path == math500.github_path(tmp_path) and path.read_bytes() == content
-    assert not any((tmp_path / "downloads").iterdir())
-    served[math500.MEDIA_URL] = b"tampered\n"
-    path.unlink()
-    with pytest.raises(ValueError, match="does not match"):
-        math500.download_github(tmp_path)
-    assert not path.exists()
-
-
 def _job(x: int) -> int:
     if x == 1:
         time.sleep(60)
@@ -167,8 +146,11 @@ def test_run_guarded_survives_hangs_crashes_and_errors() -> None:
 
 
 @pytest.mark.network
-def test_github_source_loads_pinned_math500() -> None:
-    loaded = BENCHMARK.load(None, "github")
-    assert loaded.source["count"] == 500 and len(loaded.problems) == 500
-    assert loaded.source["sha256"] == math500.CONTENT_SHA256
+def test_hf_source_covers_frozen_math500_ids() -> None:
+    from evals.run import SPLITS
+
+    loaded = BENCHMARK.load(None, None)
+    ids = json.loads(SPLITS.read_text())["benchmarks"]["math500"]
+    assert len(loaded.problems) == 500 and loaded.source["fingerprint"]
+    assert set(ids["dev"] + ids["final"]) <= {p.task_id for p in loaded.problems}
     assert loaded.problems[0].prompt.endswith(math500.INSTRUCTION)

@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import argparse
 import contextlib
 import hashlib
 import importlib
@@ -11,7 +10,6 @@ import signal
 import subprocess
 import sys
 import tempfile
-import time
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -36,7 +34,6 @@ ENV_KEEP = (
     "TMPDIR",
     "XDG_CACHE_HOME",
     "HUMANEVAL_OVERRIDE_PATH",
-    "MBPP_OVERRIDE_PATH",
 )
 
 
@@ -208,19 +205,6 @@ def humaneval_info() -> DatasetInfo:
     )
 
 
-def mbpp_info() -> DatasetInfo:
-    from evalplus.data import get_mbpp_plus, get_mbpp_plus_hash
-    from evalplus.data.mbpp import MBPP_PLUS_VERSION, _ready_mbpp_plus_path
-
-    return DatasetInfo(
-        get_mbpp_plus(),
-        MBPP_PLUS_VERSION,
-        Path(_ready_mbpp_plus_path()),
-        get_mbpp_plus_hash(),
-        "MBPP_OVERRIDE_PATH",
-    )
-
-
 class HumanEvalPlus:
     name: str = NAME
     dataset: str = "humaneval"
@@ -323,84 +307,9 @@ class HumanEvalPlus:
         return f"<think>\n</think>\n\n```python\n{code.rstrip()}\n```"
 
 
-class MbppPlus(HumanEvalPlus):
-    name: str = "mbppplus"
-    dataset: str = "mbpp"
-    dataset_name: str = "MbppPlus"
-
-    def info(self) -> DatasetInfo:
-        return mbpp_info()
-
-    def reference_response(self, problem: Problem) -> str | None:
-        code = str(problem.meta["canonical_solution"]).strip()
-        return f"<think>\n</think>\n\n```python\n{code}\n```"
-
-
 BENCHMARK = HumanEvalPlus()
-MBPP_BENCHMARK = MbppPlus()
 
 
 def stub_response(problem: Problem) -> str:
     code = f"def {problem.meta['entry_point']}(*args, **kwargs):\n    return None"
     return f"<think>\n</think>\n\n```python\n{code}\n```"
-
-
-def _run(
-    bench: HumanEvalPlus,
-    problems: Sequence[Problem],
-    responses: Mapping[str, str],
-    workers: int,
-) -> dict[str, Any]:
-    start = time.perf_counter()
-    with tempfile.TemporaryDirectory() as workdir:
-        scores = bench.score(problems, responses, Path(workdir), workers)
-    n = len(scores)
-    counts = {
-        key: sum(bool(s.passed if key == "passed" else s.detail[key]) for s in scores)
-        for key in ("passed", "base_passed", "plus_passed", "block_found")
-    }
-    return {
-        "n": n,
-        **counts,
-        "pass_rate": counts["passed"] / n if n else None,
-        "base_rate": counts["base_passed"] / n if n else None,
-        "wall_s": round(time.perf_counter() - start, 2),
-        "scores": [{"task_id": s.task_id, "passed": s.passed, **s.detail} for s in scores],
-    }
-
-
-def oracle_checks(
-    limit: int | None, workers: int, bench: HumanEvalPlus = BENCHMARK
-) -> dict[str, Any]:
-    loaded = bench.load(limit, None)
-    problems = loaded.problems
-    reference = {p.task_id: str(bench.reference_response(p)) for p in problems}
-    stubs = {p.task_id: stub_response(p) for p in problems}
-    report: dict[str, Any] = {"source": loaded.source, "workers": workers}
-    report["canonical"] = _run(bench, problems, reference, workers)
-    report["return_none_stub"] = _run(bench, problems, stubs, workers)
-    for name, expect in (("canonical", True), ("return_none_stub", False)):
-        report[name]["unexpected"] = [
-            s for s in report[name].pop("scores") if bool(s["passed"]) != expect
-        ]
-    return report
-
-
-def main() -> None:
-    parser = argparse.ArgumentParser(description="EvalPlus scorer oracle checks")
-    parser.add_argument("--dataset", choices=["humanevalplus", "mbppplus"], default="humanevalplus")
-    parser.add_argument("--limit", type=int, default=None)
-    parser.add_argument("--workers", type=int, default=4)
-    parser.add_argument("--out", type=Path, required=True)
-    args = parser.parse_args()
-    bench = MBPP_BENCHMARK if args.dataset == "mbppplus" else BENCHMARK
-    report = oracle_checks(args.limit, args.workers, bench)
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps(report, indent=2) + "\n")
-    for name in ("canonical", "return_none_stub"):
-        summary = {k: v for k, v in report[name].items() if k != "unexpected"}
-        print(name, summary, "unexpected", len(report[name]["unexpected"]))
-
-
-if __name__ == "__main__":
-    main()

@@ -1,16 +1,12 @@
 from __future__ import annotations
 
-import argparse
 import contextlib
 import hashlib
 import importlib
 import json
 import multiprocessing as mp
 import re
-import shutil
-import tempfile
 import time
-import urllib.request
 from collections import deque
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
@@ -28,19 +24,7 @@ R = TypeVar("R")
 NAME = "math500"
 HF_DATASET = "HuggingFaceH4/MATH-500"
 HF_SPLIT = "test"
-PRM800K_REPO = "https://github.com/openai/prm800k"
-PRM800K_COMMIT = "7ecc794703b2877f63226f2477a49b34f9b25163"
-PRM800K_PATH = "prm800k/math_splits/test.jsonl"
-POINTER_URL = f"https://raw.githubusercontent.com/openai/prm800k/{PRM800K_COMMIT}/{PRM800K_PATH}"
-MEDIA_URL = (
-    f"https://media.githubusercontent.com/media/openai/prm800k/{PRM800K_COMMIT}/{PRM800K_PATH}"
-)
-POINTER_SHA256 = "bf4bf2b73edea199aed01c5b3bdc90404d7f2419daf6931fc9a79622fcbf0cf2"
-CONTENT_SHA256 = "35dc41080a3680858b27fa7e0533d2d547825316fc5dafe5d316f4ccc5a06132"
-CONTENT_SIZE = 446564
 EXPECTED_COUNT = 500
-MAX_DOWNLOAD_BYTES = 16 * 2**20
-CACHE_ROOT = Path.home() / ".cache" / "chained-transformer"
 INSTRUCTION = "Please reason step by step, and put your final answer within \\boxed{}."
 BOXED_RE = re.compile(r"\\boxed\s*\{")
 LEVEL_RE = re.compile(r"(\d+)")
@@ -169,56 +153,6 @@ def read_jsonl(path: Path) -> list[dict[str, Any]]:
     return rows
 
 
-def _fetch(url: str, dest: Path) -> None:
-    with urllib.request.urlopen(url, timeout=60) as r, dest.open("wb") as f:
-        total = 0
-        while chunk := r.read(2**16):
-            total += len(chunk)
-            if total > MAX_DOWNLOAD_BYTES:
-                raise ValueError(f"{url} is larger than {MAX_DOWNLOAD_BYTES} bytes")
-            f.write(chunk)
-
-
-def parse_lfs_pointer(text: str) -> tuple[str, int]:
-    fields = dict(line.split(" ", 1) for line in text.splitlines() if " " in line)
-    oid = fields.get("oid", "")
-    if not fields.get("version", "").startswith("https://git-lfs") or not oid.startswith("sha256:"):
-        raise ValueError("not a git-lfs pointer")
-    return oid.removeprefix("sha256:"), int(fields["size"])
-
-
-def github_path(cache_root: Path) -> Path:
-    return cache_root / NAME / f"prm800k-{PRM800K_COMMIT[:12]}" / "test.jsonl"
-
-
-def download_github(cache_root: Path) -> Path:
-    final = github_path(cache_root)
-    if final.exists():
-        if sha256_file(final) != CONTENT_SHA256:
-            raise ValueError(f"cached {final} does not match sha256 {CONTENT_SHA256}; delete it")
-        return final
-    downloads = cache_root / "downloads"
-    downloads.mkdir(parents=True, exist_ok=True)
-    tmp = Path(tempfile.mkdtemp(prefix=f"{NAME}-", dir=downloads))
-    try:
-        pointer = tmp / "pointer"
-        _fetch(POINTER_URL, pointer)
-        if sha256_file(pointer) != POINTER_SHA256:
-            raise ValueError(f"{POINTER_URL} does not match sha256 {POINTER_SHA256}")
-        oid, size = parse_lfs_pointer(pointer.read_text(encoding="utf-8"))
-        if (oid, size) != (CONTENT_SHA256, CONTENT_SIZE):
-            raise ValueError(f"git-lfs pointer names {oid} ({size} bytes), expected pinned one")
-        content = tmp / "test.jsonl"
-        _fetch(MEDIA_URL, content)
-        if content.stat().st_size != CONTENT_SIZE or sha256_file(content) != CONTENT_SHA256:
-            raise ValueError(f"{MEDIA_URL} does not match sha256 {CONTENT_SHA256}")
-        final.parent.mkdir(parents=True, exist_ok=True)
-        shutil.move(str(content), final)
-    finally:
-        shutil.rmtree(tmp, ignore_errors=True)
-    return final
-
-
 def _load_hf() -> tuple[list[dict[str, Any]], dict[str, Any]]:
     from datasets import load_dataset
 
@@ -226,22 +160,6 @@ def _load_hf() -> tuple[list[dict[str, Any]], dict[str, Any]]:
     info: dict[str, Any] = {"kind": "hf", "dataset": HF_DATASET, "split": HF_SPLIT}
     info["fingerprint"] = getattr(rows, "_fingerprint", None)
     return [dict(r) for r in rows], info
-
-
-def _load_github(cache_root: Path) -> tuple[list[dict[str, Any]], dict[str, Any]]:
-    path = download_github(cache_root)
-    info: dict[str, Any] = {
-        "kind": "github",
-        "repo": PRM800K_REPO,
-        "commit": PRM800K_COMMIT,
-        "path": PRM800K_PATH,
-        "pointer_url": POINTER_URL,
-        "pointer_sha256": POINTER_SHA256,
-        "url": MEDIA_URL,
-        "sha256": CONTENT_SHA256,
-        "cache_path": str(path),
-    }
-    return read_jsonl(path), info
 
 
 def _load_local(path: Path) -> tuple[list[dict[str, Any]], dict[str, Any]]:
@@ -347,18 +265,17 @@ def _outcome(result: dict[str, Any] | None) -> tuple[bool, str | None, str | Non
 class Math500:
     name: str = NAME
     item_timeout_s: float = 60.0
-    cache_root: Path = CACHE_ROOT
 
     def load(self, limit: int | None, source: str | None) -> Loaded:
         kind = source or "hf"
         if kind == "hf":
             rows, info = _load_hf()
         elif kind == "github":
-            rows, info = _load_github(self.cache_root)
+            raise ValueError("use the Hugging Face MATH500 source or local JSONL")
         else:
             rows, info = _load_local(Path(kind))
         records = [normalise(row, i) for i, row in enumerate(rows)]
-        if kind == "github" and len(records) != EXPECTED_COUNT:
+        if kind == "hf" and len(records) != EXPECTED_COUNT:
             raise ValueError(f"expected {EXPECTED_COUNT} problems, got {len(records)}")
         picked = records if limit is None else records[:limit]
         info.update(
@@ -423,73 +340,3 @@ class Math500:
 
 
 BENCHMARK = Math500()
-
-
-def _summary(scores: Sequence[Score], key: str = "passed") -> dict[str, Any]:
-    n = len(scores)
-    hits = sum(bool(s.passed if key == "passed" else s.detail[key]) for s in scores)
-    return {"n": n, "passed": hits, "rate": hits / n if n else None}
-
-
-def _failures(scores: Sequence[Score], expect: bool, key: str = "passed") -> list[dict[str, Any]]:
-    out = []
-    for s in scores:
-        value = s.passed if key == "passed" else s.detail[key]
-        if bool(value) != expect:
-            out.append({"task_id": s.task_id, **s.detail})
-    return out
-
-
-def oracle_checks(
-    source: str | None,
-    limit: int | None,
-    workers: int,
-    workdir: Path,
-    bench: Math500 = BENCHMARK,
-) -> dict[str, Any]:
-    loaded = bench.load(limit, source)
-    problems = loaded.problems
-    reference = {p.task_id: str(bench.reference_response(p)) for p in problems}
-    shifted = {
-        p.task_id: reference[problems[(i + 1) % len(problems)].task_id]
-        for i, p in enumerate(problems)
-    }
-    unclosed = {
-        p.task_id: f"<think>\nSo the answer is \\boxed{{{p.meta['answer']}}}.\n" for p in problems
-    }
-    report: dict[str, Any] = {"source": loaded.source, "workers": workers}
-    for name, responses, expect in (
-        ("reference", reference, True),
-        ("shifted_answers", shifted, False),
-        ("box_only_in_unclosed_thinking", unclosed, False),
-    ):
-        start = time.perf_counter()
-        scores = bench.score(problems, responses, workdir, workers)
-        report[name] = {
-            "expect": "all pass" if expect else "none pass",
-            "primary": _summary(scores),
-            "lenient": _summary(scores, "lenient_passed"),
-            "unexpected": _failures(scores, expect),
-            "lenient_unexpected": _failures(scores, name != "shifted_answers", "lenient_passed"),
-            "wall_s": round(time.perf_counter() - start, 2),
-        }
-    return report
-
-
-def main() -> None:
-    parser = argparse.ArgumentParser(description="MATH-500 scorer oracle checks")
-    parser.add_argument("--source", default="github")
-    parser.add_argument("--limit", type=int, default=None)
-    parser.add_argument("--workers", type=int, default=4)
-    parser.add_argument("--out", type=Path, required=True)
-    args = parser.parse_args()
-    with tempfile.TemporaryDirectory() as workdir:
-        report = oracle_checks(args.source, args.limit, args.workers, Path(workdir))
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n")
-    for name in ("reference", "shifted_answers", "box_only_in_unclosed_thinking"):
-        print(name, report[name]["primary"], "lenient", report[name]["lenient"])
-
-
-if __name__ == "__main__":
-    main()

@@ -165,16 +165,3 @@ def test_evalplus_scores_canonical_and_stub(tmp_path: Path) -> None:
     assert [s.passed for s in scores] == [True, False, True]
     assert scores[0].detail["base_passed"] and scores[0].detail["plus_passed"]
     assert scores[1].detail["base_status"] == "fail"
-
-
-@pytest.mark.network
-def test_mbppplus_scores_canonical_and_stub(tmp_path: Path) -> None:
-    from evals.humanevalplus import MBPP_BENCHMARK
-
-    loaded = MBPP_BENCHMARK.load(3, None)
-    assert loaded.source["count"] == 378 and loaded.source["dataset"] == "MbppPlus"
-    problems = loaded.problems
-    responses = {p.task_id: str(MBPP_BENCHMARK.reference_response(p)) for p in problems}
-    responses[problems[1].task_id] = stub_response(problems[1])
-    scores = MBPP_BENCHMARK.score(problems, responses, tmp_path, 2)
-    assert [s.passed for s in scores] == [True, False, True]
