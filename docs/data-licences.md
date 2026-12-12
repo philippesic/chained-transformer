@@ -1,8 +1,7 @@
 # Data licence ledger
 
-A source enters
-release training only with a permissive licence, known provenance and no known third-party
-claim. Prompts carry the rights question even when responses are regenerated. Every admitted
+A source enters release training only with a permissive licence, known provenance and
+no known third-party claim. Prompts carry the rights question even when responses are regenerated. Every admitted
 source's attribution duty goes into the release data card. Evaluation-only use (benchmarks, dev
 checks) is listed separately and never trains.
 

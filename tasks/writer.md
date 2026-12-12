@@ -32,9 +32,14 @@ cost and sensitivity. Record a go, revision or stop decision before larger runs.
   zero. Both failed the strict percentage-only request. All eight end-to-end answers
   hit the cap. A separate longer diagnostic finished the first answer with extra
   text and returned no visible follow-up. No evidence of improved writing or
-  GPU readiness. Rehearsal outputs are disposable after verification.
+  GPU readiness. Removed disposable rehearsal files after verification.
+- 2026-12-11 — A fresh environment from cached packages passed the CPU gate.
+  The five external scorer integrations passed separately. A one-token negative
+  control retained all 125 MATH500 development IDs and failed every answer.
 - Owner for the next decision is Philip. No jobs pending. Existing edits and
   the eight previously reserved audit tasks need verification before reuse.
+  On 2026-12-11 the 5080 timed out over Tailscale and was unreachable over LAN.
+  Its checkout and local material were left untouched.
 
 ## Next
 
