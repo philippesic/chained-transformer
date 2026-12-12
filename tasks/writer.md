@@ -11,12 +11,18 @@ switching adapters. See the [experiment and stopping rules](../docs/experiment.m
 That work is complete. No training campaign, rental, publication of model weights or
 resumption of the old code bank. The proposed pilot awaits its own go.
 
+2026-12-11 — Philip approved the focused cleanup, fair comparisons, reliable blind review
+and a short 5080 feasibility check. No full training campaign.
+
 ## Done when
 
 There is a reviewed set of writing examples and a fair pilot design with measured
 cost and sensitivity. Record a go, revision or stop decision before larger runs.
 
 ## State
+
+- 2026-12-11 — Codex is implementing the readiness changes on main. T3, Tailscale
+  and LAN still cannot reach the 5080. CPU checks can proceed independently.
 
 - 2026-12-03 — Philip chose audience adaptation and blind human preference with a
   separate correctness check. Use his edits to calibrate an open-weight rewriter.
