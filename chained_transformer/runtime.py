@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import hashlib
+import json
 from pathlib import Path
 from typing import cast
 
@@ -80,3 +82,17 @@ def select(model: Writer, root: Path, arm: str) -> Route:
     if checkpoint:
         restore(model, root / f"{checkpoint}.safetensors")
     return route
+
+
+def inference_id(root: Path, arm: str, settings: object, *sources: str) -> str:
+    digest = hashlib.sha256(json.dumps([arm, settings]).encode())
+    package = Path(__file__).parent
+    for name in ("data", "generate", "model", "modes", "runtime"):
+        digest.update((package / f"{name}.py").read_bytes())
+    for path in sources:
+        digest.update(Path(path).read_bytes())
+    checkpoint, _ = CONDITIONS[arm]
+    if checkpoint:
+        with (root / f"{checkpoint}.safetensors").open("rb") as weights:
+            digest.update(hashlib.file_digest(weights, "sha256").digest())
+    return digest.hexdigest()

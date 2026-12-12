@@ -11,7 +11,8 @@ from chained_transformer.data import Pair, Tokenizer, read_pairs, user_turn
 from chained_transformer.generate import Session
 from chained_transformer.model import Route, Writer
 from chained_transformer.modes import THINK_CLOSE
-from chained_transformer.runtime import CONDITIONS, load, select
+from chained_transformer.runtime import CONDITIONS, inference_id, load, select
+from evals import review
 from evals.review import Answer, intact, write_ballots
 
 
@@ -19,12 +20,12 @@ def answer(
     model: Writer, tok: Tokenizer, row: Pair, route: Route, limit: int, handoff: bool
 ) -> Answer:
     session = Session(model, tok, route)
-    before = sum(a.calls for a in model.adapters)
+    before = model.routing.calls
     response, finished = session.complete(row.handoff if handoff else row.prefix, limit)
     if not handoff:
         _, closed, response = response.partition(THINK_CLOSE)
         finished = finished and bool(closed)
-    calls = sum(a.calls for a in model.adapters) - before
+    calls = model.routing.calls - before
     if route == Route.BASE and (calls or session.active):
         raise RuntimeError("adapter ran in the base control")
     if handoff and route != Route.BASE and (not session.active or not calls):
@@ -54,6 +55,8 @@ def answer(
         followup,
         followup_stop,
         passed,
+        model.routing.calls - before - calls,
+        session.active - active,
     )
 
 
@@ -67,15 +70,49 @@ def compare(
     limit: int,
     seed: int,
     ballot_mode: str = "handoff",
+    cache: Path | None = None,
 ) -> None:
     groups: dict[tuple[str, bool], list[Answer]] = defaultdict(list)
     cases: list[tuple[Pair, dict[str, Answer]]] = [(r, {}) for r in dev]
-    with (out / "answers.jsonl").open("w") as stream:
+    if cache:
+        cache.mkdir(parents=True, exist_ok=True)
+    with (out / "answers.jsonl").open("x") as stream:
         for arm in CONDITIONS:
-            route = select(model, plain if arm == "plain" else writer, arm)
+            root = plain if arm == "plain" else writer
+            route = select(model, root, arm)
+            if cache:
+                manifest = json.loads((root / "manifest.json").read_text())
+                settings = manifest["settings"]
+                prefix = inference_id(
+                    root,
+                    arm,
+                    [
+                        manifest["model_snapshot"],
+                        seed,
+                        limit,
+                        settings["rank"],
+                        settings["targets"],
+                        str(model.base.device),
+                        manifest["data_sha256"],
+                    ],
+                    __file__,
+                    review.__file__,
+                )
             for row, answers in cases:
                 for handoff in (True, False):
-                    result = answer(model, tok, row, route, limit, handoff)
+                    saved = None
+                    if cache:
+                        name = json.dumps([prefix, row.task, row.audience, handoff])
+                        saved = cache / (hashlib.sha256(name.encode()).hexdigest() + ".json")
+                    reused = bool(saved and saved.exists())
+                    if saved and reused:
+                        result = Answer(**json.loads(saved.read_text()))
+                    else:
+                        result = answer(model, tok, row, route, limit, handoff)
+                        if saved:
+                            temp = saved.with_suffix(".tmp")
+                            temp.write_text(json.dumps(asdict(result)))
+                            temp.replace(saved)
                     groups[arm, handoff].append(result)
                     if handoff == (ballot_mode == "handoff"):
                         answers[arm] = result
@@ -84,6 +121,7 @@ def compare(
                         audience=row.audience,
                         arm=arm,
                         handoff=handoff,
+                        reused=reused,
                         **asdict(result),
                     )
                     print(json.dumps(record), file=stream)
@@ -115,6 +153,7 @@ def main() -> None:
     parser.add_argument("--plain", type=Path, required=True)
     parser.add_argument("--data", type=Path, default=Path("examples/pairs.jsonl"))
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--cache", type=Path)
     parser.add_argument("--limit", type=int, required=True)
     parser.add_argument("--ballots", choices=["handoff", "end-to-end"], default="handoff")
     parser.add_argument("--device", choices=["cpu", "cuda"], default="cpu")
@@ -129,9 +168,11 @@ def main() -> None:
         if (
             item["data_sha256"] != digest
             or item["model_snapshot"] != base
-            or any(item["settings"][k] != cfg[k] for k in ("rank", "targets", "seed"))
+            or any(item["settings"][k] != cfg[k] for k in ("rank", "targets", "seed", "device"))
         ):
-            parser.error("match base, architecture, initialization seed and input pairs")
+            parser.error(
+                "match base, architecture, initialization seed, training device and input pairs"
+            )
     if args.limit < 1:
         parser.error("choose a positive token limit")
     dev = [r for r in read_pairs(args.data) if r.split == "dev"]
@@ -139,7 +180,16 @@ def main() -> None:
     args.out.mkdir(parents=True, exist_ok=False)
     (args.out / "comparison.json").write_text(json.dumps(vars(args), default=str, indent=2))
     compare(
-        model, tok, dev, args.writer, args.plain, args.out, args.limit, cfg["seed"], args.ballots
+        model,
+        tok,
+        dev,
+        args.writer,
+        args.plain,
+        args.out,
+        args.limit,
+        cfg["seed"],
+        args.ballots,
+        args.cache,
     )
 
 

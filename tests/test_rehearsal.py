@@ -107,9 +107,29 @@ def test_independent_training_and_compare(tmp_path: Path, monkeypatch: pytest.Mo
         "--out",
         str(tmp_path / "evaluation"),
     ]
+    args.extend(["--cache", str(tmp_path / "cache")])
     monkeypatch.setattr(sys, "argv", args)
     compare()
     assert len((tmp_path / "evaluation" / "answers.jsonl").read_text().splitlines()) == 16
+    args[args.index("--out") + 1] = str(tmp_path / "repeat")
+    args.extend(["--ballots", "end-to-end"])
+    compare()
+    repeat = tmp_path / "repeat"
+    assert all(
+        json.loads(line)["reused"] for line in (repeat / "answers.jsonl").read_text().splitlines()
+    )
+    assert all(
+        json.loads(line)["answers"] == [""]
+        for line in (repeat / "ballots.jsonl").read_text().splitlines()
+    )
+    weights = tmp_path / "plain" / "plain.safetensors"
+    weights.write_bytes((tmp_path / "writer" / "writer.safetensors").read_bytes())
+    changed = tmp_path / "changed"
+    args[args.index("--out") + 1] = str(changed)
+    compare()
+    for line in (changed / "answers.jsonl").read_text().splitlines():
+        record = json.loads(line)
+        assert record["reused"] == (record["arm"] != "plain")
     manifest = tmp_path / "plain" / "manifest.json"
     config = json.loads(manifest.read_text())
     config["settings"]["seed"] += 1
@@ -155,3 +175,7 @@ def test_prediction_resume_replays_only_partial_batches(
     assert path.read_bytes() == expected
     predict(out, "static", prompts, 4, path, batch_size=2, resume=True)
     assert path.read_bytes() == expected
+    path.write_bytes(b'{"task_id": "unrelated"}')
+    with pytest.raises(ValueError, match="unrecognized"):
+        predict(out, "static", prompts, 4, path, batch_size=2, resume=True)
+    assert path.read_bytes() == b'{"task_id": "unrelated"}'

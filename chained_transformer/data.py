@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
@@ -101,6 +102,9 @@ def read_pairs(path: Path) -> list[Pair]:
             raise ValueError(f"{path}:{number}: {exc}") from exc
     if not rows:
         raise ValueError(f"{path}: empty dataset")
+    unpaired = [task for task, n in Counter(r.task for r in rows).items() if n != 2]
+    if unpaired:
+        raise ValueError(f"{path}: missing an audience for {unpaired[:5]}")
     return rows
 
 
@@ -123,3 +127,15 @@ def sequence(row: Pair, tokenizer: Tokenizer, answer: str) -> Sequence:
     if not prose[len(prefix) - 1] or any(prose[: len(prefix) - 1]) or tracker.assistant:
         raise ValueError("tokenizer did not preserve Qwen chat markers")
     return Sequence(ids, prose, len(encode(tokenizer, row.prefix)))
+
+
+if __name__ == "__main__":
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Validate paired examples without loading a model")
+    parser.add_argument("path", type=Path)
+    options = parser.parse_args()
+    pairs = read_pairs(options.path)
+    print(
+        f"{len(pairs) // 2} paired tasks, {len(pairs)} rows", dict(Counter(r.split for r in pairs))
+    )

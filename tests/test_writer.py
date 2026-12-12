@@ -30,6 +30,9 @@ def test_pair_guards(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="literal"):
         replace(ROWS[2], revision="50%")
     path = tmp_path / "pairs"
+    path.write_text(json.dumps(asdict(ROW)))
+    with pytest.raises(ValueError, match="missing an audience"):
+        read_pairs(path)
     path.write_text("\n".join(json.dumps(asdict(r)) for r in (ROW, replace(ROWS[1], split="dev"))))
     with pytest.raises(ValueError, match=":2: .*crosses splits"):
         read_pairs(path)
@@ -170,3 +173,23 @@ def test_batched_decode_matches_separate_prefixes(route: Route) -> None:
         assert [r.calls for r in batched] == [0, 8 * len(model.adapters), len(model.adapters)]
     if route == Route.BASE:
         assert model.routing.calls == 0
+
+
+@pytest.mark.parametrize("route", [Route.BASE, Route.WRITER])
+def test_followup_counts_each_turn(route: Route, monkeypatch: pytest.MonkeyPatch) -> None:
+    from evals.compare import answer
+
+    model, tok = load("tiny", 4, "mlp", 5, "cpu")
+    tokens = iter(b"<think>x</think>25%<|im_end|> <think>y</think>50%<|im_end|> ")
+
+    def next_token(hidden: torch.Tensor) -> torch.Tensor:
+        logits = hidden.new_zeros((*hidden.shape[:-1], 256))
+        logits[..., next(tokens)] = 1
+        return logits
+
+    monkeypatch.setattr(model.base.lm_head, "forward", next_token)
+    result = answer(model, tok, ROWS[-1], route, 64, False)
+    assert result.exact and result.followup_pass
+    assert result.calls == result.followup_calls == result.active * len(model.adapters)
+    assert result.active == result.followup_active
+    assert (result.followup_calls > 0) == (route == Route.WRITER)

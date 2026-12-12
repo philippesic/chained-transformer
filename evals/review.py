@@ -27,6 +27,8 @@ class Answer:
     followup: str | None
     followup_stop: str | None
     followup_pass: bool | None
+    followup_calls: int = 0
+    followup_active: int = 0
 
 
 def intact(row: Pair, text: str, finished: bool) -> bool:

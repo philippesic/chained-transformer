@@ -1,14 +1,13 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 from dataclasses import asdict
 from pathlib import Path
 
 from chained_transformer.data import user_turn
 from chained_transformer.generate import complete_batch
-from chained_transformer.runtime import CONDITIONS, load, select
+from chained_transformer.runtime import CONDITIONS, inference_id, load, select
 from evals.run import BENCHMARKS, SPLITS
 from evals.types import Problem
 
@@ -30,23 +29,20 @@ def predict(
     info = json.loads(manifest)
     cfg = info["settings"]
     device = device or cfg["device"]
-    digest = hashlib.sha256(manifest)
-    checkpoint, _ = CONDITIONS[arm]
-    if checkpoint:
-        with (run / f"{checkpoint}.safetensors").open("rb") as stream:
-            digest.update(hashlib.file_digest(stream, "sha256").digest())
-    digest.update(
-        json.dumps(
-            [arm, device, limit, batch_size, [(p.benchmark, p.task_id, p.prompt) for p in problems]]
-        ).encode()
+    fingerprint = inference_id(
+        run,
+        arm,
+        [info, device, limit, batch_size, [(p.benchmark, p.task_id, p.prompt) for p in problems]],
+        __file__,
     )
-    fingerprint = digest.hexdigest()
     start = 0
     if resume:
         with out.open("r+b") as stream:
             for line in stream:
                 if not line.endswith(b"\n"):
-                    if not start and not line.startswith(b'{"task_id":'):
+                    if not start and not line.startswith(
+                        f'{{"fingerprint": "{fingerprint}"'.encode()
+                    ):
                         raise ValueError("unrecognized partial output, use a new path")
                     stream.truncate(stream.tell() - len(line))
                     break
@@ -70,13 +66,13 @@ def predict(
                 if i + j < start:
                     continue
                 record = dict(
+                    fingerprint=fingerprint,
                     task_id=p.task_id,
                     arm=arm,
                     run=str(run),
                     limit=limit,
                     device=device,
                     batch_size=batch_size,
-                    fingerprint=fingerprint,
                     finished=result.stop == "turn_end",
                     **asdict(result),
                 )
