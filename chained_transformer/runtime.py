@@ -4,11 +4,12 @@ from pathlib import Path
 from typing import cast
 
 import torch
+from huggingface_hub import snapshot_download
 from safetensors.torch import load_file, save_file
 from transformers import AutoTokenizer, Qwen3Config, Qwen3ForCausalLM
 
 from chained_transformer.data import Tokenizer
-from chained_transformer.model import Writer
+from chained_transformer.model import Route, Writer
 
 
 class Bytes:
@@ -17,6 +18,12 @@ class Bytes:
 
     def decode(self, ids: list[int]) -> str:
         return bytes(ids).decode(errors="replace")
+
+
+def snapshot(base: str) -> str:
+    if base == "tiny" or Path(base).is_dir():
+        return base
+    return snapshot_download(base, local_files_only=True)
 
 
 def load(base: str, rank: int, targets: str, seed: int, device: str) -> tuple[Writer, Tokenizer]:
@@ -58,3 +65,18 @@ def restore(model: Writer, path: Path) -> None:
         raise ValueError(f"{path}: incompatible adapter names or shapes")
     for name, p in weights.items():
         p.copy_(state[name])
+
+
+CONDITIONS = {
+    "base": (None, Route.BASE),
+    "writer": ("writer", Route.WRITER),
+    "static": ("writer", Route.ALWAYS),
+    "plain": ("plain", Route.ALWAYS),
+}
+
+
+def select(model: Writer, root: Path, arm: str) -> Route:
+    checkpoint, route = CONDITIONS[arm]
+    if checkpoint:
+        restore(model, root / f"{checkpoint}.safetensors")
+    return route

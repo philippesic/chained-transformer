@@ -28,7 +28,7 @@ def test_pair_guards(tmp_path: Path) -> None:
         with pytest.raises(ValueError):
             type(ROW)(**{**asdict(ROW), **changes})
     with pytest.raises(ValueError, match="literal"):
-        replace(ROWS[-1], revision="50%")
+        replace(ROWS[2], revision="50%")
     path = tmp_path / "pairs"
     path.write_text("\n".join(json.dumps(asdict(r)) for r in (ROW, replace(ROWS[1], split="dev"))))
     with pytest.raises(ValueError, match=":2: .*crosses splits"):

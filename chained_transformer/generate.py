@@ -20,6 +20,7 @@ class Session:
     cache: DynamicCache = field(default_factory=DynamicCache)
     processed: int = 0
     active: int = 0
+    stop: str = "limit"
 
     @torch.no_grad()
     def advance(self, ids: list[int]) -> Tensor:
@@ -38,6 +39,7 @@ class Session:
         if limit < 1:
             raise ValueError("token limit must be positive")
         logits = self.advance(encode(self.tokenizer, prefix))
+        self.stop = "limit"
         generated: list[int] = []
         for _ in range(limit):
             token = int(logits.argmax())
@@ -45,7 +47,9 @@ class Session:
             generated.append(token)
             if not self.tracker.assistant:
                 text = self.tokenizer.decode(generated)
-                return text.removesuffix(TURN_CLOSE), text.endswith(TURN_CLOSE)
+                self.stop = "turn_end" if text.endswith(TURN_CLOSE) else "unexpected_turn"
+                return text.removesuffix(TURN_CLOSE), self.stop == "turn_end"
             if self.tokenizer.decode([token]) == "<|endoftext|>":
+                self.stop = "end_of_text"
                 break
         return self.tokenizer.decode(generated), False

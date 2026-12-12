@@ -34,6 +34,7 @@ def problem(name: str, instruction: str, kwargs: dict[str, object]) -> Problem:
     )
 
 
+@pytest.mark.network
 def test_ifbench_scores_answer_after_thinking_only() -> None:
     assert "keywords:existence" in registry("ifbench")
     p = problem("ifbench", "keywords:existence", {"keywords": ["cat"]})
@@ -53,3 +54,28 @@ def test_ifeval_uses_the_pinned_google_verifier() -> None:
     (low,) = IFEVAL.score([p], {p.task_id: "<think>\n</think>\n\nall lower case."}, Path("."), 1)
     (up,) = IFEVAL.score([p], {p.task_id: "<think>\n</think>\n\nNot Lower."}, Path("."), 1)
     assert low.passed and not up.passed
+
+
+def test_hidden_and_unfinished_text_cannot_pass(monkeypatch: pytest.MonkeyPatch) -> None:
+    class Contains:
+        def __init__(self, name: str) -> None:
+            self.name = name
+
+        def build_description(self) -> None:
+            pass
+
+        def get_instruction_args(self) -> list[str]:
+            return []
+
+        def check_following(self, text: str) -> bool:
+            return self.name in text
+
+    monkeypatch.setattr("evals.ifeval.registry", lambda name: {"cat": Contains})
+    p = problem("ifeval", "cat", {})
+    for text, want in (
+        ("<think>cat</think>dog", False),
+        ("<think>cat", False),
+        ("</think>cat", True),
+    ):
+        (score,) = IFEVAL.score([p], {p.task_id: text}, Path("."), 1)
+        assert score.passed is want

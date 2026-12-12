@@ -1,0 +1,94 @@
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+from chained_transformer.__main__ import main
+from chained_transformer.data import read_pairs
+from evals import math500
+from evals.predict import predict
+from evals.rate import rate
+from evals.review import intact, summarize
+from evals.run import grade
+from evals.types import Loaded, Problem
+
+
+def test_full_rehearsal(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    out = tmp_path / "run"
+    monkeypatch.setattr(
+        sys, "argv", ["writer", "--out", str(out), "--objective", "dpo", "--limit", "3"]
+    )
+    main()
+    assert (out / "writer.safetensors").read_bytes() != (out / "plain.safetensors").read_bytes()
+    answers = [json.loads(s) for s in (out / "answers.jsonl").read_text().splitlines()]
+    assert len(answers) == 16
+    for row in answers:
+        assert not row["finished"] and not row["intact"]
+        if row["arm"] == "base" or (row["arm"] == "writer" and not row["handoff"]):
+            assert row["calls"] == row["active"] == 0
+        elif row["arm"] == "writer":
+            assert row["calls"] > 0 and 0 < row["active"] < row["processed"]
+        else:
+            assert row["active"] == row["processed"]
+    key = json.loads((out / "key.json").read_text())
+    ballots = [json.loads(s) for s in (out / "ballots.jsonl").read_text().splitlines()]
+    assert len(key) == len(ballots) == 6
+    assert all("arm" not in b and "candidate" not in b for b in ballots)
+    replies = iter(["y", "n", "a"] * 6)
+    monkeypatch.setattr("builtins.input", lambda _: next(replies))
+    for _ in range(2):
+        rate(out / "ballots.jsonl", out / "ratings.jsonl")
+    rated = [json.loads(line) for line in (out / "ratings.jsonl").read_text().splitlines()]
+    assert len(rated) == 6 and summarize(key, rated)["plain"]["failures"] == 2
+    with pytest.raises(ValueError, match="correctness"):
+        summarize(key, ballots)
+    with pytest.raises(ValueError, match="exactly once"):
+        summarize(key, ballots[:-1])
+    for ballot in ballots:
+        entry = key[ballot["id"]]
+        ballot.update(correct_a=True, correct_b=True, better=entry["candidate"])
+        entry["intact_a"] = entry["intact_b"] = True
+        if entry["arm"] == "static":
+            entry["intact_" + entry["candidate"]] = False
+        if entry["arm"] == "plain":
+            ballot["correct_" + entry["candidate"]] = False
+    scores = summarize(key, ballots)
+    assert scores["writer"]["credit_vs_base"] == 1
+    for arm in ("static", "plain"):
+        assert scores[arm]["credit_vs_base"] == 0 and scores[arm]["failures"] == 2
+    summary = json.loads((out / "summary.json").read_text())
+    assert summary["writer end-to-end"]["finished"] == 0
+    assert summary["writer end-to-end"]["followup_total"] == 1
+    assert summary["writer end-to-end"]["followup_pass"] == 0
+    for arm in ("base", "static", "plain", "writer"):
+        path = out / f"{arm}.jsonl"
+        predict(out, arm, [Problem("math500", "x", "2+2?")], 2, path)
+        response = json.loads(path.read_text())
+        assert not response["finished"] and response["task_id"] == "x"
+        assert (response["active"] > 0) == (arm in {"static", "plain"})
+    with pytest.raises(FileExistsError):
+        main()
+
+
+def test_bad_handoffs_fail() -> None:
+    code, _, math, expert = read_pairs(Path("examples/pairs.jsonl"))
+    assert intact(expert, "25%", True)
+    assert not intact(expert, "The answer is 25%.", True)
+    assert intact(code, code.revision, True)
+    assert not intact(code, code.revision.replace("len(items)", "len(items)+1"), True)
+    assert not intact(math, "25%", False)
+    assert not intact(math, "Beautifully written but wrong.", True)
+
+
+def test_grade_every_selected_id(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    bench = math500.BENCHMARK
+    problems = [Problem("math500", i, "2+2", {"answer": "4"}) for i in ("x", "y")]
+    monkeypatch.setattr(bench, "load", lambda limit, source: Loaded(problems, {}))
+    responses = {"x": "<think>ok</think>\\boxed{4}", "y": "<think>\\boxed{4}"}
+    with pytest.raises(ValueError, match="exactly one"):
+        grade(bench, ["x"], responses, tmp_path / "missing")
+    scores = grade(bench, ["y", "x"], responses, tmp_path / "grades")
+    assert [s.passed for s in scores] == [False, True]

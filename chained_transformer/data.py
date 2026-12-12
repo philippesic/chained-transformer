@@ -20,6 +20,10 @@ class Tokenizer(Protocol):
     def decode(self, ids: list[int]) -> str: ...
 
 
+def user_turn(prompt: str) -> str:
+    return f"{TURN_OPEN}user\n{prompt}{TURN_CLOSE}\n{ASSISTANT}"
+
+
 @dataclass(frozen=True)
 class Pair:
     task: str
@@ -31,6 +35,9 @@ class Pair:
     original: str
     revision: str
     required: list[str]
+    exact: str | None = None
+    followup: str | None = None
+    followup_exact: str | None = None
 
     def __post_init__(self) -> None:
         if self.audience not in {"newcomer", "expert"} or self.split not in {
@@ -39,6 +46,10 @@ class Pair:
             "audit",
         }:
             raise ValueError("expected newcomer/expert and train/dev/audit")
+        if self.exact is not None and self.revision.strip() != self.exact:
+            raise ValueError("revision violates exact output constraint")
+        if (self.followup is None) != (self.followup_exact is None):
+            raise ValueError("supply a follow-up prompt and its expected answer together")
         for text in (
             self.task,
             self.source,
@@ -46,6 +57,7 @@ class Pair:
             self.thinking,
             self.original,
             self.revision,
+            *(t for t in (self.followup, self.followup_exact) if t is not None),
         ):
             if not isinstance(text, str) or not text.strip():
                 raise ValueError("empty field, including thinking, is invalid")
@@ -64,7 +76,7 @@ class Pair:
 
     @property
     def prefix(self) -> str:
-        return f"{TURN_OPEN}user\n{self.prompt}{TURN_CLOSE}\n{ASSISTANT}"
+        return user_turn(self.prompt)
 
     @property
     def handoff(self) -> str:
