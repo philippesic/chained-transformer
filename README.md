@@ -1,79 +1,42 @@
-# chained-transformer
+# Chained Transformer
 
-<img src="assets/chained-transformer.svg" width="64" height="64" alt="">
+**Can Qwen explain the same correct result better to different readers without losing technical accuracy?**
 
-A decoder-only transformer whose attention, embeddings, norms and LM head are shared, while
-every layer holds several MLP sets called **modes**: `think`, `code` and `answer`. The model
-switches mode by itself inside one answer, at boundaries marked by tokens it writes: `</think>`
-ends thinking, and opening or closing a code fence enters or leaves `code`. All modes read and
-write **one shared KV cache**, so a switch never re-encodes the context. Every mode starts as a
-copy of one base model's MLPs.
+Suppose someone sold 3 of 12 tickets. A newcomer asking how to calculate the percentage
+needs a method they can reuse. An analyst asking for the percentage alone needs `25%`.
+The calculation is identical. A good explanation depends on what the reader is trying to do.
 
-Goals:
+We let Qwen3 work out the answer with its original weights. Once it finishes thinking,
+a small trainable addition called the **Writer** takes over the prose. Fenced code and
+tool calls switch back to the original model. Both read the same conversation history.
 
-1. Beat a plain fine-tune and a same-size per-token MoE at equal training tokens.
-2. Show one mode can be retrained alone, with the shared trunk frozen, without hurting the others.
-3. Later: a vLLM or llama.cpp path that swaps mode MLPs at switch tokens, keeps one prefix cache
-   and can park idle modes in CPU RAM.
+The risk is easy to miss. The Writer can see correct reasoning and still give the wrong
+answer. In an [earlier trial](results/lora-4b-screening/result.md), a writing adapter
+removed unwanted formatting and damaged task performance. We judge the finished answer.
 
-Status: setup. The model surgery, mode tracking, data slice, training loop and eval stubs exist
-and pass CPU tests; GPU qualification is pending. See [the task](tasks/first-experiment.md).
+## Where things stand
 
-## Prior art (checked 2026-11-26)
+The training and comparison workflow has been exercised on CPU. The research question
+is open. [Current task](tasks/writer.md) · [Experiment and decision rules](docs/experiment.md)
+· [Prior findings](FINDINGS.md)
 
-Already done:
+## Try the workflow
 
-- Two think/no-think MLP sets with shared attention, locked for a whole sequence: Path-Lock
-  Expert (arXiv 2604.27201), Metis-HOME (2510.20519).
-- LoRA swaps in the middle of an answer: Staged Decoding (2602.24210), MixReasoning
-  (2510.06052), WeAct (2610.26847; plan/search/write LoRAs that rebuild the KV cache at each
-  switch).
-- Domain FFNs with shared attention: DEMix (2108.05036). Single-expert upgrades: FlexOlmo,
-  BAR (2604.18473).
-- Expert residency or offloading at stage boundaries: SAEM (2608.21614), Stepped MoE
-  (2610.07348), Task-MoE (2110.03742).
-
-Evidence against the idea:
-
-- Hard domain routing lost to learned per-token routing in BTX (47.9 vs 43.4; 2403.07816).
-- MoE experts specialise by syntax, not topic (2604.09780).
-- The think/no-think signal sits mostly in attention heads (2610.14270).
-- LoRA on MLPs roughly matches full fine-tuning at SFT scale (Thinking Machines, "LoRA Without
-  Regret").
-- Naively reusing a KV cache across fine-tunes loses over 50% (DroidSpeak).
-
-Still open: three or more full-MLP modes that switch mid-answer on one shared cache trained
-for it; single-mode upgrades in that setup; mode routing combined with looping.
-
-## First experiment
-
-Base model `Qwen/Qwen3-0.6B`: 596M parameters, 44% of them in MLPs. Three full modes total
-1.12B parameters; three rank-64 LoRA modes total 662M. Training data:
-`open-thoughts/OpenThoughts3-1.2M`, with every token labelled think, code or answer. Five arms train on the same tokens:
-
-| Arm | What changes | Routing |
-| --- | --- | --- |
-| `sft` | Plain fine-tune of the base | none |
-| `full` | Three full MLP copies per layer | hard, by segment label |
-| `lora` | Shared base MLP plus one LoRA per mode | hard, by segment label |
-| `moe` | Three MLP copies as experts with a learned top-k router (BTX-style) | learned, per token |
-| `separate` | One fine-tune per mode, switched mid-answer with re-prefill | by segment, separate caches |
-
-Metrics: MATH500, HumanEval+, a LiveCodeBench subset, think-word leakage into answers, peak
-memory and tokens/s.
-
-Decision rules: drop the idea if `full` does not beat both `sft` and `moe` by about 2 points
-across two seeds. If `lora` ties `full`, continue with LoRA modes.
-
-## Setup and navigation
+Run these commands from the repository root on Linux with uv and Python 3.11.15 installed.
 
 ```sh
-uv sync --locked --extra eval
+uv sync --locked
 git config core.hooksPath .githooks
-uv run --locked --no-sync python -m tools.check
+uv run --locked python -m tools.check
+OMP_NUM_THREADS=2 uv run --locked python -m chained_transformer --out artifacts/demo
 ```
 
-- [Design](docs/design.md): how modes, routing, data, training and evals work.
-- [Development](docs/development.md): environment, checks and GPU qualification.
-- [Task](tasks/first-experiment.md): current state, open decisions and next steps.
-- [FINDINGS](FINDINGS.md): index of results.
+This trains two small adapters on [four synthetic examples](examples/pairs.jsonl)
+(two training rows and two evaluation rows) using a randomly initialized miniature Qwen3.
+Expect meaningless text and failed answers. The rehearsal checks that the paths work.
+Use a fresh output directory each time.
+
+Read `summary.json` for completion, preserved content and adapter use. For blind review,
+look only at `ballots.jsonl` until rating is done. [Development](docs/development.md)
+covers pretrained weights, rating, benchmark checks and recovery.
+[Design](docs/design.md) explains exactly where the switch happens.

@@ -56,7 +56,7 @@ Plain minus routed on the bank held-out: +1.2 (0.0 to 2.4).
 
 **Conditions.** RTX 5080, bf16, seed 0.
 - Target rows: `artifacts/b5/slice-target`, one row per problem from code bank stage 1
-  (manifest `docs/data/code-bank-stage1.json`): 8,192 rows, 2.19M answer tokens; forms stub
+  ([stage 1 manifest](code-bank-stage1.json)): 8,192 rows, 2.19M answer tokens; forms stub
   1,959, prose named 1,787, assert example 1,774, docstring 1,750, bug fix 515, unnamed 407.
   Every row passes all its accept and verify tests.
 - Routed: 256 steps x 32 rows.

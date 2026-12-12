@@ -1,75 +1,112 @@
-# Development
+# Working on the Writer
 
-## Environment
+## Setup and feedback
 
-CPython 3.11.15 and uv 0.11.32 on Linux x86-64, matching the BitDraft checkout on this host.
-`pyproject.toml` pins direct dependencies and `uv.lock` pins everything: torch 2.14.0 with
-CUDA 13.0 wheels (PyPI default), transformers 5.24.1, datasets 5.2.0, torchao 0.18.0. The
-`eval` extra adds math-verify and evalplus.
+Use the [root setup](../README.md#try-the-workflow). The lockfile targets Linux x86-64.
+Install the pinned interpreter with `uv python install 3.11.15` if necessary. Change
+direct pins in [pyproject.toml](../pyproject.toml), refresh with `uv lock`, then
+`uv sync --locked`. The hook runs the same CPU gate as the manual command.
 
-```sh
-uv sync --locked --extra eval
-git config core.hooksPath .githooks
-```
+| Check | Command |
+|---|---|
+| Boundary rules | `uv run --locked pytest -q tests/test_modes.py` |
+| Adapter, cache and control invariants | `OMP_NUM_THREADS=1 uv run --locked pytest -q tests/test_writer.py` |
+| Lint, format, types and offline CPU tests | `uv run --locked python -m tools.check` |
+| External grader integrations | `OMP_NUM_THREADS=1 uv run --locked pytest -q -m network` |
 
-To update a dependency, change its pin in `pyproject.toml`, run `uv lock`, then the check and
-the GPU smoke. Model weights and datasets download into the Hugging Face cache
-(`~/.cache/huggingface`); `python -m chained_transformer.data` writes slices under `artifacts/data/`.
+The last command can download datasets, verifier code and language resources.
+EvalPlus executes code. Use an isolated environment for untrusted generated programs.
+No test here qualifies GPU memory use, throughput or model quality.
 
-## Checks
+## Run a comparison
 
-| Lane | Command | Covers | Time |
-| --- | --- | --- | --- |
-| Check (pre-commit hook) | `uv run --locked --no-sync python -m tools.check` | ruff lint and format, mypy, pytest on CPU | ~7 s |
-| Real-model equivalence on CPU | `OMP_NUM_THREADS=4 uv run --locked --no-sync python -m tools.gpu_equivalence --device cpu --dtype float32 --max-new-tokens 160 --out artifacts/cpu-checks/equivalence.json` | Qwen3-0.6B: identical modes give the base model's greedy tokens across mode switches | ~3 min |
-| Memory check (GPU) | `uv run --locked --no-sync python -m tools.memory_check --device cuda --base Qwen/Qwen3-0.6B --seq-len 4096 8192 16384 --budget-gib 10.5` | Every arm, 3 training steps each in its own process: peak allocated and reserved GiB per phase, measured against `chained_transformer.memory`'s estimate; exits 1 if any arm runs out of memory or exceeds the budget. Add `--harness current-turing` to reproduce the old setup | a few minutes per length (estimate) |
-| Memory check (CPU) | `uv run --locked --no-sync python -m tools.memory_check --device cpu --layers 2 --seq-len 512 1024` | The same comparison on a random model with Qwen3-0.6B's widths, counting live tensor bytes per phase; calibrates the estimate's coefficients for the fixed harness. It cannot see inside tensor subclasses, so torchao's temporaries are invisible: measure `--harness current-turing` on the GPU | minutes (estimate) |
-| GPU unit tests | `uv run --locked --no-sync pytest -m gpu -q -p no:cacheprovider` | `tests/test_gpu.py` on tiny random models: fused attention without math fallback, the 8-bit optimizer on CUDA, MoE checkpoint memory, a fresh MoE matching the base over 1,024 batched greedy tokens in bf16, three steps of each arm in bf16 and fp16, a captured decode graph matching the uncaptured step for each arm. Any CUDA GPU, no download | a minute or two (estimate) |
-| Conversion check on CPU | `OMP_NUM_THREADS=4 uv run --locked --no-sync python -m tools.conversion_check --round-trip --out artifacts/cpu-checks/conversion.json` (add `--random-shape` to skip the download) | Fresh `full`/`lora`/`moe` conversions of Qwen3-0.6B against the base: prefill logits per routing pattern, cached decoding across switches, bitwise save/load | ~1 min |
-| Real-model smoke | `uv run --locked --no-sync python -m tools.real_model_smoke` | Needs the Hub. Conversion check with real weights, fresh `full`/`lora`/`moe` checkpoints, scorer oracles (MATH500, HumanEval+), then greedy smoke evals of the base and each fresh checkpoint on 3 problems per benchmark; `summary.json` says whether each checkpoint's responses are identical to the base's | ~20 min on a GPU (estimate) |
-| Eval CLI plumbing on CPU | `uv run --locked --no-sync python -m tools.tiny_checkpoint --out artifacts/tiny/full` then `python -m evals.run --model artifacts/tiny/full --benchmarks humanevalplus --limit 3 --greedy --max-new-tokens 64 --out artifacts/smoke/tiny` | Generation, mode tracking, scoring and the report on a random tiny model with a toy tokenizer; no Hub access | ~1 min |
-| Upgrade demo on CPU | `uv run --locked --no-sync python -m tools.upgrade_demo --report results/upgrade-demo/report.json` | Single-mode code upgrade on a tiny synthetic task, two seeds, against plain fine-tunes; see [the result](../results/upgrade-demo/result.md) | ~15 min |
-| Pilot (GPU) | `uv run --locked --no-sync python -m tools.pilot plan --name NAME --data DATA`, then `pueue add --group ct -- uv run --locked --no-sync python -m tools.pilot run --root artifacts/pilot/NAME` on the 2080 Ti | By default the verdict set: `sft`, `full`, `lora`, `moe` x two seeds, each trained, saved and evaluated greedily on a sample sized for a 2-point gap that grows if the arms disagree more than assumed (`size` shows it); `widen` adds `separate` and the full suite, resuming the evals, and `--eval-set full` plans everything at once; `status` and `compare` read the runs and apply the kill rule; `python -m tools.pilot_report --root artifacts/pilot/NAME` prints the paper tables and the verdict. Needs `cloud/harness` merged (the `on_model` hook in `train.main`) | hours (not run) |
-| Eval power | `uv run --locked --no-sync python -m tools.eval_power` | Problems per benchmark the kill rule needs to see a 2-point gap at two seeds, for several disagreement rates | instant |
-| Pilot budget | `pueue add -g ct -- uv run --locked --no-sync python -m tools.pilot_budget measure --device cuda --base Qwen/Qwen3-0.6B --seq-len 4096` on the 2080 Ti, then `python -m tools.pilot_budget estimate --root artifacts/pilot/NAME --measured 2080ti=artifacts/pilot-budget/measure.json` | A few training steps per arm, timed by phase, then the pilot's hours per arm on each GPU; without `--measured` it is a FLOP-model estimate with its assumptions printed. Refuses a busy GPU | ~5 min per GPU (estimate) |
-| Decode bench (GPU) | `pueue add -g ct -- uv run --locked --no-sync python -m tools.decode_bench --out artifacts/bench/2080.json` on the 2080 Ti | Decode step time at 7x1024, 7x4096, 7x8192 and 16x2048 cached tokens for `--attention auto` and `lean`, each with `DynamicCache` and the preallocated cache; a fitted fixed cost and cost per 1,000 cached tokens; how often each choice picks the first one's token. Refuses a busy GPU. `--device cpu --shapes 6x1024 6x3072 --steps 8` is the CPU form | ~4 min on a GPU (estimate), ~10 min on CPU |
-| Eval time from lengths | `uv run --locked --no-sync python -m tools.eval_sim --responses DIR/math500/responses.jsonl --problems 830 --fixed-ms 38 --ms-per-1000 2.7` | Replays the fixed-batch and the grouped refill over real response lengths under a step-time model (the decode bench's fit) and prints hours, rows per step and tokens per second | seconds |
-| Loss against the base | `uv run --locked --no-sync python -m tools.loss_vs_base --run-dir artifacts/pilot/NAME/sft-s0 --steps 0 1 20 272-275 --calibration-below 2 --out artifacts/detect/sft-s0.jsonl` | Base-model loss in fp32 on CPU on exactly the rows each logged step of an `sft` run trained on, so the difference from the logged loss is the training effect with row difficulty cancelled | ~6 min per step on 4 threads at 8k |
-| GPU smoke | `uv run --locked --no-sync python -m tools.gpu_smoke` | bf16 and fp32 equivalence on the GPU, a 50-step `full` run, 10-step runs of the other arms, one 16k-token memory probe | ~15 min (estimate) |
-
-The check lane uses a tiny random Qwen3 and the cached Qwen3-0.6B tokenizer, so it needs the
-tokenizer downloaded once. CPU results are not GPU or performance evidence.
-
-`tools.gpu_smoke` refuses to start while another process holds the GPU and lists the
-processes. The RTX 5080 belongs to this project (Philip, 2026-12-03). On the
-RTX 2080 Ti this project queues in pueue's `ct` group (parallelism 1), as in
-`pueue add -g ct -- uv run --locked --no-sync python -m tools.serving_gpu_checklist`; the `gpu`
-group there belongs to ShaderLOD and is never used. Check `nvidia-smi` and `pueue status` before
-GPU work and never stop another project's job.
-Outputs go to `artifacts/smoke/<timestamp>/` (`smoke.json` plus one log per step).
-
-## Two machines
-
-Both checkouts track the public GitHub repository `origin`
-(`git@github.com:philippesic/chained-transformer.git`). Commit and push on one machine, then pull
-on the other:
+Use `uv run --locked python -m chained_transformer --help` for the complete options.
+For a small CPU check with the original thinking-enabled Qwen3-0.6B already cached, run the following command.
 
 ```sh
-git push
-git pull --ff-only
+OMP_NUM_THREADS=4 uv run --locked python -m chained_transformer \
+  --base Qwen/Qwen3-0.6B --limit 48 --out artifacts/writer-check
 ```
 
-Each checkout also names the other as a remote over the Tailscale SSH aliases (`2080` on the
-5080, `5080` on the 2080), for pulling directly when GitHub is unreachable. `artifacts/` is not
-in Git; copy what a run needs with `rsync`. The 2080 Ti has 11 GB and compute capability 7.5,
-so its memory and speed numbers do not stand in for the 5080's.
+This limit deliberately tests incomplete answers. For an uncached model, first fetch
+a specific revision with `uv run hf download Qwen/Qwen3-0.6B --revision c1899de289a04d12100db370d81485cdf75e47ca`
+and pass the returned local directory as `--base`. Local paths must stay available
+for checkpoint reuse. Use `--objective dpo` to exercise preference training.
+The tiny default never needs model downloads.
 
-## Conventions
+### Bring a reviewed pair
 
-- No code comments or docstrings; use names, types and tests. Rationale belongs in these docs
-  or commit messages.
-- Product code in `chained_transformer/` never imports `tools/` or `tests/`.
-- Everything large stays in ignored `artifacts/`. Compact evidence that a result needs is
-  copied into `results/<name>/`.
-- Push to `origin` (public) at meaningful milestones. Ask before publishing
-  elsewhere.
+Use [the examples](../examples/pairs.jsonl) as a schema for `--data PATH`.
+Each line is a JSON object. Keep all phrasings of one task in one split.
+
+| Field | Meaning |
+|---|---|
+| `task`, `audience`, `split` | Stable underlying ID, `newcomer` or `expert`, and `train`, `dev` or `audit`. Audit rows are excluded from training and the demo. |
+| `source` | Provenance reference. For real data, link to a reviewed source manifest with rights, revision and hashes. |
+| `prompt`, `thinking` | User text and the verified inner reasoning. Omit the surrounding tags and the single framing newline on each side. |
+| `original`, `revision` | Base answer and its reviewed edit. Keep code and tool blocks unchanged. |
+| `required` | Literal strings both answers must preserve. Use an empty list if none. |
+| `exact` | Optional complete answer after trimming whitespace, for strict format requests. |
+| `followup`, `followup_exact` | Optional second request and expected visible answer. Supply together. |
+
+### Inspect outputs
+
+The run directory contains the settings and source identity in `manifest.json`,
+losses, two adapter files, answers and a summary. A clean Git revision and immutable
+model snapshot are needed to reproduce a run. Use a new directory after an interruption.
+There is no optimizer resume. A missing summary means the comparison did not finish.
+
+`active` counts positions where the adapter was applied. `calls` counts actual linear
+layer calls through the adapter. Zero is expected for base and when a Writer run
+never finishes thinking. `intact` checks completion, literals, protected blocks and
+any exact constraint. Read failed rows and stop reasons in `answers.jsonl`. Follow-up
+totals include failed first turns. No second turn is attempted in that case.
+
+### Blind review
+
+Work only from the ballots until the ratings are saved. The first command resumes
+from the last completed pair. Use one ratings file per person and run.
+
+```sh
+run=artifacts/writer-check
+uv run --locked python -m evals.rate "$run/ballots.jsonl" "$run/my-ratings.jsonl"
+uv run --locked python -m evals.review "$run/key.json" "$run/my-ratings.jsonl"
+```
+
+Each candidate is compared with base after the same reasoning. The report groups
+the two phrasings by task and resamples tasks for a descriptive 95% interval.
+One task cannot give an interval. The demo ballots illustrate the format only.
+
+### Technical checks
+
+`evals.predict` loads an existing run, produces greedy answers for a development split
+and preserves failed rows. `evals.run` checks the exact set of IDs before grading.
+For a small plumbing test using the tiny model from the README, use a one-token cap.
+
+```sh
+OMP_NUM_THREADS=2 uv run --locked python -m evals.predict artifacts/demo writer math500 artifacts/demo/math.jsonl --limit 1
+uv run --locked python -m evals.run math500 artifacts/demo/math.jsonl artifacts/demo/math-grades
+```
+
+Expect zero passes. Supported development sets are MATH500, HumanEval+ and IFEval.
+IFBench has only final IDs. For externally generated answers use one JSON object per
+line with `task_id`, `response` including the reasoning terminator, and boolean
+`finished`. A cap hit is a failure. Do not inspect final rows during development.
+
+## Machines and preservation
+
+The public remote is `git@github.com:philippesic/chained-transformer.git`. Work from
+`main` after checking for local changes and active jobs. Push checked commits to
+`origin`, then fast-forward another clean checkout only when needed. Verify its
+branch first. The other checkout may still point at historical code.
+The Tailscale aliases are `pstack-5080` and `pstack-2080`.
+
+Check `nvidia-smi` and `pueue status` before GPU use. The 5080 is the target.
+On the 2080 Ti use only the `ct` group. Never disturb ShaderLOD's `gpu` group.
+Use jobwatch for jobs longer than a few minutes and preflight before about one
+GPU-hour or overnight. A GPU pilot needs a separate go and measurements at real
+sequence lengths. The CPU rehearsal does not establish 4B feasibility.
+
+Record large local files in the active task with purpose and disposal conditions.
+After a formal experiment, use close-results to verify the evidence, record failures
+and artifact disposition in a result, and update [FINDINGS](../FINDINGS.md).

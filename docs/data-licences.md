@@ -1,6 +1,6 @@
 # Data licence ledger
 
-Rule (Plan v5, 2026-12-03, following BitDraft's `retrain-sources-v1.json`): a source enters
+A source enters
 release training only with a permissive licence, known provenance and no known third-party
 claim. Prompts carry the rights question even when responses are regenerated. Every admitted
 source's attribution duty goes into the release data card. Evaluation-only use (benchmarks, dev
@@ -10,7 +10,11 @@ Audited 2026-12-03 from dataset cards, Hugging Face metadata, the source papers 
 statements. Revisions are the dataset repository commits on that date; record per-file hashes
 when a slice is built.
 
-## Decisions
+## Decisions from the earlier experiments
+
+These are the recorded source decisions, including held and excluded sources.
+The Writer rehearsal uses only synthetic examples. No new dataset was admitted during
+the restart. Check the actual row, intended use and current terms before relying on this ledger.
 
 | Source | Status | Use |
 | --- | --- | --- |

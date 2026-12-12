@@ -26,7 +26,7 @@ length. "Code" counts only fenced blocks; code written in unfenced prose stays `
 `answer`.
 
 **Disposition.** Feeds the open data decision in the
-[first-experiment task](../../tasks/first-experiment.md). Evidence: [stats.json](stats.json).
+[first-experiment task](https://github.com/philippesic/chained-transformer/blob/52b984632bff7705040fc39ab846f54b7b5b80a7/tasks/first-experiment.md). Evidence: [stats.json](stats.json).
 The slice itself (`artifacts/data/ot3-slice-4k`, 359 MB) is regenerable with
 `python -m chained_transformer.data --rows 4000 --shards 16`; it is kept for the GPU smoke and is
 disposable once the training data decision produces a new slice.

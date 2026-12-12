@@ -1,5 +1,19 @@
 # Findings
 
+## What carries into the Writer study
+
+The original work isolated changes to one part of an answer. It did not establish a
+portable code gain. The [4B writing failure](results/lora-4b-screening/result.md),
+[incorrect code grading](results/prefix-reachability/result.md) and [short replay
+in B5](results/b5-pilot/result.md) explain why we check the whole answer, grade
+actual solutions and match the original reasoning in both training conditions.
+No human preference result exists for the new Writer.
+
+## Earlier studies
+
+[Historical source, paused work and artifacts](results/history.md) ·
+[Evaluator controls and known limitations](results/eval-scorer-checks/result.md)
+
 - [OpenThoughts3 slice composition](results/ot3-slice-composition/result.md) (2026-11-26):
   66% of traces lack `</think>`; even complete rows give `code` about 1% and `answer` about 4%
   of loss tokens.

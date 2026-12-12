@@ -1,4 +1,4 @@
-# At 4B, a code-mode LoRA keeps math intact while a plain LoRA destroys it; a writing LoRA changes the voice but breaks tasks
+# The 4B code adapter preserved math and lost code accuracy. The writing adapter broke tasks.
 
 **Correction (2026-12-04): the HumanEval+ gains were a grading artifact.** The HumanEval+ scorer
 graded the last Python block of each answer. Base Qwen3-4B often ends with an "example usage"
@@ -21,7 +21,11 @@ sampled rerun (4 answers per problem, temperature 0.7, top-p 0.8, top-k 20) conf
 MATH500 findings (the mode LoRA keeps math, the plain LoRA collapses it, merging costs 8 points)
 do not depend on this scorer and stand. Rescored copies: `artifacts/rescore-defblock/r4b/`.
 
-**Conclusion.** On Qwen3-4B, one LoRA trained only on the `code` mode's tokens raised HumanEval+
+## Original analysis before the scorer correction
+
+The corrected scores above supersede the original HumanEval+ figures below.
+
+On Qwen3-4B, one LoRA trained only on the `code` mode's tokens raised HumanEval+
 without thinking from 62.2% to 66.5% (+4.3, paired SE 3.6) and left MATH500 where it was
 (79.6% to 81.2%, +1.6, SE 1.7, fixed 250-problem sample). The same LoRA trained as a plain
 fine-tune, applied to every token on the same rows, gained about as much code (68.3%, +6.1,

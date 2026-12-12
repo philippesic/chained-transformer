@@ -47,6 +47,6 @@ depend on code more loosely or more tightly. One upgrade length and learning rat
 The first version of the task let old and new code end on disjoint tokens, so new-rule answers
 were outside anything the answer mode had seen; that run is superseded and not reported.
 
-**Disposition.** Shapes experiment 2 in [the paper outline](../../docs/paper-outline.md): judge a
+**Disposition.** Shapes experiment 2 in [the paper outline](https://github.com/philippesic/chained-transformer/blob/52b984632bff7705040fc39ab846f54b7b5b80a7/docs/paper-outline.md): judge a
 code upgrade by end-to-end benchmark scores, not per-label loss, and include an arm that puts
 the loss on whole responses. `chained_transformer.upgrade retrain --loss-on all` does that.
