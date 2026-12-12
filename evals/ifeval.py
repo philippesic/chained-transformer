@@ -7,7 +7,7 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
-from evals.segments import after_thinking, split
+from chained_transformer.modes import THINK_CLOSE
 from evals.types import Loaded, Problem, Score
 
 IFEVAL_DATASET = "google/IFEval"
@@ -153,8 +153,8 @@ class InstructionFollowing:
         scores = []
         for p in problems:
             text = responses.get(p.task_id, "")
-            closed = split(text).think_closed
-            answer = after_thinking(text).lstrip() if closed else ""
+            closed = THINK_CLOSE in text
+            answer = text.partition(THINK_CLOSE)[2].lstrip()
             result = check(
                 instructions, p.prompt, p.meta["instruction_id_list"], p.meta["kwargs"], answer
             )

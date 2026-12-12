@@ -17,8 +17,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from chained_transformer.modes import THINK_CLOSE
 from evals.math500 import run_guarded
-from evals.segments import after_thinking, split
 from evals.types import Loaded, Problem, Score
 
 NAME = "humanevalplus"
@@ -84,9 +84,10 @@ def defines(block: str, entry_point: str) -> bool:
 
 
 def extract_code(response: str, entry_point: str | None = None) -> Extracted:
-    visible = after_thinking(response)
+    head, marker, tail = response.partition(THINK_CLOSE)
+    visible = tail if marker else head
     blocks = [body for info, body in fenced_blocks(visible) if is_python(info)]
-    closed = split(response).think_closed
+    closed = bool(marker)
     defining = [b for b in blocks if entry_point and defines(b, entry_point)]
     if defining:
         return Extracted(defining[-1], True, closed)
@@ -308,7 +309,13 @@ class HumanEvalPlus:
                 "missing_response": p.task_id not in responses,
                 "solution": solution,
             }
-            scores.append(Score(task_id=p.task_id, passed=bool(r.get("passed")), detail=detail))
+            scores.append(
+                Score(
+                    task_id=p.task_id,
+                    passed=e.think_closed and bool(r.get("passed")),
+                    detail=detail,
+                )
+            )
         return scores
 
     def reference_response(self, problem: Problem) -> str | None:

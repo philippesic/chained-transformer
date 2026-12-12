@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
 
@@ -12,12 +13,13 @@ STEPS: list[tuple[str, list[str], str]] = [
 
 
 def main() -> int:
+    os.environ.update(OMP_NUM_THREADS="1", HF_HUB_OFFLINE="1", CUDA_VISIBLE_DEVICES="")
     failed = []
     for name, cmd, repair in STEPS:
         print(f"== {name}: {' '.join(cmd)}", flush=True)
         if subprocess.run(cmd).returncode != 0:
             failed.append(f"{name} failed: {repair}")
-    print("== scope: CPU only; GPU behavior needs `python -m tools.gpu_smoke`")
+    print("== scope: CPU only; network and hardware qualification excluded")
     for line in failed:
         print(line, file=sys.stderr)
     return 1 if failed else 0

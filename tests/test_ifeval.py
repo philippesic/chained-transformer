@@ -35,7 +35,6 @@ def problem(name: str, instruction: str, kwargs: dict[str, object]) -> Problem:
 
 
 def test_ifbench_scores_answer_after_thinking_only() -> None:
-    pytest.importorskip("ifbench")
     assert "keywords:existence" in registry("ifbench")
     p = problem("ifbench", "keywords:existence", {"keywords": ["cat"]})
     good = "<think>\nno feline words here\n</think>\n\nA cat sat."

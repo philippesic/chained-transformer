@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = "==3.11.15"
 resolution-markers = [
     "sys_platform == 'win32'",
@@ -168,20 +168,15 @@ wheels = [
 name = "chained-transformer"
 version = "0.0.0"
 source = { virtual = "." }
+default-groups = ["check"]
 dependencies = [
     { name = "datasets" },
+    { name = "evalplus" },
     { name = "ifbench" },
-    { name = "numpy" },
+    { name = "math-verify" },
     { name = "safetensors" },
     { name = "torch" },
-    { name = "torchao" },
     { name = "transformers" },
-]
-
-[package.optional-dependencies]
-eval = [
-    { name = "evalplus" },
-    { name = "math-verify" },
 ]
 
 [package.dev-dependencies]
@@ -194,16 +189,13 @@ check = [
 [package.metadata]
 requires-dist = [
     { name = "datasets", specifier = "==5.2.0" },
-    { name = "evalplus", marker = "extra == 'eval'", specifier = "==0.3.1" },
+    { name = "evalplus", specifier = "==0.3.1" },
     { name = "ifbench", git = "https://github.com/allenai/IFBench?rev=36e538d6c7fd293a810c662db36f2e359f87855d" },
-    { name = "math-verify", marker = "extra == 'eval'", specifier = "==0.9.0" },
-    { name = "numpy", specifier = "==2.4.6" },
+    { name = "math-verify", specifier = "==0.9.0" },
     { name = "safetensors", specifier = "==0.8.0" },
     { name = "torch", specifier = "==2.14.0" },
-    { name = "torchao", specifier = "==0.18.0" },
     { name = "transformers", specifier = "==5.24.1" },
 ]
-provides-extras = ["eval"]
 
 [package.metadata.requires-dev]
 check = [
@@ -1783,15 +1775,6 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/ed/30/eb2f6cf77cb8f2d5e7ce4343882a856783521f51b557673d78d1d7bb8661/torch-2.14.0-cp311-cp311-manylinux_2_28_aarch64.whl", hash = "sha256:4dbea8a10d80b10dff2be1ed467d2617b704fe6bf76bbfad4194774c8f6d886b", size = 453993896, upload-time = "2026-09-02T13:43:29.231Z" },
     { url = "https://files.pythonhosted.org/packages/8d/be/c0c8a845bf00552960d2f1f6a00b6ac9750fd312f55429c3e8c6c0e3aac4/torch-2.14.0-cp311-cp311-manylinux_2_28_x86_64.whl", hash = "sha256:8d9e232b6376c62f3090237889fb1cb6887c0ece9f73e6c1052e80fc1481f999", size = 554583496, upload-time = "2026-09-02T13:44:10.199Z" },
     { url = "https://files.pythonhosted.org/packages/e3/5b/ed9d177f6a133389d5fa89e298f3e2a879b62952aa928ac6ddd04467f225/torch-2.14.0-cp311-cp311-win_amd64.whl", hash = "sha256:6981872df75eb5409c439050d36b67cb57d88b4e11080516e2aa7410f6730705", size = 124096356, upload-time = "2026-09-02T13:43:02.941Z" },
-]
-
-[[package]]
-name = "torchao"
-version = "0.18.0"
-source = { registry = "https://pypi.org/simple" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/19/55/ed9ad98f0f09d5a1124d09830043d13a39e63539f9590d2bdb6d71cbc4a4/torchao-0.18.0-cp310-abi3-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:6540b148e40ba81cbd4de86392225a076a1591146e9cebb099b3b234ba9feebe", size = 3372585, upload-time = "2026-08-03T19:43:10.993Z" },
-    { url = "https://files.pythonhosted.org/packages/c4/4d/485477bb8f05bd501016059c6d8abd742f830cb1b24ab7704e086c7cc35a/torchao-0.18.0-py3-none-any.whl", hash = "sha256:5c2b4485341bf28b7fed2c4fc95b9f298e209f41685350f067de85527a05585e", size = 1369798, upload-time = "2026-08-03T19:43:12.649Z" },
 ]
 
 [[package]]

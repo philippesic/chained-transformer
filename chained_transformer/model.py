@@ -1,64 +1,83 @@
 from __future__ import annotations
 
-from dataclasses import dataclass, replace
-from typing import Literal
+from enum import StrEnum
+from typing import Any
 
 import torch
-from torch import nn
-from transformers import AutoModelForCausalLM, AutoTokenizer, PreTrainedTokenizerBase
-from transformers.models.qwen3.modeling_qwen3 import Qwen3ForCausalLM
-
-from chained_transformer.surgery import Routing, SurgeryConfig, Variant, apply_surgery
-
-BASE_MODEL = "Qwen/Qwen3-0.6B"
-
-Arm = Literal["sft", "full", "lora", "moe", "separate"]
-ARMS: tuple[Arm, ...] = ("sft", "full", "lora", "moe", "separate")
+from torch import Tensor, nn
+from transformers import Qwen3ForCausalLM
 
 
-@dataclass
-class Built:
-    model: Qwen3ForCausalLM
-    routing: Routing | None
+class Route(StrEnum):
+    BASE = "base"
+    WRITER = "writer"
+    ALWAYS = "always"
 
 
-def load_tokenizer(name: str = BASE_MODEL) -> PreTrainedTokenizerBase:
-    return AutoTokenizer.from_pretrained(name)
+TARGETS = {
+    "mlp": ("gate_proj", "up_proj", "down_proj"),
+    "qo+mlp": ("gate_proj", "up_proj", "down_proj", "q_proj", "o_proj"),
+    "all": ("gate_proj", "up_proj", "down_proj", "q_proj", "o_proj", "k_proj", "v_proj"),
+}
 
 
-def load_base(
-    name: str = BASE_MODEL,
-    dtype: torch.dtype = torch.bfloat16,
-    device: str | torch.device = "cuda",
-    attn_implementation: str = "sdpa",
-) -> Qwen3ForCausalLM:
-    model = AutoModelForCausalLM.from_pretrained(
-        name, dtype=dtype, attn_implementation=attn_implementation
-    )
-    if not isinstance(model, Qwen3ForCausalLM):
-        raise TypeError(f"{name} loaded as {type(model).__name__}, expected Qwen3ForCausalLM")
-    nn.Module.to(model, torch.device(device))
-    return model
+class Adapter(nn.Module):
+    def __init__(self, linear: nn.Linear, rank: int):
+        super().__init__()
+        self.linear = linear
+        self.down = nn.Linear(linear.in_features, rank, bias=False, device=linear.weight.device)
+        self.up = nn.Linear(rank, linear.out_features, bias=False, device=linear.weight.device)
+        nn.init.zeros_(self.up.weight)
+        self.mask: Tensor | None = None
+        self.calls = 0
+
+    def forward(self, x: Tensor) -> Tensor:
+        y = self.linear(x)
+        if self.mask is None:
+            return y
+        self.calls += 1
+        delta = self.up(self.down(x.float())).to(y.dtype)
+        return torch.where(self.mask, y + delta, y)
 
 
-VARIANT_BY_ARM: dict[Arm, Variant] = {"full": "full", "lora": "lora", "moe": "moe"}
+class Writer(nn.Module):
+    def __init__(self, base: Qwen3ForCausalLM, rank: int = 8, targets: str = "qo+mlp"):
+        super().__init__()
+        if rank < 1:
+            raise ValueError("rank must be positive")
+        self.base = base.requires_grad_(False)
+        self.adapters: list[Adapter] = []
+        for layer in base.model.layers:
+            for name in TARGETS[targets]:
+                parent = layer.mlp if name in TARGETS["mlp"] else layer.self_attn
+                linear = getattr(parent, name)
+                if not isinstance(linear, nn.Linear):
+                    raise TypeError(f"expected a Qwen3 linear layer at {name}")
+                adapter = Adapter(linear, rank)
+                setattr(parent, name, adapter)
+                self.adapters.append(adapter)
+        self.positions = 0
 
+    def weights(self) -> dict[str, nn.Parameter]:
+        return {name: p for name, p in self.named_parameters() if p.requires_grad}
 
-def surgery_for_arm(arm: Arm, base: SurgeryConfig | None = None) -> SurgeryConfig | None:
-    variant = VARIANT_BY_ARM.get(arm)
-    if variant is None:
-        return None
-    return replace(base or SurgeryConfig(), variant=variant)
-
-
-def build(model: Qwen3ForCausalLM, arm: Arm, cfg: SurgeryConfig | None = None) -> Built:
-    surgery = surgery_for_arm(arm, cfg)
-    if surgery is None:
-        return Built(model, None)
-    return Built(model, apply_surgery(model, surgery))
-
-
-def param_counts(model: nn.Module) -> dict[str, int]:
-    total = sum(p.numel() for p in model.parameters())
-    trainable = sum(p.numel() for p in model.parameters() if p.requires_grad)
-    return {"total": total, "trainable": trainable}
+    def forward(self, ids: list[int], prose: list[bool], route: Route, **kwargs: Any) -> Any:
+        if len(ids) != len(prose) or not ids:
+            raise ValueError("supply one routing decision per input token")
+        device = self.base.device
+        active = {
+            Route.BASE: [False] * len(ids),
+            Route.ALWAYS: [True] * len(ids),
+            Route.WRITER: prose,
+        }[route]
+        if any(active):
+            mask = torch.tensor(active, device=device).view(1, -1, 1)
+            for adapter in self.adapters:
+                adapter.mask = mask
+        try:
+            result = self.base(input_ids=torch.tensor([ids], device=device), **kwargs)
+            self.positions += sum(active)
+            return result
+        finally:
+            for adapter in self.adapters:
+                adapter.mask = None
