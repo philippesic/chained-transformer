@@ -92,3 +92,38 @@ def test_grade_every_selected_id(tmp_path: Path, monkeypatch: pytest.MonkeyPatch
         grade(bench, ["x"], responses, tmp_path / "missing")
     scores = grade(bench, ["y", "x"], responses, tmp_path / "grades")
     assert [s.passed for s in scores] == [False, True]
+
+
+def test_independent_training_and_compare(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from evals.compare import main as compare
+
+    for arm, lr in (("plain", "0.002"), ("writer", "0.001")):
+        folder = tmp_path / arm
+        monkeypatch.setattr(
+            sys,
+            "argv",
+            ["train", "--arm", arm, "--lr", lr, "--out", str(folder), "--accumulate", "2"],
+        )
+        main()
+        assert set(json.loads((folder / "losses.json").read_text())) == {arm}
+        assert not (folder / "answers.jsonl").exists()
+    args = [
+        "compare",
+        "--writer",
+        str(tmp_path / "writer"),
+        "--plain",
+        str(tmp_path / "plain"),
+        "--limit",
+        "2",
+        "--out",
+        str(tmp_path / "evaluation"),
+    ]
+    monkeypatch.setattr(sys, "argv", args)
+    compare()
+    assert len((tmp_path / "evaluation" / "answers.jsonl").read_text().splitlines()) == 16
+    manifest = tmp_path / "plain" / "manifest.json"
+    config = json.loads(manifest.read_text())
+    config["settings"]["seed"] += 1
+    manifest.write_text(json.dumps(config))
+    with pytest.raises(SystemExit):
+        compare()

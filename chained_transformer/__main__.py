@@ -5,87 +5,17 @@ import hashlib
 import json
 import math
 import subprocess
-from collections import defaultdict
 from dataclasses import asdict
 from pathlib import Path
 
 import torch
 from safetensors.torch import load_file
 
-from chained_transformer.data import Pair, Tokenizer, read_pairs, user_turn
-from chained_transformer.generate import Session
-from chained_transformer.model import TARGETS, Route, Writer
-from chained_transformer.modes import THINK_CLOSE
-from chained_transformer.runtime import CONDITIONS, load, restore, save, select, snapshot
-from chained_transformer.train import Recipe
-from evals.review import Answer, intact, write_ballots
-
-
-def fit(
-    model: Writer,
-    tok: Tokenizer,
-    recipe: Recipe,
-    route: Route,
-    train: list[Pair],
-    epochs: int,
-    lr: float,
-) -> list[float]:
-    optimizer = torch.optim.AdamW(model.weights().values(), lr=lr)
-    losses = []
-    for _ in range(epochs):
-        for row in train:
-            optimizer.zero_grad(set_to_none=True)
-            loss = recipe.loss(model, tok, row, route)
-            if not torch.isfinite(loss):
-                raise ValueError(f"nonfinite loss on {row.task}")
-            loss.backward()
-            torch.nn.utils.clip_grad_norm_(model.weights().values(), 1.0, error_if_nonfinite=True)
-            optimizer.step()
-            losses.append(float(loss.detach()))
-    optimizer.zero_grad(set_to_none=True)
-    return losses
-
-
-def answer(
-    model: Writer, tok: Tokenizer, row: Pair, route: Route, limit: int, handoff: bool
-) -> Answer:
-    session = Session(model, tok, route)
-    before = sum(a.calls for a in model.adapters)
-    response, finished = session.complete(row.handoff if handoff else row.prefix, limit)
-    if not handoff:
-        _, closed, response = response.partition(THINK_CLOSE)
-        finished = finished and bool(closed)
-    calls = sum(a.calls for a in model.adapters) - before
-    if route == Route.BASE and (calls or session.active):
-        raise RuntimeError("adapter ran in the base control")
-    if handoff and route != Route.BASE and (not session.active or not calls):
-        raise RuntimeError("adapter never ran at the handoff")
-    stop = session.stop if finished or session.stop != "turn_end" else "missing_think_close"
-    processed, active = session.processed, session.active
-    followup = None
-    followup_stop = None
-    passed = None
-    if row.followup and not handoff:
-        passed = False
-        followup_stop = "first_turn_incomplete"
-        if finished:
-            text, done = session.complete("\n" + user_turn(row.followup), limit)
-            _, marker, followup = text.partition(THINK_CLOSE)
-            followup_stop = session.stop if marker or not done else "missing_think_close"
-            passed = done and bool(marker) and followup.strip() == row.followup_exact
-    return Answer(
-        response,
-        finished,
-        intact(row, response, finished),
-        processed,
-        active,
-        calls,
-        stop,
-        None if row.exact is None else finished and response.strip() == row.exact,
-        followup,
-        followup_stop,
-        passed,
-    )
+from chained_transformer.data import read_pairs
+from chained_transformer.model import TARGETS, Route
+from chained_transformer.runtime import load, restore, save, snapshot
+from chained_transformer.train import Recipe, fit
+from evals.compare import compare
 
 
 def run(args: argparse.Namespace) -> None:
@@ -115,8 +45,12 @@ def run(args: argparse.Namespace) -> None:
     save(model, initial)
     losses = {}
     for arm, route in [("writer", Route.WRITER), ("plain", Route.ALWAYS)]:
+        if args.arm not in ("both", arm):
+            continue
         restore(model, initial)
-        losses[arm] = fit(model, tok, recipe, route, train, args.epochs, args.lr)
+        losses[arm] = fit(
+            model, tok, recipe, route, train, dev, args.epochs, args.lr, args.accumulate, args.seed
+        )
         path = out / f"{arm}.safetensors"
         save(model, path)
         original = load_file(str(initial))
@@ -124,45 +58,8 @@ def run(args: argparse.Namespace) -> None:
             raise RuntimeError(f"{arm} weights unchanged")
     initial.unlink()
     (out / "losses.json").write_text(json.dumps(losses))
-    groups: dict[tuple[str, bool], list[Answer]] = defaultdict(list)
-    cases: list[tuple[Pair, dict[str, Answer]]] = [(r, {}) for r in dev]
-    with (out / "answers.jsonl").open("w") as stream:
-        for arm in CONDITIONS:
-            route = select(model, out, arm)
-            for row, answers in cases:
-                for handoff in (True, False):
-                    result = answer(model, tok, row, route, args.limit, handoff)
-                    groups[arm, handoff].append(result)
-                    if handoff:
-                        answers[arm] = result
-                    record = dict(
-                        task=row.task,
-                        audience=row.audience,
-                        arm=arm,
-                        handoff=handoff,
-                        **asdict(result),
-                    )
-                    print(json.dumps(record), file=stream)
-    write_ballots(out, cases, args.seed)
-    print(f"{out}: {len(train)} train, {len(dev)} dev. Greedy diagnostic only.")
-    summary = {}
-    for (arm, handoff), results in groups.items():
-        label = arm + (" handoff" if handoff else " end-to-end")
-        counts = dict(
-            active=sum(a.active for a in results),
-            calls=sum(a.calls for a in results),
-            finished=sum(a.finished for a in results),
-            intact=sum(a.intact for a in results),
-            total=len(results),
-            capped=sum(a.stop == "limit" for a in results),
-            exact_pass=sum(a.exact is True for a in results),
-            exact_total=sum(a.exact is not None for a in results),
-            followup_pass=sum(a.followup_pass is True for a in results),
-            followup_total=sum(a.followup_pass is not None for a in results),
-        )
-        summary[label] = counts
-        print(label, counts)
-    (out / "summary.json").write_text(json.dumps(summary, indent=2))
+    if args.arm == "both":
+        compare(model, tok, dev, out, out, out, args.limit, args.seed)
 
 
 def main() -> None:
@@ -173,6 +70,8 @@ def main() -> None:
     parser.add_argument("--device", choices=["cpu", "cuda"], default="cpu")
     parser.add_argument("--targets", choices=TARGETS, default="qo+mlp")
     parser.add_argument("--objective", choices=["sft", "dpo"], default="sft")
+    parser.add_argument("--arm", choices=["writer", "plain", "both"], default="both")
+    parser.add_argument("--accumulate", type=int, default=1)
     parser.add_argument("--rank", type=int, default=8)
     parser.add_argument("--epochs", type=int, default=1)
     parser.add_argument("--lr", type=float, default=0.0002)
@@ -183,10 +82,12 @@ def main() -> None:
     args = parser.parse_args()
     if (
         not all(math.isfinite(v) for v in (args.lr, args.kl, args.replay))
-        or min(args.epochs, args.lr, args.limit, args.rank) <= 0
+        or min(args.accumulate, args.epochs, args.lr, args.limit, args.rank) <= 0
         or min(args.kl, args.replay) < 0
     ):
-        parser.error("positive epochs, learning rate, limit and rank, nonnegative replay and KL")
+        parser.error(
+            "positive batch, epochs, learning rate, limit and rank, nonnegative replay and KL"
+        )
     run(args)
 
 

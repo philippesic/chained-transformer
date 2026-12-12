@@ -99,3 +99,51 @@ def test_dpo_reference_and_masks() -> None:
         recipe.loss(model, tok, ROWS[-1], Route.ALWAYS)
     with pytest.raises(ValueError):
         recipe.loss(model, tok, ROW, Route.BASE)
+
+
+@pytest.mark.parametrize("route", [Route.WRITER, Route.ALWAYS])
+def test_recomputed_gradients_match_full_projection(route: Route) -> None:
+    model, tok = load("tiny", 4, "qo+mlp", 5, "cpu")
+    with torch.no_grad():
+        for a in model.adapters:
+            a.up.weight.normal_(0, 0.04)
+    seq = sequence(ROW, tok, ROW.revision)
+    start = seq.prompt_length - 1
+    ids = seq.ids[:-1]
+    masks = seq.prose[:-1]
+    with torch.no_grad():
+        prior = model(ids, masks, Route.BASE).logits[0, start:].log_softmax(-1)
+    logp = model(ids, masks, route).logits[0, start:].log_softmax(-1)
+    expected = logp.gather(1, torch.tensor(seq.ids[start + 1 :])[:, None]).flatten()
+    divergence = torch.nn.functional.kl_div(logp, prior, log_target=True, reduction="none").sum(-1)
+    (divergence - expected).mean().backward()
+    gradients = {name: p.grad.clone() for name, p in model.weights().items() if p.grad is not None}
+    assert gradients.keys() == model.weights().keys()
+    model.zero_grad(set_to_none=True)
+    model.checkpoint_layers()
+    model.train()
+    widths = []
+    hook = model.base.lm_head.register_forward_pre_hook(
+        lambda _, args: widths.append(args[0].shape[0])
+    )
+    actual, kl = scores(model, seq, route, prose_only=False, reference=True, chunk=11)
+    torch.testing.assert_close(actual, expected)
+    torch.testing.assert_close(kl, divergence)
+    calls = model.routing.calls
+    (kl - actual).mean().backward()
+    hook.remove()
+    assert max(widths) == 11 and model.routing.calls > calls
+    assert model.routing.mask is None
+    for name, p in model.weights().items():
+        torch.testing.assert_close(p.grad, gradients[name], atol=1e-6, rtol=1e-4)
+
+
+def test_supervision_never_replays_rejected_prose() -> None:
+    model, tok = load("tiny", 4, "qo+mlp", 0, "cpu")
+    recipe = Recipe()
+    for route in (Route.WRITER, Route.ALWAYS):
+        loss = recipe.loss(model, tok, ROW, route)
+        rewritten = replace(
+            ROW, original=ROW.original.replace("Here is the solution.", "Bad advice.")
+        )
+        assert torch.equal(loss, recipe.loss(model, tok, rewritten, route))
