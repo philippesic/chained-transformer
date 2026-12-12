@@ -147,3 +147,26 @@ def test_supervision_never_replays_rejected_prose() -> None:
             ROW, original=ROW.original.replace("Here is the solution.", "Bad advice.")
         )
         assert torch.equal(loss, recipe.loss(model, tok, rewritten, route))
+
+
+@pytest.mark.parametrize("route", list(Route))
+def test_batched_decode_matches_separate_prefixes(route: Route) -> None:
+    from chained_transformer.generate import complete_batch
+
+    model, tok = load("tiny", 4, "qo+mlp", 123, "cpu")
+    with torch.no_grad():
+        for a in model.adapters:
+            a.up.weight.normal_(0, 0.2)
+    prompts = [ROW.prefix, ROWS[-1].handoff, ROW.handoff + "\n\n```python\n"]
+    batched = complete_batch(model, tok, route, prompts, 8)
+    for result, prefix in zip(batched, prompts, strict=True):
+        session = Session(model, tok, route)
+        expected, done = session.complete(prefix, 8)
+        assert result.response == expected and done == (result.stop == "turn_end")
+        assert result.stop == session.stop
+        assert (result.calls > 0) == (result.active > 0)
+    if route == Route.WRITER:
+        assert [r.active for r in batched] == [0, 8, len("\n\n```python\n")]
+        assert [r.calls for r in batched] == [0, 8 * len(model.adapters), len(model.adapters)]
+    if route == Route.BASE:
+        assert model.routing.calls == 0

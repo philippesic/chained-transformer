@@ -134,3 +134,24 @@ def test_distinct_blind_answers_share_ranks_and_gate_failures(tmp_path: Path) ->
     assert report["plain"]["credit_vs_base"] == 0.5
     assert report["static"]["credit_vs_base"] == 0
     assert report["static"]["by_audience"]["newcomer"]["failures"] == 1
+
+
+def test_prediction_resume_replays_only_partial_batches(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    out = tmp_path / "run"
+    monkeypatch.setattr(sys, "argv", ["train", "--arm", "writer", "--out", str(out)])
+    main()
+    prompts = [Problem("math500", str(i), "hi" * (i + 1)) for i in range(5)]
+    path = out / "answers.jsonl"
+    predict(out, "static", prompts, 4, path, batch_size=2)
+    expected = path.read_bytes()
+    lines = expected.splitlines(keepends=True)
+    assert all(json.loads(line)["calls"] > 0 for line in lines)
+    path.write_bytes(b"".join(lines[:3]) + lines[3][:15])
+    with pytest.raises(ValueError, match="cannot resume"):
+        predict(out, "static", prompts, 4, path, batch_size=1, resume=True)
+    predict(out, "static", prompts, 4, path, batch_size=2, resume=True)
+    assert path.read_bytes() == expected
+    predict(out, "static", prompts, 4, path, batch_size=2, resume=True)
+    assert path.read_bytes() == expected
